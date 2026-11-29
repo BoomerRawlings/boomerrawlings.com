@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {OFFICE_ROLES,ROUND3_FEATURES,ROUND4_FEATURES,defaultSelection,proceduralRule,MAINTENANCE_INTAKE_REQUEST_ID,mechanicalPlan,CLEARANCE_REQUEST_ID,officeActionSchema,officeState,officeDecision,visibleRevisions,heldCases} from '../../public/wiki-assets/offices.js';
+import {OFFICE_ROLES,ROUND3_FEATURES,ROUND4_FEATURES,ROUND5_FEATURES,defaultSelection,proceduralRule,MAINTENANCE_INTAKE_REQUEST_ID,mechanicalPlan,CLEARANCE_REQUEST_ID,officeActionSchema,officeState,officeDecision,visibleRevisions,heldCases} from '../../public/wiki-assets/offices.js';
 import {articlesAt,installOffice,installOfficeFeature,createState,propose,completeCycle,characterPacket,exportPublic,validatePublic} from './engine.mjs';
 import {snapshot} from '../../public/wiki-assets/shared.js';
 const t='2026-11-27T00:00:00.000Z',later='2026-11-27T01:00:00.000Z';
@@ -355,7 +355,7 @@ test('mechanical technical payloads cannot introduce executable markup or substa
 });
 
 function enableFeature(f,name,order='2026-11-26T20:53:00.000Z'){
- const definition=ROUND3_FEATURES[name]??ROUND4_FEATURES[name];f.features.push({feature:name,version:1,requestId:definition.id,timestamp:t,installedAt:t,requestTimestamp:order,authority:'Owner technical request; no vote.'});return f;
+ const definition=ROUND3_FEATURES[name]??ROUND4_FEATURES[name]??ROUND5_FEATURES[name];f.features.push({feature:name,version:1,requestId:definition.id,timestamp:t,installedAt:t,requestTimestamp:order,authority:'Owner technical request; no vote.'});return f;
 }
 
 function dispatchFixture(){
@@ -717,4 +717,73 @@ test('a new unreviewed release does not inherit a response bound to an older neg
  const {f,release}=premiseFixture();let premise=f.act('procedure','rule',release,'adrian-keene');premise=f.act('admission','review',{id:premise.id,version:premise.version,status:'unsupported'},'martin-reed');enableFeature(f,'advisory-procedural-premises');
  const ruling=f.act('procedure','rule',{...release,findingId:premise.id,findingVersion:premise.version,clerkResponse:'My response to this older finding.'},'adrian-keene');
  const next=f.act('procedure','rule',{...release,version:ruling.version,rationale:'A newly stated rationale.'},'adrian-keene');assert.equal(next.premiseStatusAtRelease,'unreviewed');assert.equal(next.clerkResponse,undefined);assert.notEqual(next.releasePremiseId,premise.id);assert.ok(f.events.some(e=>e.officeDecision?.record?.clerkResponse==='My response to this older finding.'));
+});
+
+function suspensionFixture(){const {f,target,actor}=prepareAutomaticTarget('rubric');enableFeature(f,'automatic-procedural-intake');enableFeature(f,'automatic-intake-suspension');return {f,target,actor};}
+const suspendOffice=(f,targetOffice='admission',actor='simon-firth',extra={})=>f.act('exceptions','activate',{targetOffice,scope:'Automatic intake only for '+targetOffice,expiresAt:new Date(Date.parse(f.at)+12*3600000).toISOString(),...extra},actor);
+
+test('suspension is empty until an actual reviewer activates a valid24h record; roles, versions and expiry are enforced',()=>{
+ const {f}=suspensionFixture();assert.equal(f.project().admission.intakeSuspension.records.length,0);
+ assert.throws(()=>suspendOffice(f,'admission','adrian-keene'),/controller/);assert.throws(()=>suspendOffice(f,'missing'),/existing office/);assert.throws(()=>suspendOffice(f,'__proto__'),/existing office/);assert.throws(()=>suspendOffice(f,'constructor'),/existing office/);
+ assert.throws(()=>suspendOffice(f,'admission','simon-firth',{expiresAt:'2026-11-29T00:00:00Z'}),/24/);
+ let r=suspendOffice(f);assert.equal(r.status,'approved');assert.equal(r.periods.length,1);
+ assert.throws(()=>f.act('exceptions','renew',{id:r.id,version:99,expiresAt:'2026-11-27T20:00:00Z'},'simon-firth'),/stale/);
+ assert.throws(()=>f.act('exceptions','end',{id:r.id,version:r.version},'alice'),/controller/);
+ r=f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:'2026-11-27T20:00:00Z'},'simon-firth');assert.equal(r.periods.length,2);
+ r=f.act('exceptions','end',{id:r.id,version:r.version},'simon-firth');assert.equal(r.status,'ended');assert.equal(r.periods.length,2);
+});
+
+test('live suspension bypasses existing automatic-only references in one office, expiry restores exact holds',()=>{
+ const {f,target,actor}=suspensionFixture();const held=f.act('admission','rubric',target,actor),r=suspendOffice(f);
+ assert.equal(f.project().procedure.records.find(x=>x.id===held.id).effectiveStatus,'suspended-intake');
+ const applied=f.act('admission','rubric',target,actor);assert.equal(applied.office,'admission');assert.deepEqual(f.project().admission.rubric,target.criteria);
+ assert.throws(()=>f.act('admission','rubric',{...target,rubricVersion:0},actor),/stale/);
+ assert.throws(()=>f.act('admission','rubric',{...target,rubricVersion:1},'alice'),/controller/);
+ advanceOfficeClock(f,13);assert.equal(f.project().admission.intakeSuspension.records[0].status,'expired');
+ assert.equal(f.project().procedure.records.find(x=>x.id===held.id).effectiveStatus,'held');
+ const fresh=f.act('admission','rubric',{...target,rubricVersion:f.project().admission.rubricVersion},actor);assert.equal(fresh.kind,'operation-reference');assert.equal(fresh.status,'held');
+ assert.equal(f.project().exceptions.records.find(x=>x.id===r.id).periods.length,1);
+});
+
+test('suspension never bypasses separately filed manual references, even alongside an automatic reference',()=>{
+ const {f,target,actor}=suspensionFixture();const auto=f.act('admission','rubric',target,actor);
+ const manual=f.act('procedure','reference',{policyId:'policy-one',target,priorReferenceId:auto.id,references:[auto.id,'policy-one'],ambiguity:'Separate explicit objection.'},'alice');
+ suspendOffice(f);assert.throws(()=>f.act('admission','rubric',target,actor),/clearance|held/);
+ assert.equal(f.project().procedure.records.find(x=>x.id===manual.id).effectiveStatus,'held');
+});
+
+test('ordinary exception approval and typed suspension oversight bypass procedural intake but retain reviewer and version checks',()=>{
+ const {f}=suspensionFixture();const feature=f.features.pop();let e=f.act('exceptions','propose',{scope:'A limited ordinary exception',expiresAt:'2026-11-27T20:00:00Z'},'alice');
+ const ref=f.act('procedure','reference',{policyId:'policy-one',target:{office:'exceptions',op:'approve',id:e.id,version:e.version,reason:'Public reason.',references:['policy-one']},ambiguity:'Hold approval'},'alice');
+ assert.equal(ref.status,'held');f.features.push(feature);assert.throws(()=>f.act('exceptions','approve',{id:e.id,version:e.version},'alice'),/controller/);
+ e=f.act('exceptions','approve',{id:e.id,version:e.version},'simon-firth');assert.equal(e.status,'approved');assert.equal(f.project().procedure.records.find(x=>x.id===ref.id).effectiveStatus,'exempt-oversight');
+ assert.throws(()=>f.act('exceptions','reject',{id:e.id,version:0},'simon-firth'),/stale/);
+ const r=suspendOffice(f);assert.throws(()=>f.act('procedure','reference',{policyId:'policy-one',target:{office:'exceptions',op:'renew',id:r.id,version:r.version},ambiguity:'Hold oversight'},'alice'),/exempt/);
+ const challenged=f.act('exceptions','challenge',{id:r.id,version:r.version},'alice');assert.equal(challenged.history.at(-1).op,'challenge');assert.equal(challenged.status,'approved');
+});
+
+test('suspension does not grant another office powers or bypass maintenance care concurrence and stale article bases',()=>{
+ const {f,target}=prepareAutomaticTarget('execute');enableFeature(f,'automatic-procedural-intake');enableFeature(f,'automatic-intake-suspension');suspendOffice(f,'admission');
+ assert.equal(f.act('maintenance','execute',target,'jo-porter').kind,'operation-reference');
+ suspendOffice(f,'maintenance');enableFeature(f,'care-concurrence-exemption','2026-11-26T20:46:00Z');const care=f.act('care','nominate',{articleId:'care',revisionId:'revision-one',passage:'Held passage.',sourceEventId:'cycle-0113-alfie-margin'});enableFeature(f,'independent-care-admission-concurrence','2026-11-26T21:01:00Z');f.act('care','open',{id:care.id,version:care.version},'beth-vale');
+ assert.equal(f.act('maintenance','execute',target,'jo-porter').kind,'maintenance-concurrence');assert.throws(()=>f.act('maintenance','execute',{...target,version:99},'jo-porter'),/stale/);
+});
+
+test('suspension installation is exact-request gated, empty, historical and observed consistently',()=>{
+ const {state}=engineIntakeFixture(),definition=ROUND5_FEATURES['automatic-intake-suspension'];state.pending=null;
+ state.events.push({id:definition.id,editorId:definition.editor,timestamp:t,action:'policy',body:'Request a scoped suspension.'});(state.backendChanges??=[]).push({id:definition.id,editorId:definition.editor,status:'queued',timestamp:t});state.latestCompletedAt=later;
+ assert.throws(()=>installOfficeFeature(state,{feature:'automatic-intake-suspension',requestId:'other'},{proof,now:later}),/exact/);
+ const install=installOfficeFeature(state,{feature:'automatic-intake-suspension',requestId:definition.id},{proof,now:later});assert.equal(install.feature.timestamp,later);
+ assert.ok(installOfficeFeature(state,{feature:'automatic-intake-suspension',requestId:definition.id},{proof,now:later}).duplicate);
+ assert.equal(officeState(state.officeAssignments,state.events,t,state.officeFeatures).admission.intakeSuspension,undefined);
+ assert.equal(officeState(state.officeAssignments,state.events,later,state.officeFeatures).admission.intakeSuspension.records.length,0);
+ state.pending={id:'suspension-packet',index:127,startAt:later,endAt:'2026-11-27T02:00:00Z',participants:['simon-firth'],proposals:{},variedReading:true};
+ const packet=characterPacket(state,'simon-firth');assert.equal(packet.offices.admission.intakeSuspension.requestId,definition.id);assert.ok(packet.knownEventIds.includes(definition.id));assert.match(packet.officeActionSchema.exceptions.suspension,/manual/);
+});
+
+test('only the currently assigned reviewer may renew or end a suspension, with prior reviewers preserved in history',()=>{
+ const {f}=suspensionFixture();let r=suspendOffice(f);f.assignments.find(a=>a.office==='exceptions').editorId='alice';
+ assert.throws(()=>f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:'2026-11-27T20:00:00Z'},'simon-firth'),/controller/);
+ r=f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:'2026-11-27T20:00:00Z'},'alice');assert.deepEqual(r.periods.map(p=>p.reviewer),['simon-firth','alice']);
+ r=f.act('exceptions','end',{id:r.id,version:r.version},'alice');assert.equal(r.status,'ended');assert.equal(f.project().admission.intakeSuspension.reviewerId,'alice');
 });
