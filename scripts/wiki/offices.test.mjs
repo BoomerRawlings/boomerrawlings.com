@@ -13,7 +13,7 @@ function fixture(){
  let n=0;
  const f={assignments,events,features:[],at:later,project:()=>officeState(assignments,events,f.at,f.features),articles:()=>articlesAt({events},f.at)};
  f.act=(office,op,extra={},actor='alice')=>{
-   const id='decision-'+(++n),timestamp=new Date(Date.parse(later)+n*1000).toISOString();f.at=timestamp;
+   const id='decision-'+(++n),timestamp=new Date(Date.parse(later)+n*1000+(f.timeOffset??0)).toISOString();f.at=timestamp;
    const raw={office,op,reason:'Public reason.',references:['revision-one','policy-one','cycle-0113-alfie-margin'],...extra};
    const before=JSON.stringify(events);let result;
    try{result=officeDecision(assignments,events,raw,actor,timestamp,id,f.articles(),events.map(e=>e.id),{features:f.features});}catch(e){assert.equal(JSON.stringify(events),before);throw e;}
@@ -365,6 +365,74 @@ function dispatchFixture(){
  const concur=(ruling,who='jo-porter',extra={})=>f.act('maintenance','concur',{referenceId:ref.id,referenceVersion:f.project().procedure.records.find(x=>x.id===ref.id).version,ruling,references:[ref.id,'revision-one','policy-one'],...extra},who);
  return {f,target,actor,ref,concur};
 }
+
+function advanceOfficeClock(f,hours){f.timeOffset=(f.timeOffset??0)+hours*3600000;f.at=new Date(Date.parse(f.at)+hours*3600000).toISOString();}
+function authorizationFixture(){const x=prepareAutomaticTarget('rubric');enableFeature(x.f,'automatic-procedural-intake');enableFeature(x.f,'automatic-intake-authorization','2026-11-26T21:02:04.434Z');return x;}
+function requestAuthorization(f){return f.act('exceptions','propose',{type:'automatic-intake-authorization',scope:'Automatic intake only',expiresAt:new Date(Date.parse(f.at)+20*3600000).toISOString()},'adrian-keene');}
+
+test('automatic-intake mandate initially lasts24 simulated hours without seeding a reviewer approval',()=>{
+ const {f,target}=authorizationFixture(),before=JSON.stringify(f.events);let auth=f.project().procedure.intakeAuthorization;
+ assert.equal(auth.initial,true);assert.equal(auth.status,'active');assert.equal(auth.expiresAt,'2026-11-28T00:00:00.000Z');assert.equal(f.project().exceptions.records.length,0);assert.equal(JSON.stringify(f.events),before);
+ assert.equal(officeState(f.assignments,f.events,'2026-11-26T23:59:59.999Z',f.features).procedure,undefined);
+ const ref=f.act('admission','rubric',target,'martin-reed');assert.equal(ref.status,'held');assert.equal(ref.authorizationPeriod,auth.periodId);
+ const at=officeState(f.assignments,f.events,auth.expiresAt,f.features);assert.equal(at.procedure.intakeAuthorization.status,'expired');assert.equal(at.procedure.records[0].effectiveStatus,'inactive-authorization');assert.equal(at.procedure.records[0].status,'held');
+ advanceOfficeClock(f,24);assert.throws(()=>f.act('admission','rubric',target,'alice'),/controller/);f.act('admission','rubric',target,'martin-reed');assert.deepEqual(f.project().admission.rubric,['New criterion']);assert.equal(f.project().procedure.records.length,1);
+});
+
+test('expired automatic-only references become inactive but explicit manual holds still bind the same operation',()=>{
+ const {f,target}=prepareAutomaticTarget('rubric');enableFeature(f,'automatic-procedural-intake');const auto=f.act('admission','rubric',target,'martin-reed');
+ const manual=f.act('procedure','reference',{policyId:'policy-one',ambiguity:'Explicit independent hold.',target,priorReferenceId:auto.id,references:[auto.id,'policy-one']});
+ enableFeature(f,'automatic-intake-authorization','2026-11-26T21:02:04.434Z');advanceOfficeClock(f,24);
+ assert.equal(f.project().procedure.records.find(r=>r.id===auto.id).effectiveStatus,'inactive-authorization');assert.equal(f.project().procedure.records.find(r=>r.id===manual.id).effectiveStatus,'held');
+ assert.throws(()=>f.act('admission','rubric',target,'martin-reed'),/held/);assert.deepEqual(f.project().admission.rubric,['Accuracy']);
+});
+
+test('typed renewal requires current clerk and reviewer, exact versions and bounded deadlines, independently of procedural/premise gates',()=>{
+ const {f}=authorizationFixture();enableFeature(f,'procedural-premise-admission');
+ const raw={type:'automatic-intake-authorization',scope:'Automatic intake only',expiresAt:'2026-11-27T20:00:00.000Z'};
+ assert.throws(()=>f.act('exceptions','propose',raw,'alice'),/clerk/);assert.throws(()=>f.act('exceptions','propose',{...raw,expiresAt:'2026-11-29T00:00:00Z'},'adrian-keene'),/exceeds24/);
+ let r=f.act('exceptions','propose',raw,'adrian-keene');assert.equal(f.project().procedure.intakeAuthorization.status,'proposed');assert.equal(f.project().procedure.records.length,0);
+ const target={office:'exceptions',op:'approve',id:r.id,version:r.version,reason:'Exact oversight.',references:['policy-one']};
+ assert.throws(()=>f.act('procedure','reference',{policyId:'policy-one',ambiguity:'Try to hold oversight.',target}),/exempt/);
+ assert.throws(()=>f.act('exceptions','approve',{id:r.id,version:r.version},'adrian-keene'),/controller/);assert.throws(()=>f.act('exceptions','approve',{id:r.id,version:99},'simon-firth'),/stale/);
+ r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');assert.equal(r.status,'approved');assert.equal(r.periods.length,1);assert.equal(f.project().procedure.intakeAuthorization.status,'active');assert.equal(f.project().procedure.records.length,0);assert.equal(f.project().admission.records.length,0);
+ assert.throws(()=>requestAuthorization(f),/existing/);assert.throws(()=>f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:'2026-11-27T23:00:00Z'},'simon-firth'),/clerk/);
+ f.assignments.find(a=>a.office==='procedure').editorId='new-clerk';assert.throws(()=>f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:'2026-11-27T23:00:00Z'},'adrian-keene'),/clerk/);
+ r=f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:'2026-11-27T23:00:00Z'},'new-clerk');assert.equal(r.sponsorId,'new-clerk');assert.equal(r.status,'renewal-requested');
+ f.assignments.find(a=>a.office==='exceptions').editorId='new-reviewer';assert.throws(()=>f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth'),/controller/);r=f.act('exceptions','approve',{id:r.id,version:r.version},'new-reviewer');assert.equal(r.reviewer,'new-reviewer');assert.equal(r.periods[0].reviewer,'simon-firth');assert.equal(r.periods[1].reviewer,'new-reviewer');
+});
+
+test('pending, rejected and renewed authorization never revives holds from a previous period',()=>{
+ const {f,target}=authorizationFixture(),old=f.act('admission','rubric',target,'martin-reed');let r=requestAuthorization(f);
+ assert.equal(f.project().procedure.records.find(x=>x.id===old.id).effectiveStatus,'inactive-authorization');
+ r=f.act('exceptions','reject',{id:r.id,version:r.version},'simon-firth');assert.equal(f.project().procedure.intakeAuthorization.status,'rejected');
+ r=f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:'2026-11-27T23:00:00Z'},'adrian-keene');r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');
+ const auth=f.project().procedure.intakeAuthorization;assert.equal(auth.status,'active');assert.notEqual(auth.periodId,old.authorizationPeriod);assert.equal(f.project().procedure.records.find(x=>x.id===old.id).effectiveStatus,'inactive-authorization');
+ const fresh=f.act('admission','rubric',target,'martin-reed');assert.notEqual(fresh.id,old.id);assert.equal(fresh.priorReferenceId,old.id);assert.equal(fresh.authorizationPeriod,auth.periodId);assert.equal(fresh.status,'held');
+ r=f.act('exceptions','reject',{id:r.id,version:r.version},'simon-firth');assert.equal(f.project().procedure.records.find(x=>x.id===fresh.id).effectiveStatus,'inactive-authorization');assert.equal(r.periods.length,1);
+});
+
+test('free-text exceptions and a forged type on approval cannot bypass ordinary intake or authorize it',()=>{
+ const {f}=authorizationFixture();const auth=f.project().procedure.intakeAuthorization;
+ const r=f.act('exceptions','propose',{scope:'Automatic-intake authorization',expiresAt:'2026-11-27T20:00:00Z'},'adrian-keene');
+ const result=f.act('exceptions','approve',{id:r.id,version:r.version,type:'automatic-intake-authorization'},'simon-firth');assert.equal(result.kind,'operation-reference');assert.equal(result.status,'held');assert.equal(f.project().procedure.intakeAuthorization.periodId,auth.periodId);assert.equal(f.project().procedure.intakeAuthorization.initial,true);
+});
+
+test('authorization expiry does not bypass care concurrence, maintenance approval or stale article bases',()=>{
+ const {f,target}=dispatchFixture();enableFeature(f,'automatic-procedural-intake','2026-11-26T20:53:00Z');enableFeature(f,'care-concurrence-exemption','2026-11-26T20:46:00Z');enableFeature(f,'independent-care-admission-concurrence','2026-11-26T21:01:00Z');enableFeature(f,'automatic-intake-authorization','2026-11-26T21:02:04.434Z');
+ let r=f.act('care','nominate',{articleId:'care',revisionId:'revision-one',passage:'Held passage.',sourceEventId:'cycle-0113-alfie-margin'});f.act('care','open',{id:r.id,version:r.version},'beth-vale');advanceOfficeClock(f,24);
+ const held=f.act('maintenance','execute',target,'jo-porter');assert.equal(held.kind,'maintenance-concurrence');assert.deepEqual(f.articles().get('care').categories,['Care']);
+ assert.throws(()=>f.act('maintenance','execute',{...target,version:999},'jo-porter'),/stale/);
+ f.events.push({...f.events[0],id:'changed-base',revisionId:'changed-base',timestamp:f.at,action:'revise'});assert.throws(()=>f.act('maintenance','execute',target,'jo-porter'),/stale/);
+});
+
+test('authorization is shared by public projection and isolated character evidence, with no private export fields',()=>{
+ const {f}=authorizationFixture(),definition=ROUND4_FEATURES['automatic-intake-authorization'];f.events.push({id:definition.id,editorId:definition.editor,timestamp:t,action:'policy',body:'Bound automatic intake authorization.'});const r=requestAuthorization(f);
+ const {state}=engineIntakeFixture();state.events=f.events;state.officeAssignments=f.assignments;state.officeFeatures=f.features;state.latestCompletedAt=f.at;
+ const end=new Date(Date.parse(f.at)+3600000).toISOString();state.pending={id:'authorization-packet',index:124,startAt:f.at,endAt:end,participants:['simon-firth'],proposals:{},variedReading:true};
+ const p=characterPacket(state,'simon-firth');assert.equal(p.offices.procedure.intakeAuthorization.recordId,r.id);assert.equal(p.offices.exceptions.intakeAuthorization.recordVersion,r.version);assert.equal(p.offices.procedure.intakeAuthorization.status,'proposed');assert.ok(p.knownEventIds.includes(definition.id));assert.ok(p.knownEventIds.includes(r.id));assert.match(p.officeActionSchema.exceptions.authorization,/clerk/);
+ state.pending=null;const now=new Date(Date.parse(end)+1).toISOString(),data=exportPublic(state,{now,proof:{...proof,checkedAt:now}});assert.ok(validatePublic(data));assert.ok(!JSON.stringify(data).includes('strategicContext'));assert.equal(officeState(data.meta.officeAssignments,data.events,data.meta.latestCompletedAt,data.meta.officeFeatures).procedure.intakeAuthorization.status,'proposed');
+});
 
 test('dispatch exemption deactivates existing automatic references without changing history or execution permissions',()=>{
  const {f,target,actor}=prepareAutomaticTarget('execute');enableFeature(f,'automatic-procedural-intake');
