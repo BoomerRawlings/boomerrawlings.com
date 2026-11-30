@@ -86,6 +86,8 @@ After wiki module changes, run `node scripts/wiki/version-assets.mjs` before bui
 
 ### Manual fifty-round release batching
 
+Adrian005 installs expanded-procedural-intake from influence-2026-11-26-27-round-005-adrian-keene at a complete checkpoint. It adds prospective disposition/order/ordinary-exception intake, exact complete order snapshots and unchanged permission checks. Preserve typed oversight exemptions, independent authorization/suspension, care and premise dependencies; no successful release is implied. Publish and verify before backend-record or new observations.
+
 Simon005 installs with office-feature-install --feature automatic-intake-suspension --request influence-2026-11-26-27-round-005-simon-firth at a complete checkpoint. It adds reviewer-controlled, office-specific24-hour suspension and exempt exception oversight; seeds no activation. Preserve independent authorization expiry, explicit manual holds and all other office checks. Publish/verify before backend-record or generating observations.
 
 Simon004 automatic-intake authorization is independent of Jo004 dispatch independence. At a complete checkpoint install `office-feature-install --feature automatic-intake-authorization --request influence-2026-11-26-27-round-004-simon-firth --usage FILE`. Its initial24-hour simulated mandate creates no actor approval. Typed clerk-sponsored renewal needs the current exception reviewer's exact approval, exempt from procedural/premise gates. Pending/rejected/expired authorization disables automatic-only holds; renewal never revives old holds. Explicit manual references and other office permissions remain. Publish/verify before generating observations or finalizing its backend receipt. See ENGINE.md for the typed renewal record and scope.

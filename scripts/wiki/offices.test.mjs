@@ -787,3 +787,55 @@ test('only the currently assigned reviewer may renew or end a suspension, with p
  r=f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:'2026-11-27T20:00:00Z'},'alice');assert.deepEqual(r.periods.map(p=>p.reviewer),['simon-firth','alice']);
  r=f.act('exceptions','end',{id:r.id,version:r.version},'alice');assert.equal(r.status,'ended');assert.equal(f.project().admission.intakeSuspension.reviewerId,'alice');
 });
+
+function expandedFixture(office,op){
+ const f=fixture();let r;
+ if(office==='maintenance')r=f.act(office,'submit',{changes:[{kind:'category',articleId:'care',revisionId:'revision-one',categories:['Reordered care']}]});
+ if(office==='care'){r=f.act(office,'nominate',{articleId:'care',revisionId:'revision-one',passage:'Held passage.',sourceEventId:'cycle-0113-alfie-margin'});if(op==='close')r=f.act(office,'open',{id:r.id,version:r.version},'beth-vale');}
+ if(office==='exceptions')r=f.act(office,'propose',{scope:'An ordinary exception',expiresAt:'2026-11-28T00:00:00Z'},'simon-firth');
+ const actor=OFFICE_ROLES[office],target={office,op,reason:'Exact expanded operation.',references:['policy-one','revision-one'],...(op==='order'?{ids:[r.id],recordVersions:{[r.id]:r.version}}:{id:r.id,version:r.version}),...(op==='renew'?{expiresAt:'2026-11-28T00:00:00Z'}:{})};
+ enableFeature(f,'automatic-procedural-intake');enableFeature(f,'expanded-procedural-intake','2026-11-26T21:08:16.556Z');return {f,target,actor};
+}
+for(const [office,ops] of Object.entries({maintenance:['approve','refuse','order'],care:['decline','close','order'],exceptions:['reject','renew']}))for(const op of ops)test('expanded intake holds '+office+'/'+op+' before effect and consumes exact release once',()=>{
+ const {f,target,actor}=expandedFixture(office,op),before=JSON.stringify({records:f.project()[office].records,order:f.project()[office].order});
+ assert.throws(()=>f.act(office,op,target,'outsider'),/controller|sponsor/);
+ let ref=f.act(office,op,target,actor);assert.equal(ref.automatic,true);assert.equal(ref.status,'held');assert.deepEqual(ref.target,target);assert.equal(JSON.stringify({records:f.project()[office].records,order:f.project()[office].order}),before);
+ const retry=f.act(office,op,target,actor);assert.equal(retry.referenceId,ref.id);assert.equal(f.project().procedure.records.length,1);
+ ref=f.act('procedure','rule',{id:ref.id,version:ref.version,ruling:'release'},'adrian-keene');f.act(office,op,target,actor);assert.equal(f.project().procedure.records[0].status,'consumed');
+ const count=f.project()[office].history.filter(h=>h.op===op).length;
+ if(op==='order'){const again=f.act(office,op,target,actor);assert.equal(again.referenceId,ref.id);assert.equal(f.project()[office].history.filter(h=>h.op===op).length,count);}
+ else assert.throws(()=>f.act(office,op,target,actor),/stale|already|nominated|open/);
+});
+
+test('order snapshots bind complete membership and every version; changed reason creates fresh intake',()=>{
+ const {f,target,actor}=expandedFixture('maintenance','order');let ref=f.act('maintenance','order',target,actor);
+ const changed=f.act('maintenance','order',{...target,reason:'Changed priority reason.'},actor);assert.notEqual(changed.id,ref.id);assert.equal(changed.priorReferenceId,ref.id);ref=changed;
+ const old=f.project().maintenance.records[0];f.act('maintenance','challenge',{id:old.id,version:old.version},'alice');assert.throws(()=>f.act('maintenance','order',target,actor),/stale order/);
+ const extra=f.act('maintenance','submit',{changes:[{kind:'category',articleId:'care',revisionId:'revision-one',categories:['Another']}]});assert.throws(()=>f.act('maintenance','order',{...target,recordVersions:{[old.id]:old.version+1}},actor),/every open record/);
+ const snapshot=f.project().maintenance.orderSnapshot,fresh={...target,ids:snapshot.map(x=>x.id),recordVersions:Object.fromEntries(snapshot.map(x=>[x.id,x.version]))};
+ const next=f.act('maintenance','order',fresh,actor);assert.equal(next.priorReferenceId,ref.id);assert.ok(next.target.ids.includes(extra.id));assert.deepEqual(f.project().maintenance.order,[]);
+});
+
+test('expanded ordinary exception intake respects protected typed oversight and keeps ordinary approval exempt',()=>{
+ const {f,target,actor}=expandedFixture('exceptions','reject');enableFeature(f,'automatic-intake-suspension');
+ assert.equal(f.act('exceptions','reject',target,actor).kind,'operation-reference');
+ const e=f.act('exceptions','propose',{scope:'Another ordinary request',expiresAt:'2026-11-28T00:00:00Z'},'alice');assert.equal(f.act('exceptions','approve',{id:e.id,version:e.version},actor).status,'approved');
+ const r=suspendOffice(f);assert.equal(f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:'2026-11-27T20:00:00Z'},actor).status,'approved');
+ enableFeature(f,'automatic-intake-authorization');const a=requestAuthorization(f);assert.equal(f.act('exceptions','approve',{id:a.id,version:a.version},actor).status,'approved');
+ assert.match(officeActionSchema(f.features,f.at).procedure.expandedIntake,/typed/);
+});
+
+test('expanded intake retains premise dependency and independent authorization expiry/suspension',()=>{
+ const {f,target,actor}=expandedFixture('maintenance','approve');enableFeature(f,'procedural-premise-admission');const ref=f.act('maintenance','approve',target,actor);
+ const held=f.act('procedure','rule',{id:ref.id,version:ref.version,ruling:'release',mandateId:'policy-one',mandatePassage:'Adopted text remains unchanged.',rationale:'Apply this exact mandate.',references:[ref.id,'policy-one']},'adrian-keene');assert.equal(held.kind,'release-premise');assert.equal(f.project().procedure.records.find(r=>r.id===ref.id).status,'held');
+ enableFeature(f,'automatic-intake-suspension');suspendOffice(f,'maintenance');assert.equal(f.act('maintenance','approve',target,actor).status,'approved');
+ const other=expandedFixture('care','decline');enableFeature(other.f,'automatic-intake-authorization');advanceOfficeClock(other.f,24);assert.equal(other.f.act('care','decline',other.target,other.actor).status,'declined');
+});
+
+test('expanded installation is exact-request gated and historical; packets receive complete order snapshots and mandate evidence',()=>{
+ const {state}=engineIntakeFixture(),definition=ROUND5_FEATURES['expanded-procedural-intake'];state.pending=null;state.latestCompletedAt=later;
+ state.events.push({id:definition.id,editorId:definition.editor,timestamp:t,action:'policy',body:'Request expanded intake.'});(state.backendChanges??=[]).push({id:definition.id,editorId:definition.editor,status:'queued',timestamp:t});
+ assert.throws(()=>installOfficeFeature(state,{feature:'expanded-procedural-intake',requestId:'wrong'},{proof,now:later}),/exact/);installOfficeFeature(state,{feature:'expanded-procedural-intake',requestId:definition.id},{proof,now:later});
+ assert.equal(officeState(state.officeAssignments,state.events,t,state.officeFeatures).maintenance.expandedFeature,undefined);
+ state.pending={id:'expanded-packet',index:128,startAt:later,endAt:'2026-11-27T02:00:00Z',participants:['jo-porter'],proposals:{},variedReading:true};const packet=characterPacket(state,'jo-porter');assert.equal(packet.offices.maintenance.expandedFeature.requestId,definition.id);assert.ok(Array.isArray(packet.offices.maintenance.orderSnapshot));assert.ok(packet.knownEventIds.includes(definition.id));
+});

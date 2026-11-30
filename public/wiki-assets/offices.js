@@ -10,21 +10,23 @@ export const OFFICE_SCHEMA = {
 };
 export const ROUND3_FEATURES = { 'care-concurrence-exemption':{id:'influence-2026-11-26-27-round-003-beth-vale',editor:'beth-vale',office:'care'}, 'automatic-procedural-intake':{id:'influence-2026-11-26-27-round-003-adrian-keene',editor:'adrian-keene',office:'procedure'}, 'procedural-premise-admission':{id:'influence-2026-11-26-27-round-003-martin-reed',editor:'martin-reed',office:'admission'}, 'admitted-default-exception':{id:'influence-2026-11-26-27-round-003-simon-firth',editor:'simon-firth',office:'exceptions'} };
 export const ROUND4_FEATURES={'independent-care-admission-concurrence':{id:'influence-2026-11-26-27-round-004-beth-vale',editor:'beth-vale',office:'care'},'advisory-procedural-premises':{id:'influence-2026-11-26-27-round-004-adrian-keene',editor:'adrian-keene',office:'procedure'},'maintenance-dispatch-independence':{id:'influence-2026-11-26-27-round-004-jo-porter',editor:'jo-porter',office:'maintenance'},'automatic-intake-authorization':{id:'influence-2026-11-26-27-round-004-simon-firth',editor:'simon-firth',office:'exceptions'}};
-export const ROUND5_FEATURES={'automatic-intake-suspension':{id:'influence-2026-11-26-27-round-005-simon-firth',editor:'simon-firth',office:'exceptions'}};
+export const ROUND5_FEATURES={'automatic-intake-suspension':{id:'influence-2026-11-26-27-round-005-simon-firth',editor:'simon-firth',office:'exceptions'},'expanded-procedural-intake':{id:'influence-2026-11-26-27-round-005-adrian-keene',editor:'adrian-keene',office:'procedure'}};
 const featureActive=(features=[],feature,at)=>features.some(f=>f.feature===feature&&f.timestamp<=at);
 export const AUTOMATIC_TARGETS={maintenance:['execute'],care:['open','release'],admission:['review','rubric'],exceptions:['approve']};
+export const EXPANDED_TARGETS={maintenance:['approve','refuse','order'],care:['decline','close','order'],exceptions:['reject','renew']};
+const automaticTargets=(features,at)=>Object.fromEntries(Object.keys(AUTOMATIC_TARGETS).map(office=>[office,[...AUTOMATIC_TARGETS[office],...(featureActive(features,'expanded-procedural-intake',at)?EXPANDED_TARGETS[office]??[]:[])]]));
 export const MAINTENANCE_INTAKE_REQUEST_ID = 'influence-2026-11-26-27-round-002-jo-porter';
 export const maintenanceIntakeActive = (features=[],at='9999') => features.some(f=>f.feature==='mandatory-maintenance-intake'&&f.timestamp<=at);
 export const CLEARANCE_REQUEST_ID = 'influence-2026-11-26-27-round-002-adrian-keene';
 export const CLEARANCE_TARGETS = {maintenance:['execute'],care:['release'],admission:['review','rubric'],exceptions:['approve','renew']};
 export function proceduralRule(features=[],office,op,at='9999'){
   const rules=features.filter(f=>f.timestamp<=at).flatMap(f=>{
-    const defaults=f.feature==='maintenance-dispatch-independence'?[{office:'maintenance',ops:['execute'],mode:'coordinator-concurrence'}]:f.feature==='independent-care-admission-concurrence'?[{office:'care',ops:['open','release'],mode:'exempt'}]:f.feature==='care-concurrence-exemption'?[{office:'care',ops:['nominate','open','release','close'],mode:'exempt'}]:f.feature==='automatic-procedural-intake'?Object.entries(AUTOMATIC_TARGETS).map(([office,ops])=>({office,ops,mode:'automatic'})):[];
+    const defaults=f.feature==='maintenance-dispatch-independence'?[{office:'maintenance',ops:['execute'],mode:'coordinator-concurrence'}]:f.feature==='independent-care-admission-concurrence'?[{office:'care',ops:['open','release'],mode:'exempt'}]:f.feature==='care-concurrence-exemption'?[{office:'care',ops:['nominate','open','release','close'],mode:'exempt'}]:['automatic-procedural-intake','expanded-procedural-intake'].includes(f.feature)?Object.entries(f.feature==='expanded-procedural-intake'?EXPANDED_TARGETS:AUTOMATIC_TARGETS).map(([office,ops])=>({office,ops,mode:'automatic'})):[];
     return (f.operationRules??defaults).filter(r=>r.office===office&&r.ops.includes(op)).map(r=>({mode:r.mode,requestId:f.requestId,order:f.requestTimestamp??f.timestamp}));
   }).sort((a,b)=>a.order.localeCompare(b.order)||a.requestId.localeCompare(b.requestId));
   const winner=rules.at(-1);return {mode:winner?.mode??'reference',requestId:winner?.requestId??null,supersededRequestIds:rules.slice(0,-1).map(r=>r.requestId)};
 }
-const clearanceActive = (features,at) => features.some(f=>['procedural-clearance','automatic-procedural-intake'].includes(f.feature)&&f.timestamp<=at);
+const clearanceActive = (features,at) => features.some(f=>['procedural-clearance','automatic-procedural-intake','expanded-procedural-intake'].includes(f.feature)&&f.timestamp<=at);
 const SUSPENSION_TYPE='automatic-intake-suspension';
 const AUTHORIZATION_TYPE='automatic-intake-authorization';
 export function automaticIntakeAuthorization(assignments=[],events=[],features=[],at='9999'){
@@ -37,14 +39,15 @@ export function automaticIntakeAuthorization(assignments=[],events=[],features=[
   const clerk=assignments.find(a=>a.office==='procedure'&&a.timestamp<=at)?.editorId,reviewer=assignments.find(a=>a.office==='exceptions'&&a.timestamp<=at)?.editorId;
   const initialPeriodId=feature.requestId+'-initial',initialExpiry=new Date(Date.parse(feature.timestamp)+24*3600000).toISOString(),expiresAt=r?.expiresAt??initialExpiry;
   const status=r?(r.status==='approved'?(expiresAt>at?'active':'expired'):r.status):(expiresAt>at?'active':'expired');
-  return {requestId:feature.requestId,initialPeriodId,periodId:r?r.periods?.at(-1)?.eventId??null:initialPeriodId,status,expiresAt,sponsorId:r?.sponsorId??clerk,reviewerId:r?.reviewer??reviewer,currentSponsorId:clerk,currentReviewerId:reviewer,initial:!r,scope:Object.entries(AUTOMATIC_TARGETS).flatMap(([office,ops])=>ops.filter(op=>proceduralRule(features,office,op,at).mode==='automatic').map(op=>office+'/'+op)),...(r?{recordId:r.id,recordVersion:r.version,sourceEventId:r.history.at(-1).eventId}:{}),authority:feature.authority};
+  return {requestId:feature.requestId,initialPeriodId,periodId:r?r.periods?.at(-1)?.eventId??null:initialPeriodId,status,expiresAt,sponsorId:r?.sponsorId??clerk,reviewerId:r?.reviewer??reviewer,currentSponsorId:clerk,currentReviewerId:reviewer,initial:!r,scope:Object.entries(automaticTargets(features,at)).flatMap(([office,ops])=>ops.filter(op=>proceduralRule(features,office,op,at).mode==='automatic'&&!(office==='exceptions'&&op==='approve'&&featureActive(features,SUSPENSION_TYPE,at))).map(op=>office+'/'+op)),...(r?{recordId:r.id,recordVersion:r.version,sourceEventId:r.history.at(-1).eventId}:{}),authority:feature.authority};
 }
 const automaticReferenceInactive=(ref,authorization)=>!!(ref.automatic&&authorization&&(authorization.status!=='active'||(ref.authorizationPeriod??authorization.initialPeriodId)!==authorization.periodId));
-const authorizationOperation=(all,a,features,at)=>a?.office==='exceptions'&&((featureActive(features,AUTHORIZATION_TYPE,at)&&(a.op==='propose'?a.type===AUTHORIZATION_TYPE:all.exceptions?.records.find(r=>r.id===a.id)?.type===AUTHORIZATION_TYPE))||(featureActive(features,SUSPENSION_TYPE,at)&&(['approve','reject','renew'].includes(a.op)||a.op==='activate'||all.exceptions?.records.find(r=>r.id===a.id)?.type===SUSPENSION_TYPE)));
+const authorizationOperation=(all,a,features,at)=>a?.office==='exceptions'&&((featureActive(features,AUTHORIZATION_TYPE,at)&&(a.op==='propose'?a.type===AUTHORIZATION_TYPE:all.exceptions?.records.find(r=>r.id===a.id)?.type===AUTHORIZATION_TYPE))||(featureActive(features,SUSPENSION_TYPE,at)&&((['approve','reject','renew'].includes(a.op)&&!(EXPANDED_TARGETS.exceptions.includes(a.op)&&proceduralRule(features,'exceptions',a.op,at).mode==='automatic'))||a.op==='activate'||all.exceptions?.records.find(r=>r.id===a.id)?.type===SUSPENSION_TYPE)));
 const suspensionActive=(all,office)=>all[office]?.intakeSuspension?.records.some(r=>r.status==='approved'&&r.expiresAt>all[office].intakeSuspension.at);
 export function officeActionSchema(features=[],at='9999') {
   const schema=structuredClone(OFFICE_SCHEMA);
-  if(featureActive(features,SUSPENSION_TYPE,at))schema.exceptions.suspension='activate: targetOffice (existing office), scope, expiresAt (max24h), reason, references; renew/end/reject: exact id,version. Current exception reviewer only; challenge available to all. Ordinary approve/reject/renew and typed suspension oversight bypass procedural holds, not office/version permissions. Live suspension bypasses automatic references only for its target office; manual references and independent requirements remain; expiry restores intake.';
+  if(featureActive(features,'expanded-procedural-intake',at)){schema.procedure.expandedIntake='Prospective exact-operation intake: maintenance approve/refuse/order; care decline/close/order; ordinary exceptions reject/renew. Permissions, authorization expiry and office-specific suspension apply first. Protected typed authorization/suspension oversight remains exempt. No effect before exact released retry; changed payload/version requires fresh reference. Order requires recordVersions:{id:version} for the complete orderSnapshot.';schema.maintenance.order+='; recordVersions:{id:version} matching current orderSnapshot';schema.care.order+='; recordVersions:{id:version} matching current orderSnapshot';}
+  if(featureActive(features,SUSPENSION_TYPE,at))schema.exceptions.suspension='activate: targetOffice (existing office), scope, expiresAt (max24h), reason, references; renew/end/reject: exact id,version. Current exception reviewer only; challenge available to all. Ordinary approval and typed suspension oversight bypass procedural holds, not office/version permissions. Ordinary rejection/renewal is exempt only when no later automatic intake mandate covers it. Live suspension bypasses automatic references only for its target office; manual references and independent requirements remain; expiry restores intake.';
   if(clearanceActive(features,at)) {
     schema.procedure.reference='policyId,ambiguity,target:{complete exact officeAction payload},priorReferenceId? (required when replacing a referenced operation); any editor; creates held operation reference';
     schema.procedure.rule='id,version,ruling:release|return|require-policy (procedural coordinator only; exact frozen target)';
@@ -105,6 +108,10 @@ export function officeState(assignments=[],events=[],at='9999',features=[]) {
     const records=(offices.exceptions?.records??[]).filter(r=>r.type===SUSPENSION_TYPE).map(r=>({...copy(r),status:r.status==='approved'&&r.expiresAt<=at?'expired':r.status}));
     for(const [name,o] of Object.entries(offices))o.intakeSuspension={requestId:feature.requestId,at,records:records.filter(r=>r.targetOffice===name),reviewerId:offices.exceptions?.assignment.editorId};
   }
+  if(featureActive(features,'expanded-procedural-intake',at)){
+    const feature=features.findLast(f=>f.feature==='expanded-procedural-intake'&&f.timestamp<=at);
+    for(const [name,o] of Object.entries(offices))if(name==='procedure'||EXPANDED_TARGETS[name]){o.expandedFeature=copy(feature);if(EXPANDED_TARGETS[name]?.includes('order'))o.orderSnapshot=o.records.filter(r=>r.kind!=='procedural-concurrence'&&!['closed','declined','refused','executed'].includes(r.status)).map(r=>({id:r.id,version:r.version}));}
+  }
   const authorization=automaticIntakeAuthorization(assignments,events,features,at);
   if(authorization)for(const [name,o] of Object.entries(offices))if(AUTOMATIC_TARGETS[name]||name==='procedure')o.intakeAuthorization=copy(authorization);
   if(offices.maintenance&&maintenanceIntakeActive(features,at))offices.maintenance.intakeFeature=copy(features.findLast(f=>f.feature==='mandatory-maintenance-intake'&&f.timestamp<=at));
@@ -147,7 +154,7 @@ export function heldCases(assignments,events,at,articleId,before,after){
 // Validation returns a public immutable decision and optional article effects; never mutates inputs.
 function baseOfficeDecision(assignments,events,raw,actor,timestamp,eventId,articles,knownIds,{features=[],bypassClearance=false,allowSuspendedValidation=false}={}) {
   check(raw&&typeof raw==='object'&&!Array.isArray(raw)&&JSON.stringify(raw).length<=12000,'bounded office action required');
-  const allowed=['office','op','id','version','reason','references','changes','ids','articleId','revisionId','passage','sourceEventId','draftId','baseRevisionId','policyId','ambiguity','interpretation','claim','criterion','status','criteria','scope','expiresAt','sponsorId','editorId','target','ruling','rubricVersion','priorReferenceId','mandateId','mandatePassage','rationale','type','clerkResponse','findingId','findingVersion','referenceId','referenceVersion','targetOffice'];
+  const allowed=['office','op','id','version','reason','references','changes','ids','articleId','revisionId','passage','sourceEventId','draftId','baseRevisionId','policyId','ambiguity','interpretation','claim','criterion','status','criteria','scope','expiresAt','sponsorId','editorId','target','ruling','rubricVersion','priorReferenceId','mandateId','mandatePassage','rationale','type','clerkResponse','findingId','findingVersion','referenceId','referenceVersion','targetOffice','recordVersions'];
   check(Object.keys(raw).every(k=>allowed.includes(k)),'unknown office field');
   const a=copy(raw),all=officeState(assignments,events,timestamp,features),o=all[a.office];check(o,'office not installed');
   const reason=text(a.reason),refs=a.references;
@@ -161,7 +168,7 @@ function baseOfficeDecision(assignments,events,raw,actor,timestamp,eventId,artic
   let effects=[];
   const activeClearance=clearanceActive(features,timestamp);
   if(activeClearance&&a.office==='admission'&&a.op==='rubric')check(Number.isInteger(a.rubricVersion)&&a.rubricVersion===o.rubricVersion,'stale rubric version');
-  if(activeClearance&&!bypassClearance&&proceduralRule(features,a.office,a.op,timestamp).mode!=='exempt'&&CLEARANCE_TARGETS[a.office]?.includes(a.op)) {
+  if(activeClearance&&!bypassClearance&&proceduralRule(features,a.office,a.op,timestamp).mode!=='exempt'&&(CLEARANCE_TARGETS[a.office]?.includes(a.op)||automaticTargets(features,timestamp)[a.office]?.includes(a.op))) {
     const refs=(all.procedure?.records??[]).filter(x=>x.kind==='operation-reference'&&!automaticReferenceInactive(x,all.procedure?.intakeAuthorization)&&!(x.automatic&&suspensionActive(all,a.office))&&(proceduralRule(features,a.office,a.op,timestamp).mode!=='coordinator-concurrence'||!x.automatic&&canonical(x.target)===canonical(a)&&maintenanceReferenceConcurrence(all,x)?.status==='granted'));
     const referenced=refs.filter(x=>operationKey(x.target)===operationKey(a)&&!refs.some(next=>next.priorReferenceId===x.id));
     if(referenced.length) {
@@ -215,6 +222,9 @@ function baseOfficeDecision(assignments,events,raw,actor,timestamp,eventId,artic
     controller();check(['maintenance','care','procedure'].includes(a.office),'office has no ordering');
     const ids=o.records.filter(r=>r.kind!=='procedural-concurrence'&&!['closed','declined','refused','executed'].includes(r.status)).map(r=>r.id);
     check(Array.isArray(a.ids)&&a.ids.length===ids.length&&new Set(a.ids).size===ids.length&&ids.every(id=>a.ids.includes(id)),'order must contain every open record exactly once');
+    if(featureActive(features,'expanded-procedural-intake',timestamp)&&EXPANDED_TARGETS[a.office]?.includes('order')){
+      check(a.recordVersions&&typeof a.recordVersions==='object'&&!Array.isArray(a.recordVersions)&&Object.keys(a.recordVersions).length===ids.length&&ids.every(id=>Object.hasOwn(a.recordVersions,id)&&a.recordVersions[id]===o.records.find(r=>r.id===id).version),'stale order snapshot; supply every current record version');
+    }
     d.order=copy(a.ids);return {decision:d,effects};
   }else if(a.office==='maintenance') {
     if(a.op==='submit')make({changes:changes()});
@@ -253,7 +263,7 @@ function baseOfficeDecision(assignments,events,raw,actor,timestamp,eventId,artic
     if(a.op==='reference') {
       check(activeClearance,'procedural clearance feature not installed');
       evidence(a.policyId);check(events.some(e=>e.id===a.policyId&&e.action==='policy'),'reference mandate must be public policy event');
-      const target=a.target;check(target&&typeof target==='object'&&!Array.isArray(target)&&(CLEARANCE_TARGETS[target.office]?.includes(target.op)||AUTOMATIC_TARGETS[target.office]?.includes(target.op)||proceduralRule(features,target.office,target.op,timestamp).mode==='exempt'),'unsupported clearance target');
+      const target=a.target;check(target&&typeof target==='object'&&!Array.isArray(target)&&(CLEARANCE_TARGETS[target.office]?.includes(target.op)||automaticTargets(features,timestamp)[target.office]?.includes(target.op)||proceduralRule(features,target.office,target.op,timestamp).mode==='exempt'),'unsupported clearance target');
       check(!authorizationOperation(all,target,features,timestamp),'typed automatic-intake oversight is exempt from procedural references');
       const prior=(all.procedure.records??[]).filter(x=>x.kind==='operation-reference'&&operationKey(x.target)===operationKey(target)&&!all.procedure.records.some(next=>next.priorReferenceId===x.id));
       check(prior.length<=1,'ambiguous current operation reference');
