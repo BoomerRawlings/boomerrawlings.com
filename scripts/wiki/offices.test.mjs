@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {OFFICE_ROLES,ROUND3_FEATURES,ROUND4_FEATURES,ROUND5_FEATURES,defaultSelection,proceduralRule,MAINTENANCE_INTAKE_REQUEST_ID,mechanicalPlan,CLEARANCE_REQUEST_ID,officeActionSchema,officeState,officeDecision,visibleRevisions,heldCases} from '../../public/wiki-assets/offices.js';
+import {OFFICE_ROLES,ROUND3_FEATURES,ROUND4_FEATURES,ROUND5_FEATURES,ROUND6_FEATURES,defaultSelection,proceduralRule,MAINTENANCE_INTAKE_REQUEST_ID,mechanicalPlan,CLEARANCE_REQUEST_ID,officeActionSchema,officeState,officeDecision,visibleRevisions,heldCases} from '../../public/wiki-assets/offices.js';
 import {articlesAt,installOffice,installOfficeFeature,createState,propose,completeCycle,characterPacket,exportPublic,validatePublic} from './engine.mjs';
 import {snapshot} from '../../public/wiki-assets/shared.js';
 const t='2026-11-27T00:00:00.000Z',later='2026-11-27T01:00:00.000Z';
@@ -355,7 +355,7 @@ test('mechanical technical payloads cannot introduce executable markup or substa
 });
 
 function enableFeature(f,name,order='2026-11-26T20:53:00.000Z'){
- const definition=ROUND3_FEATURES[name]??ROUND4_FEATURES[name]??ROUND5_FEATURES[name];f.features.push({feature:name,version:1,requestId:definition.id,timestamp:t,installedAt:t,requestTimestamp:order,authority:'Owner technical request; no vote.'});return f;
+ const definition=ROUND3_FEATURES[name]??ROUND4_FEATURES[name]??ROUND5_FEATURES[name]??ROUND6_FEATURES[name];f.features.push({feature:name,version:1,requestId:definition.id,timestamp:t,installedAt:t,requestTimestamp:order,authority:'Owner technical request; no vote.'});return f;
 }
 
 function dispatchFixture(){
@@ -838,4 +838,50 @@ test('expanded installation is exact-request gated and historical; packets recei
  assert.throws(()=>installOfficeFeature(state,{feature:'expanded-procedural-intake',requestId:'wrong'},{proof,now:later}),/exact/);installOfficeFeature(state,{feature:'expanded-procedural-intake',requestId:definition.id},{proof,now:later});
  assert.equal(officeState(state.officeAssignments,state.events,t,state.officeFeatures).maintenance.expandedFeature,undefined);
  state.pending={id:'expanded-packet',index:128,startAt:later,endAt:'2026-11-27T02:00:00Z',participants:['jo-porter'],proposals:{},variedReading:true};const packet=characterPacket(state,'jo-porter');assert.equal(packet.offices.maintenance.expandedFeature.requestId,definition.id);assert.ok(Array.isArray(packet.offices.maintenance.orderSnapshot));assert.ok(packet.knownEventIds.includes(definition.id));
+});
+
+function independentReleaseFixture(){
+ const {f,target,actor}=prepareAutomaticTarget('execute');enableFeature(f,'automatic-procedural-intake');enableFeature(f,'procedural-premise-admission');enableFeature(f,'advisory-procedural-premises','2026-11-26T21:02:00Z');
+ const ref=f.act('maintenance','execute',target,actor);const release={id:ref.id,version:ref.version,ruling:'release',mandateId:'policy-one',mandatePassage:'Adopted text remains unchanged.',rationale:'The exact maintenance effect follows this mandate.',references:['policy-one']};return {f,target,actor,ref,release};
+}
+const enableIndependent=f=>enableFeature(f,'independent-admission-review','2026-11-26T21:16:30.376Z');
+
+test('independent review supersedes only matching old holds and rejects new references visibly without a hold',()=>{
+ const {f,target}=prepareAutomaticTarget('rubric');enableFeature(f,'automatic-procedural-intake');const old=f.act('admission','rubric',target,'martin-reed');const history=JSON.stringify(old.history);enableIndependent(f);
+ const projected=f.project().procedure.records.find(r=>r.id===old.id);assert.equal(projected.status,'held');assert.equal(projected.effectiveStatus,'superseded');assert.equal(JSON.stringify(projected.history),history);assert.equal(projected.supersededBy,ROUND6_FEATURES['independent-admission-review'].id);
+ const rejected=f.act('procedure','reference',{policyId:'policy-one',target,ambiguity:'Attempt to hold registrar work.'},'alice');assert.equal(rejected.kind,'rejected-reference');assert.equal(rejected.status,'rejected');assert.match(rejected.rejectionReason,/independent/);assert.equal(f.project().procedure.records.filter(r=>r.kind==='operation-reference').length,1);
+ assert.throws(()=>f.act('admission','rubric',target,'alice'),/controller/);f.act('admission','rubric',target,'martin-reed');assert.deepEqual(f.project().admission.rubric,target.criteria);assert.throws(()=>f.act('admission','rubric',target,'martin-reed'),/stale rubric/);
+});
+
+test('independent registrar review admits an exact frozen premise, while clerk release stays blocked through negative findings',()=>{
+ const {f,target,actor,ref,release}=independentReleaseFixture();enableIndependent(f);let premise=f.act('procedure','rule',release,'adrian-keene');assert.equal(premise.status,'unreviewed');assert.equal(f.project().procedure.records.find(r=>r.id===ref.id).status,'held');
+ assert.throws(()=>f.act('admission','review',{id:premise.id,version:premise.version,status:'admitted'},'adrian-keene'),/controller/);
+ for(const status of ['limited','unsupported','admitted']){
+  premise=f.act('admission','review',{id:premise.id,version:premise.version,status},'martin-reed');assert.equal(premise.status,status);
+  if(status!=='admitted'){const blocked=f.act('procedure','rule',release,'adrian-keene');assert.equal(blocked.premiseId,premise.id);assert.equal(f.project().procedure.records.find(r=>r.id===ref.id).status,'held');}
+ }
+ const released=f.act('procedure','rule',release,'adrian-keene');assert.equal(released.status,'released');assert.equal(released.releaseBinding.advisory,undefined);f.act('maintenance','execute',target,actor);assert.deepEqual(f.articles().get('care').categories,['New care']);assert.equal(f.project().procedure.records.find(r=>r.id===ref.id).status,'consumed');
+});
+
+test('an old advisory release cannot execute unreviewed after required admission takes effect',()=>{
+ const {f,target,actor,release}=independentReleaseFixture();const released=f.act('procedure','rule',release,'adrian-keene');assert.equal(released.releaseBinding.advisory,true);enableIndependent(f);assert.throws(()=>f.act('maintenance','execute',target,actor),/admitted|current/);
+ let premise=f.project().admission.records.find(r=>r.kind==='release-premise');premise=f.act('admission','review',{id:premise.id,version:premise.version,status:'admitted'},'martin-reed');f.act('maintenance','execute',target,actor);assert.deepEqual(f.articles().get('care').categories,['New care']);
+});
+
+test('changed frozen release payload cannot borrow admission, and unrelated procedural holds remain',()=>{
+ const {f,target,actor,ref,release}=independentReleaseFixture();enableIndependent(f);let premise=f.act('procedure','rule',release,'adrian-keene');f.act('admission','review',{id:premise.id,version:premise.version,status:'admitted'},'martin-reed');
+ const next=f.act('procedure','rule',{...release,rationale:'A materially different rationale.'},'adrian-keene');assert.equal(next.status,'unreviewed');assert.equal(f.project().procedure.records.find(r=>r.id===ref.id).effectiveStatus,'held');assert.throws(()=>f.act('admission','review',{id:premise.id,version:premise.version,status:'admitted'},'martin-reed'),/stale/);
+ assert.equal(f.act('maintenance','execute',target,actor).referenceId,ref.id);assert.deepEqual(f.articles().get('care').categories,['Care']);
+ f.act('procedure','challenge',{id:ref.id,version:ref.version},'alice');f.act('admission','reassign',{editorId:'alice'},'alice');assert.equal(f.project().admission.reassignments.length,1);
+});
+
+test('independent article claim review retains exact care concurrence and stale revision checks',()=>{
+ const {f,target,actor}=prepareAutomaticTarget('review');let care=f.act('care','nominate',{articleId:'care',revisionId:'revision-one',passage:'Held passage.',sourceEventId:'cycle-0113-alfie-margin'});f.act('care','open',{id:care.id,version:care.version},'beth-vale');enableFeature(f,'automatic-procedural-intake');enableFeature(f,'care-concurrence-exemption');enableFeature(f,'independent-care-admission-concurrence','2026-11-26T21:01:00Z');enableIndependent(f);
+ const held=f.act('admission','review',target,actor);assert.equal(held.kind,'admission-concurrence');assert.equal(f.project().admission.records[0].status,'unreviewed');assert.throws(()=>f.act('admission','review',{...target,version:99},actor),/stale/);
+});
+
+test('independent admission install is exact-request gated and historical; ordinary packets see source and required mode',()=>{
+ const {state}=engineIntakeFixture(),definition=ROUND6_FEATURES['independent-admission-review'];state.pending=null;state.latestCompletedAt=later;state.events.push({id:definition.id,editorId:definition.editor,timestamp:t,action:'policy',body:'Request independent registrar review.'});(state.backendChanges??=[]).push({id:definition.id,editorId:definition.editor,status:'queued',timestamp:t});
+ assert.throws(()=>installOfficeFeature(state,{feature:'independent-admission-review',requestId:'wrong'},{proof,now:later}),/exact/);installOfficeFeature(state,{feature:'independent-admission-review',requestId:definition.id},{proof,now:later});assert.equal(officeState(state.officeAssignments,state.events,t,state.officeFeatures).admission.reviewIndependenceFeature,undefined);
+ state.pending={id:'independent-packet',index:129,startAt:later,endAt:'2026-11-27T02:00:00Z',participants:['jo-porter'],proposals:{},variedReading:true};const packet=characterPacket(state,'jo-porter');assert.equal(packet.offices.admission.reviewIndependenceFeature.requestId,definition.id);assert.ok(packet.knownEventIds.includes(definition.id));assert.match(packet.officeActionSchema.admission.independence,/matching premises/);
 });

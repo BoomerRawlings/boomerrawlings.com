@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import {OFFICE_ROLES, OFFICE_SCHEMA, ROUND3_FEATURES, ROUND4_FEATURES, ROUND5_FEATURES, defaultSelection, CLEARANCE_REQUEST_ID, MAINTENANCE_INTAKE_REQUEST_ID, maintenanceIntakeActive, maintenanceIntake, officeActionSchema, officeState, officeDecision, visibleRevisions, heldCases} from '../../public/wiki-assets/offices.js';
+import {OFFICE_ROLES, OFFICE_SCHEMA, ROUND3_FEATURES, ROUND4_FEATURES, ROUND5_FEATURES, ROUND6_FEATURES, defaultSelection, CLEARANCE_REQUEST_ID, MAINTENANCE_INTAKE_REQUEST_ID, maintenanceIntakeActive, maintenanceIntake, officeActionSchema, officeState, officeDecision, visibleRevisions, heldCases} from '../../public/wiki-assets/offices.js';
 import {prepareCommunityWindow, communityPacket} from './community.mjs';
 
 export const SCHEMA_VERSION = 1;
@@ -377,7 +377,7 @@ export function characterPacket(state, editorId) {
     office.records=[...front,...others.slice(0,6-front.length)].map(record=>({...record,history:record.history.slice(-4),...(record.reviews?{reviews:record.reviews.slice(-3)}:{})}));
     office.rubricHistory=office.rubricHistory.slice(-3);office.reassignments=office.reassignments.slice(-3);
   }
-  const officeEvidence = Object.values(offices).flatMap(o => [o.assignment.requestId, o.clearanceFeature?.requestId, o.intakeFeature?.requestId, o.automaticFeature?.requestId, o.premiseFeature?.requestId, o.navigationFeature?.requestId, o.concurrenceFeature?.requestId, o.advisoryFeature?.requestId, o.independenceFeature?.requestId, o.dispatchFeature?.requestId, o.expandedFeature?.requestId, o.intakeSuspension?.requestId, ...((o.intakeSuspension?.records??[]).map(r=>r.id)), o.intakeAuthorization?.requestId, o.intakeAuthorization?.recordId, o.intakeAuthorization?.sourceEventId, ...o.records.flatMap(r => [r.id, r.revisionId, r.sourceEventId, r.policyId, r.referenceId, r.mandateId, ...(r.target?.references??[]), ...r.history.flatMap(h => [h.eventId,...h.references])])]).filter(Boolean);
+  const officeEvidence = Object.values(offices).flatMap(o => [o.assignment.requestId, o.clearanceFeature?.requestId, o.intakeFeature?.requestId, o.automaticFeature?.requestId, o.premiseFeature?.requestId, o.navigationFeature?.requestId, o.concurrenceFeature?.requestId, o.advisoryFeature?.requestId, o.independenceFeature?.requestId, o.dispatchFeature?.requestId, o.reviewIndependenceFeature?.requestId, o.expandedFeature?.requestId, o.intakeSuspension?.requestId, ...((o.intakeSuspension?.records??[]).map(r=>r.id)), o.intakeAuthorization?.requestId, o.intakeAuthorization?.recordId, o.intakeAuthorization?.sourceEventId, ...o.records.flatMap(r => [r.id, r.revisionId, r.sourceEventId, r.policyId, r.referenceId, r.mandateId, ...(r.target?.references??[]), ...r.history.flatMap(h => [h.eventId,...h.references])])]).filter(Boolean);
   for (const id of officeEvidence) knownEvents.add(id);
   const drafts=state.events.filter(e=>e.timestamp<=window.startAt&&e.reviewDraft).slice(-3);
   const officeEvents = state.events.filter(e => e.timestamp <= window.startAt && (officeEvidence.includes(e.id) || drafts.includes(e))).map(({id,timestamp,editorId,action,articleId,revisionId,baseRevisionId,body,title,summary,reviewDraft,articleEffects}) => ({id,timestamp,editorId,action,articleId,revisionId,baseRevisionId,body:reviewDraft||['comment','policy'].includes(action)?body:body.split(/\s+/).slice(0,250).join(' '),title,summary,reviewDraft,articleEffects:articleEffects?.map(({articleId,title,baseRevisionId,alias,releasedDraftId})=>({articleId,title,baseRevisionId,alias,releasedDraftId}))}));
@@ -970,7 +970,7 @@ export function installOffice(state, {office,requestId}, {proof,now=new Date().t
 export function installOfficeFeature(state,{feature,requestId},{proof,now=new Date().toISOString()}={}) {
   const denied=requireUsage(state,proof,now);if(denied)return denied;
   assert(!state.pending,'office feature install requires a complete checkpoint');
-  const expected={ ...ROUND3_FEATURES, ...ROUND4_FEATURES, ...ROUND5_FEATURES, 'procedural-clearance':{id:CLEARANCE_REQUEST_ID,editor:'adrian-keene',office:'procedure'}, 'mandatory-maintenance-intake':{id:MAINTENANCE_INTAKE_REQUEST_ID,editor:'jo-porter',office:'maintenance'} }[feature];
+  const expected={ ...ROUND3_FEATURES, ...ROUND4_FEATURES, ...ROUND5_FEATURES, ...ROUND6_FEATURES, 'procedural-clearance':{id:CLEARANCE_REQUEST_ID,editor:'adrian-keene',office:'procedure'}, 'mandatory-maintenance-intake':{id:MAINTENANCE_INTAKE_REQUEST_ID,editor:'jo-porter',office:'maintenance'} }[feature];
   assert(expected&&requestId===expected.id,'feature requires exact authorized technical request');
   const request=(state.backendChanges??[]).find(r=>r.id===requestId);
   assert(request?.editorId===expected.editor&&['queued','deferred','implemented'].includes(request.status),'matching queued backend request required');

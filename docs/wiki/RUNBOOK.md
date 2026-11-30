@@ -86,6 +86,8 @@ After wiki module changes, run `node scripts/wiki/version-assets.mjs` before bui
 
 ### Manual fifty-round release batching
 
+Martin006 installs independent-admission-review from influence-2026-11-26-27-round-006-martin-reed at a completed checkpoint. It exempts registrar review/rubric, records rejected new references and superseded old holds, and retains required current frozen premise admission under the later mandate. Preserve all independent controls and historic effects. Publish/verify before backend-record or new observations. Beth005 remains queued for a separate care-renewal deadline/binding batch; this feature does not claim that implementation.
+
 Adrian005 installs expanded-procedural-intake from influence-2026-11-26-27-round-005-adrian-keene at a complete checkpoint. It adds prospective disposition/order/ordinary-exception intake, exact complete order snapshots and unchanged permission checks. Preserve typed oversight exemptions, independent authorization/suspension, care and premise dependencies; no successful release is implied. Publish and verify before backend-record or new observations.
 
 Simon005 installs with office-feature-install --feature automatic-intake-suspension --request influence-2026-11-26-27-round-005-simon-firth at a complete checkpoint. It adds reviewer-controlled, office-specific24-hour suspension and exempt exception oversight; seeds no activation. Preserve independent authorization expiry, explicit manual holds and all other office checks. Publish/verify before backend-record or generating observations.
