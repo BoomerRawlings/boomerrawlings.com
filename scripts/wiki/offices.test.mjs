@@ -885,3 +885,11 @@ test('independent admission install is exact-request gated and historical; ordin
  assert.throws(()=>installOfficeFeature(state,{feature:'independent-admission-review',requestId:'wrong'},{proof,now:later}),/exact/);installOfficeFeature(state,{feature:'independent-admission-review',requestId:definition.id},{proof,now:later});assert.equal(officeState(state.officeAssignments,state.events,t,state.officeFeatures).admission.reviewIndependenceFeature,undefined);
  state.pending={id:'independent-packet',index:129,startAt:later,endAt:'2026-11-27T02:00:00Z',participants:['jo-porter'],proposals:{},variedReading:true};const packet=characterPacket(state,'jo-porter');assert.equal(packet.offices.admission.reviewIndependenceFeature.requestId,definition.id);assert.ok(packet.knownEventIds.includes(definition.id));assert.match(packet.officeActionSchema.admission.independence,/matching premises/);
 });
+
+test('character office observations omit actual installation clocks without changing fictional evidence or honest audit',()=>{
+ const {state}=engineIntakeFixture(),actual='2026-12-01T23:00:00.000Z';state.officeFeatures[0].installedAt=actual;state.officeAssignments[0].installedAt=actual;
+ state.pending={id:'clock-isolation',index:129,startAt:later,endAt:'2026-11-27T02:00:00Z',participants:['alice'],proposals:{},variedReading:true};
+ const packet=characterPacket(state,'alice');assert.ok(!JSON.stringify(packet.offices).includes('installedAt'));assert.ok(!JSON.stringify(packet.offices).includes(actual));assert.equal(packet.offices.maintenance.intakeFeature.timestamp,t);assert.equal(packet.offices.maintenance.assignment.timestamp,t);assert.ok(packet.knownEventIds.includes(MAINTENANCE_INTAKE_REQUEST_ID));
+ assert.equal(state.officeFeatures[0].installedAt,actual);assert.equal(state.officeAssignments[0].installedAt,actual);
+ state.pending=null;const now='2026-12-02T00:00:00Z',data=exportPublic(state,{now,proof:{...proof,checkedAt:now}});assert.ok(validatePublic(data));assert.equal(data.meta.officeFeatures[0].installedAt,actual);
+});

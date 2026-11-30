@@ -303,6 +303,12 @@ function ownBackendContext(state,editorId,startAt){
   return {backendReceipts:shown.map(({id,status,goal,result,commit})=>({id,status,goal,result,commit})),backendQueue:{pendingCount:pending.length,oldestPendingId:pending[0]?.id??null,retainedWithoutResubmission:true}};
 }
 
+function characterOfficeView(value) {
+  if(Array.isArray(value))return value.map(characterOfficeView);
+  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).filter(([key])=>key!=='installedAt').map(([key,item])=>[key,characterOfficeView(item)]));
+  return value;
+}
+
 export function characterPacket(state, editorId) {
   assert(state.pending, 'no pending cycle');
   const window = state.pending, editor = state.editors.find(candidate => candidate.id === editorId);
@@ -359,7 +365,7 @@ export function characterPacket(state, editorId) {
     const bodyComplete = window.variedReading || words.length <= 650;
     return {id,title,revisionId,body:bodyComplete ? body : words.slice(0,650).join(' '),bodyComplete,categories,principleIds};
   });
-  const offices = officeState(state.officeAssignments, state.events, window.startAt,state.officeFeatures);
+  const offices = characterOfficeView(officeState(state.officeAssignments, state.events, window.startAt,state.officeFeatures));
   const entrySelection=defaultSelection(offices,state.officeFeatures,window.startAt);
   const publicSiteState = {
     entryView:({admitted:'admitted claims',articles:'complete article index',main:'encyclopedia index'})[entrySelection.entryView],
