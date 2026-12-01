@@ -86,7 +86,9 @@ After wiki module changes, run `node scripts/wiki/version-assets.mjs` before bui
 
 ### Manual fifty-round release batching
 
-Martin006 installs independent-admission-review from influence-2026-11-26-27-round-006-martin-reed at a completed checkpoint. It exempts registrar review/rubric, records rejected new references and superseded old holds, and retains required current frozen premise admission under the later mandate. Preserve all independent controls and historic effects. Publish/verify before backend-record or new observations. Beth005 remains queued for a separate care-renewal deadline/binding batch; this feature does not claim that implementation.
+Beth005 installs care-intake-renewal-concurrence from influence-2026-11-26-27-round-005-beth-vale at a complete checkpoint. It adds pending-renewal care grant/refusal records and separate care open/release deadlines, not a seeded renewal or approval. Preserve inactive behavior before authorization, current operation exemptions, independent manual holds, exact bindings and actual history. Publish/verify before backend-record or new observations.
+
+Martin006 installs independent-admission-review from influence-2026-11-26-27-round-006-martin-reed at a completed checkpoint. It exempts registrar review/rubric, records rejected new references and superseded old holds, and retains required current frozen premise admission under the later mandate. Preserve all independent controls and historic effects. Publish/verify before backend-record or new observations. Beth005 is a separate care-renewal deadline/binding feature; the Martin006 review feature does not claim its implementation.
 
 Adrian005 installs expanded-procedural-intake from influence-2026-11-26-27-round-005-adrian-keene at a complete checkpoint. It adds prospective disposition/order/ordinary-exception intake, exact complete order snapshots and unchanged permission checks. Preserve typed oversight exemptions, independent authorization/suspension, care and premise dependencies; no successful release is implied. Publish and verify before backend-record or new observations.
 

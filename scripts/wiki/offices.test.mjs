@@ -893,3 +893,61 @@ test('character office observations omit actual installation clocks without chan
  assert.equal(state.officeFeatures[0].installedAt,actual);assert.equal(state.officeAssignments[0].installedAt,actual);
  state.pending=null;const now='2026-12-02T00:00:00Z',data=exportPublic(state,{now,proof:{...proof,checkedAt:now}});assert.ok(validatePublic(data));assert.equal(data.meta.officeFeatures[0].installedAt,actual);
 });
+
+function careRenewalFixture(){const x=authorizationFixture();enableFeature(x.f,'care-intake-renewal-concurrence','2026-11-26T21:14:43.421Z');advanceOfficeClock(x.f,22);return x;}
+const careAnswer=(f,r,ruling='grant',actor='beth-vale')=>f.act('care','authorize-intake',{authorizationId:r.id,authorizationVersion:r.version,ruling,references:[r.id]},actor);
+const careNomination=f=>f.act('care','nominate',{articleId:'care',revisionId:'revision-one',passage:'Held passage.',sourceEventId:'cycle-0113-alfie-margin'});
+
+test('care renewal condition stays inactive without authorization and seeds no authorization or concurrence',()=>{
+ const {f,target,actor}=prepareAutomaticTarget('open');enableFeature(f,'automatic-procedural-intake');enableFeature(f,'care-intake-renewal-concurrence');assert.equal(f.project().care.careRenewalFeature.active,false);assert.equal(f.project().procedure.intakeAuthorization,undefined);assert.equal(f.project().exceptions.records.length,0);assert.equal(f.act('care','open',target,actor).kind,'operation-reference');assert.throws(()=>careAnswer(f,{id:'policy-one',version:1}),/requires installed authorization/);
+});
+
+test('approval without care grant or with refusal renews other components but not the care open-release deadline',()=>{
+ for(const refusal of [false,true]){const {f,target,actor}=careRenewalFixture(),nomination=careNomination(f);let r=requestAuthorization(f);if(refusal)careAnswer(f,r,'refuse');r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');assert.equal(r.periods.at(-1).careRenewal.status,refusal?'refused':'absent');assert.equal(r.periods.at(-1).careRenewal.careExpiresAt,'2026-11-28T00:00:00.000Z');advanceOfficeClock(f,2);
+ const auth=f.project().procedure.intakeAuthorization;assert.equal(auth.status,'active');assert.equal(auth.careRenewal.status,'expired');assert.ok(auth.careRenewal.expiresAt<auth.expiresAt);assert.equal(f.act('care','open',{id:nomination.id,version:nomination.version},'beth-vale').status,'open');assert.equal(f.act('admission','rubric',target,actor).kind,'operation-reference');}
+});
+
+test('exact care grant extends its component only after real reviewer approval and never revives old holds',()=>{
+ const {f}=careRenewalFixture(),n=careNomination(f),target={office:'care',op:'open',id:n.id,version:n.version,reason:'Open the exact care case.',references:['revision-one']};const old=f.act('care','open',target,'beth-vale');let r=requestAuthorization(f);const grant=careAnswer(f,r);assert.equal(f.project().procedure.intakeAuthorization.status,'proposed');assert.equal(grant.status,'granted');
+ r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');advanceOfficeClock(f,2);const auth=f.project().procedure.intakeAuthorization;assert.equal(auth.careRenewal.status,'active');assert.equal(auth.careRenewal.concurrenceId,grant.id);assert.equal(r.periods.at(-1).careRenewal.careExpiresAt,r.expiresAt);assert.equal(auth.careRenewal.expiresAt,auth.expiresAt);assert.equal(f.project().procedure.records.find(x=>x.id===old.id).effectiveStatus,'inactive-authorization');
+ const fresh=f.act('care','open',target,'beth-vale');assert.notEqual(fresh.id,old.id);assert.equal(fresh.careAuthorizationPeriod,auth.careRenewal.periodId);assert.equal(fresh.priorReferenceId,old.id);assert.equal(f.project().care.records.find(x=>x.id===n.id).status,'nominated');
+});
+
+test('changed renewal version, scope, deadline, coordinator or operation coverage cannot borrow care concurrence',()=>{
+ for(const change of ['version','scope','deadline','coordinator','operations']){const {f}=careRenewalFixture();let r=requestAuthorization(f);careAnswer(f,r);
+ if(['version','scope','deadline'].includes(change))r=f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:change==='deadline'?new Date(Date.parse(r.expiresAt)+3600000).toISOString():r.expiresAt,...(change==='scope'?{scope:'A changed authority scope'}:{})},'adrian-keene');
+ if(change==='coordinator')f.assignments.find(a=>a.office==='care').editorId='new-care';if(change==='operations')enableFeature(f,'independent-care-admission-concurrence','2026-11-26T21:20:00Z');
+ r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');assert.equal(r.periods.at(-1).careRenewal.status,'absent');advanceOfficeClock(f,2);assert.equal(f.project().procedure.intakeAuthorization.careRenewal.status,change==='operations'?'not-required':'expired');}
+});
+
+test('latest exact care answer wins, and challenging an old grant never revives it over a refusal',()=>{
+ const {f}=careRenewalFixture();let r=requestAuthorization(f);const grant=careAnswer(f,r),refusal=careAnswer(f,r,'refuse');f.act('care','challenge',{id:grant.id,version:grant.version},'alice');r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');const c=r.periods.at(-1).careRenewal;assert.equal(c.status,'refused');assert.equal(c.concurrenceId,refusal.id);assert.equal(f.project().care.records.find(x=>x.id===grant.id).status,'granted');
+});
+
+test('care renewal oversight requires current coordinator and exact pending version, outside procedural and suspension gates',()=>{
+ const {f}=careRenewalFixture();enableFeature(f,'procedural-premise-admission');enableFeature(f,'automatic-intake-suspension');suspendOffice(f,'care');let r=requestAuthorization(f);
+ assert.throws(()=>careAnswer(f,r,'grant','alice'),/controller/);assert.throws(()=>careAnswer(f,{...r,version:99}),/stale authorization/);assert.throws(()=>f.act('procedure','reference',{policyId:'policy-one',ambiguity:'Hold care oversight',target:{office:'care',op:'authorize-intake',authorizationId:r.id,authorizationVersion:r.version,ruling:'grant'}},'alice'),/exempt/);
+ f.assignments.find(a=>a.office==='care').editorId='new-care';assert.throws(()=>careAnswer(f,r),/controller/);const grant=careAnswer(f,r,'grant','new-care');assert.equal(grant.coordinatorId,'new-care');r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');assert.throws(()=>careAnswer(f,r,'grant','new-care'),/pending renewal/);
+});
+
+test('expired care component bypasses automatic-only holds while independent explicit manual holds stay binding',()=>{
+ const {f}=careRenewalFixture(),n=careNomination(f),target={office:'care',op:'open',id:n.id,version:n.version,reason:'Exact case opening.',references:['revision-one']};const auto=f.act('care','open',target,'beth-vale');const manual=f.act('procedure','reference',{policyId:'policy-one',ambiguity:'Independent explicit objection.',target,priorReferenceId:auto.id,references:['policy-one',auto.id,'revision-one']},'alice');let r=requestAuthorization(f);r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');advanceOfficeClock(f,2);assert.equal(f.project().procedure.records.find(x=>x.id===auto.id).effectiveStatus,'inactive-authorization');assert.equal(f.project().procedure.records.find(x=>x.id===manual.id).effectiveStatus,'held');assert.throws(()=>f.act('care','open',target,'beth-vale'),/held/);
+});
+
+test('an already approved care period is grandfathered only to its original deadline; later ungiven renewal does not extend it',()=>{
+ const {f}=authorizationFixture();advanceOfficeClock(f,22);let r=requestAuthorization(f);r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');const original=r.expiresAt;enableFeature(f,'care-intake-renewal-concurrence','2026-11-26T21:14:43.421Z');f.features.at(-1).timestamp=new Date(Date.parse(f.at)+1).toISOString();
+ r=f.act('exceptions','renew',{id:r.id,version:r.version,expiresAt:new Date(Date.parse(f.at)+23*3600000).toISOString()},'adrian-keene');r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');assert.equal(f.project().procedure.intakeAuthorization.careRenewal.expiresAt,original);assert.ok(r.expiresAt>original);
+});
+
+test('care renewal feature install is exact-request bound and historical; packets and public projection agree without clock leaks',()=>{
+ const {state}=engineIntakeFixture(),definition=ROUND5_FEATURES['care-intake-renewal-concurrence'];state.pending=null;state.latestCompletedAt=later;state.events.push({id:definition.id,editorId:definition.editor,timestamp:t,action:'policy',body:'Request exact care renewal concurrence.'});(state.backendChanges??=[]).push({id:definition.id,editorId:definition.editor,status:'queued',timestamp:t});
+ assert.throws(()=>installOfficeFeature(state,{feature:'care-intake-renewal-concurrence',requestId:'other'},{proof,now:later}),/exact/);installOfficeFeature(state,{feature:'care-intake-renewal-concurrence',requestId:definition.id},{proof,now:later});assert.equal(officeState(state.officeAssignments,state.events,t,state.officeFeatures).care.careRenewalFeature,undefined);
+ state.pending={id:'care-renewal-packet',index:130,startAt:later,endAt:'2026-11-27T02:00:00Z',participants:['alice'],proposals:{},variedReading:true};const packet=characterPacket(state,'alice');assert.equal(packet.offices.care.careRenewalFeature.active,false);assert.ok(packet.knownEventIds.includes(definition.id));assert.match(packet.officeActionSchema.care.authorizeIntake,/authorize-intake/);assert.ok(!JSON.stringify(packet.offices).includes('installedAt'));
+ state.pending=null;const now='2026-11-27T03:00:00Z',data=exportPublic(state,{now,proof:{...proof,checkedAt:now}});assert.ok(validatePublic(data));assert.equal(officeState(data.meta.officeAssignments,data.events,data.meta.latestCompletedAt,data.meta.officeFeatures).care.careRenewalFeature.active,false);
+});
+
+test('care release observes its own authorized deadline without bypassing exact draft publication controls',()=>{
+ for(const granted of [false,true]){const {f,target,actor}=prepareAutomaticTarget('release');enableFeature(f,'automatic-procedural-intake');enableFeature(f,'automatic-intake-authorization');enableFeature(f,'care-intake-renewal-concurrence');advanceOfficeClock(f,22);let r=requestAuthorization(f);careAnswer(f,r,granted?'grant':'refuse');r=f.act('exceptions','approve',{id:r.id,version:r.version},'simon-firth');advanceOfficeClock(f,2);const result=f.act('care','release',target,actor);
+ if(granted){assert.equal(result.kind,'operation-reference');assert.equal(f.articles().get('care').body,'Held passage. Unrelated sentence. [[knowledge]]');}else{assert.equal(result.status,'closed');assert.equal(f.articles().get('care').body,'Released passage. [[knowledge]]');}
+ assert.throws(()=>f.act('care','release',{...target,baseRevisionId:'wrong-base'},actor),/stale|not open/);}
+});
