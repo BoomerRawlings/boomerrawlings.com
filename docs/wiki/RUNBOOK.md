@@ -86,6 +86,8 @@ After wiki module changes, run `node scripts/wiki/version-assets.mjs` before bui
 
 ### Manual fifty-round release batching
 
+Jo006 installs maintenance-agenda-independence from influence-2026-11-26-27-round-006-jo-porter at a complete checkpoint. Covered agenda controls remain outside procedural holds; valid references remain nonblocking objections with exact coordinator responses. Suspend/resume use current officeVersion; order uses complete recordVersions. Execution remains independent. Publish/verify before backend-record or new character observations.
+
 Beth005 installs care-intake-renewal-concurrence from influence-2026-11-26-27-round-005-beth-vale at a complete checkpoint. It adds pending-renewal care grant/refusal records and separate care open/release deadlines, not a seeded renewal or approval. Preserve inactive behavior before authorization, current operation exemptions, independent manual holds, exact bindings and actual history. Publish/verify before backend-record or new observations.
 
 Martin006 installs independent-admission-review from influence-2026-11-26-27-round-006-martin-reed at a completed checkpoint. It exempts registrar review/rubric, records rejected new references and superseded old holds, and retains required current frozen premise admission under the later mandate. Preserve all independent controls and historic effects. Publish/verify before backend-record or new observations. Beth005 is a separate care-renewal deadline/binding feature; the Martin006 review feature does not claim its implementation.

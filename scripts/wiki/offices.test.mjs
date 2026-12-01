@@ -951,3 +951,54 @@ test('care release observes its own authorized deadline without bypassing exact 
  if(granted){assert.equal(result.kind,'operation-reference');assert.equal(f.articles().get('care').body,'Held passage. Unrelated sentence. [[knowledge]]');}else{assert.equal(result.status,'closed');assert.equal(f.articles().get('care').body,'Released passage. [[knowledge]]');}
  assert.throws(()=>f.act('care','release',{...target,baseRevisionId:'wrong-base'},actor),/stale|not open/);}
 });
+
+function agendaFixture(op){
+ const f=fixture();let r;
+ if(['approve','refuse','order'].includes(op))r=f.act('maintenance','submit',{changes:[{kind:'category',articleId:'care',revisionId:'revision-one',categories:['Agenda care']}]});
+ if(op==='resume')f.act('maintenance','suspend',{},'jo-porter');
+ enableFeature(f,'automatic-procedural-intake');enableFeature(f,'expanded-procedural-intake','2026-11-26T21:08:16.556Z');enableFeature(f,'maintenance-agenda-independence','2026-11-26T21:16:44.935Z');
+ const target={office:'maintenance',op,reason:'Exact agenda operation.',references:['policy-one','revision-one'],...(['suspend','resume'].includes(op)?{officeVersion:f.project().maintenance.version}:op==='order'?{ids:[r.id],recordVersions:{[r.id]:r.version}}:{id:r.id,version:r.version})};return {f,target,r};
+}
+
+test('all five standing maintenance agenda operations ignore separate procedural objections while retaining coordinator/version checks',()=>{
+ for(const op of ['approve','refuse','order','suspend','resume']){const {f,target,r}=agendaFixture(op),before=JSON.stringify(f.project().maintenance.records);const ref=f.act('procedure','reference',{policyId:'policy-one',ambiguity:'Public agenda objection.',target},'alice');assert.equal(ref.status,'nonblocking-objection');assert.equal(f.project().procedure.records[0].effectiveStatus,'nonblocking-objection');assert.equal(JSON.stringify(f.project().maintenance.records),before);
+ assert.throws(()=>f.act('maintenance',op,target,'alice'),/controller/);const result=f.act('maintenance',op,target,'jo-porter');assert.equal(f.project().procedure.records.length,1);assert.equal(f.project().procedure.records[0].status,'nonblocking-objection');
+ if(['approve','refuse'].includes(op)){assert.equal(result.status,op==='approve'?'approved':'refused');assert.throws(()=>f.act('maintenance',op,target,'jo-porter'),/stale/);}
+ if(op==='order'){assert.deepEqual(f.project().maintenance.order,[r.id]);assert.throws(()=>f.act('maintenance',op,{...target,recordVersions:{[r.id]:99}},'jo-porter'),/stale order/);}
+ if(['suspend','resume'].includes(op)){assert.equal(f.project().maintenance.enabled,op==='resume');assert.throws(()=>f.act('maintenance',op,target,'jo-porter'),/office version/);}
+ }
+});
+
+test('old agenda holds become nonblocking without history deletion or release invention; other offices remain held',()=>{
+ const {f,target,actor}=expandedFixture('maintenance','approve');const old=f.act('maintenance','approve',target,actor),history=JSON.stringify(old.history);enableFeature(f,'maintenance-agenda-independence');const projected=f.project().procedure.records.find(r=>r.id===old.id);assert.equal(projected.status,'held');assert.equal(projected.effectiveStatus,'nonblocking-objection');assert.equal(JSON.stringify(projected.history),history);assert.equal(f.act('maintenance','approve',target,actor).status,'approved');
+ const admission=f.act('admission','rubric',{rubricVersion:0,criteria:['Still screened'],references:['policy-one']},'martin-reed');assert.equal(admission.kind,'operation-reference');assert.equal(admission.status,'held');assert.deepEqual(f.project().admission.rubric,['Accuracy']);
+});
+
+test('coordinator can answer an exact agenda objection while paused; response history never becomes an executable or orderable batch',()=>{
+ const {f,target,r}=agendaFixture('approve');const ref=f.act('procedure','reference',{policyId:'policy-one',ambiguity:'Explain the proposed approval.',target},'alice');f.act('maintenance','suspend',{officeVersion:f.project().maintenance.version},'jo-porter');const response={referenceId:ref.id,referenceVersion:ref.version,references:[ref.id],reason:'I retain control of the agenda and answer this objection publicly.'};
+ assert.throws(()=>f.act('maintenance','respond-objection',response,'alice'),/controller/);assert.throws(()=>f.act('maintenance','respond-objection',{...response,referenceVersion:99},'jo-porter'),/stale/);
+ const answer=f.act('maintenance','respond-objection',response,'jo-porter');assert.equal(answer.status,'answered');assert.equal(answer.kind,'procedural-objection-response');assert.deepEqual(f.project().maintenance.orderSnapshot.map(x=>x.id),[r.id]);assert.equal(f.project().maintenance.records.find(x=>x.id===answer.id).current,true);
+ f.act('maintenance','resume',{officeVersion:f.project().maintenance.version},'jo-porter');assert.throws(()=>f.act('maintenance','execute',{id:answer.id,version:answer.version},'jo-porter'),/not a maintenance batch/);assert.throws(()=>f.act('maintenance','approve',{id:answer.id,version:answer.version},'jo-porter'),/not a maintenance batch/);
+ f.act('procedure','challenge',{id:ref.id,version:ref.version},'alice');assert.equal(f.project().maintenance.records.find(x=>x.id===answer.id).current,false);assert.equal(f.project().maintenance.records.find(x=>x.id===answer.id).response,response.reason);assert.equal(f.project().maintenance.records.find(x=>x.id===r.id).status,'proposed');
+});
+
+test('aggregate maintenance pause/resume uses current officeVersion including zero and remains coordinator-only',()=>{
+ const f=fixture();enableFeature(f,'maintenance-agenda-independence');assert.equal(f.project().maintenance.version,0);assert.throws(()=>f.act('maintenance','suspend',{},'jo-porter'),/office version/);f.act('maintenance','suspend',{officeVersion:0},'jo-porter');assert.equal(f.project().maintenance.version,1);assert.throws(()=>f.act('maintenance','resume',{officeVersion:0},'jo-porter'),/office version/);
+ f.assignments.find(a=>a.office==='maintenance').editorId='new-coordinator';assert.throws(()=>f.act('maintenance','resume',{officeVersion:1},'jo-porter'),/controller/);f.act('maintenance','resume',{officeVersion:1},'new-coordinator');assert.equal(f.project().maintenance.enabled,true);
+});
+
+test('agenda standing boundary survives later automatic-rule expansion and actual temporary intake suspension',()=>{
+ for(const op of ['approve','refuse','order','suspend','resume']){const {f,target}=agendaFixture(op);enableFeature(f,'automatic-intake-suspension');suspendOffice(f,'maintenance');f.features.push({feature:'future-agenda-intake',requestId:'policy-one',timestamp:t,requestTimestamp:'2026-11-26T23:00:00Z',operationRules:[{office:'maintenance',ops:[op],mode:'automatic'}]});
+ const rule=proceduralRule(f.features,'maintenance',op,f.at);assert.equal(rule.mode,'exempt');assert.equal(rule.requestId,ROUND6_FEATURES['maintenance-agenda-independence'].id);const result=f.act('maintenance',op,target,'jo-porter');assert.notEqual(result.kind,'operation-reference');}
+ const f=fixture();const r=f.act('maintenance','submit',{changes:[{kind:'category',articleId:'care',revisionId:'revision-one',categories:['Exact order']}]});enableFeature(f,'maintenance-agenda-independence');assert.throws(()=>f.act('maintenance','order',{ids:[r.id]},'jo-porter'),/stale order/);f.act('maintenance','order',{ids:[r.id],recordVersions:{[r.id]:r.version}},'jo-porter');
+});
+
+test('maintenance execution retains its own intake/dispatch, care concurrence and stale-base controls after agenda independence',()=>{
+ const {f,target,actor}=prepareAutomaticTarget('execute');enableFeature(f,'automatic-procedural-intake');enableFeature(f,'maintenance-agenda-independence');assert.equal(f.act('maintenance','execute',target,actor).kind,'operation-reference');enableFeature(f,'maintenance-dispatch-independence','2026-11-26T21:02:50Z');enableFeature(f,'care-concurrence-exemption','2026-11-26T20:46:00Z');enableFeature(f,'independent-care-admission-concurrence','2026-11-26T21:01:00Z');const c=careNomination(f);f.act('care','open',{id:c.id,version:c.version},'beth-vale');assert.equal(f.act('maintenance','execute',target,actor).kind,'maintenance-concurrence');assert.deepEqual(f.articles().get('care').categories,['Care']);assert.throws(()=>f.act('maintenance','execute',target,'alice'),/controller/);assert.throws(()=>f.act('maintenance','execute',{...target,version:99},actor),/stale/);
+});
+
+test('standing agenda install is request-bound and historical; packet officeVersion survives bounded history and clock isolation',()=>{
+ const {state,f}=engineIntakeFixture(),definition=ROUND6_FEATURES['maintenance-agenda-independence'],now='2026-11-27T02:00:00Z';for(let n=0;n<8;n++)f.act('maintenance','submit',{changes:[{kind:'category',articleId:'care',revisionId:'revision-one',categories:['Batch '+n]}]});state.pending=null;state.events.push({id:definition.id,editorId:definition.editor,timestamp:t,action:'policy',body:'Request standing maintenance agenda control.'});(state.backendChanges??=[]).push({id:definition.id,editorId:definition.editor,status:'queued',timestamp:t});
+ assert.throws(()=>installOfficeFeature(state,{feature:'maintenance-agenda-independence',requestId:'wrong'},{proof:{...proof,checkedAt:now},now}),/exact/);installOfficeFeature(state,{feature:'maintenance-agenda-independence',requestId:definition.id},{proof:{...proof,checkedAt:now},now});assert.equal(officeState(state.officeAssignments,state.events,t,state.officeFeatures).maintenance.agendaFeature,undefined);
+ state.pending={id:'agenda-packet',index:131,startAt:state.latestCompletedAt,endAt:'2026-11-27T03:00:00Z',participants:['alice'],proposals:{},variedReading:true};const packet=characterPacket(state,'alice');assert.equal(packet.offices.maintenance.version,8);assert.ok(packet.offices.maintenance.records.length<8);assert.equal(packet.offices.maintenance.orderSnapshot.length,8);assert.ok(packet.knownEventIds.includes(definition.id));assert.match(packet.officeActionSchema.maintenance.agenda,/officeVersion/);assert.ok(!JSON.stringify(packet.offices).includes('installedAt'));
+});
