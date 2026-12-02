@@ -86,6 +86,8 @@ After wiki module changes, run `node scripts/wiki/version-assets.mjs` before bui
 
 ### Manual fifty-round release batching
 
+Beth006 installs care-office-independence from influence-2026-11-26-27-round-006-beth-vale at a completed checkpoint. Standing care-only procedural exemption supersedes overlapping manual/automatic/retained holds as nonblocking objections, retaining authentic payload/history. Coordinator-only dispose-challenge appends exact upheld/dismissed reasons without changing case status. Preserve normal permissions, versions, bases and concurrence. No action/discharge seeded; Beth007 remains distinct queued work. Publish/verify before receipt or new observations.
+
 Adrian006 installs retained-procedural-references from influence-2026-11-26-27-round-006-adrian-keene at a completed checkpoint. Activation snapshots only effective pending automatic IDs, never already stopped history; future actual references protect frozen bindings. Exact retries remain held after intake stops; same-record replacements need real clerk transfer/outside rulings. Preserve standing agenda/typed/registrar exemptions, independent manual holds, normal permissions, fresh-policy/premise/care checks and authentic old payloads. Publish/verify before backend-record or new observations.
 
 Jo006 installs maintenance-agenda-independence from influence-2026-11-26-27-round-006-jo-porter at a complete checkpoint. Covered agenda controls remain outside procedural holds; valid references remain nonblocking objections with exact coordinator responses. Suspend/resume use current officeVersion; order uses complete recordVersions. Execution remains independent. Publish/verify before backend-record or new character observations.
