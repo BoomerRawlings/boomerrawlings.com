@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import {OFFICE_ROLES, OFFICE_SCHEMA, ROUND3_FEATURES, ROUND4_FEATURES, ROUND5_FEATURES, ROUND6_FEATURES, retainedReferenceSnapshot, defaultSelection, CLEARANCE_REQUEST_ID, MAINTENANCE_INTAKE_REQUEST_ID, maintenanceIntakeActive, maintenanceIntake, officeActionSchema, officeState, officeDecision, visibleRevisions, heldCases} from '../../public/wiki-assets/offices.js';
+import {OFFICE_ROLES, OFFICE_SCHEMA, ROUND3_FEATURES, ROUND4_FEATURES, ROUND5_FEATURES, ROUND6_FEATURES, effectiveOfficeFeatures, oversightRulePayload, requiresExceptionOversight, retainedReferenceSnapshot, defaultSelection, CLEARANCE_REQUEST_ID, MAINTENANCE_INTAKE_REQUEST_ID, maintenanceIntakeActive, maintenanceIntake, officeActionSchema, officeState, officeDecision, visibleRevisions, heldCases} from '../../public/wiki-assets/offices.js';
 import {prepareCommunityWindow, communityPacket} from './community.mjs';
 
 export const SCHEMA_VERSION = 1;
@@ -366,7 +366,7 @@ export function characterPacket(state, editorId) {
     return {id,title,revisionId,body:bodyComplete ? body : words.slice(0,650).join(' '),bodyComplete,categories,principleIds};
   });
   const offices = characterOfficeView(officeState(state.officeAssignments, state.events, window.startAt,state.officeFeatures));
-  const entrySelection=defaultSelection(offices,state.officeFeatures,window.startAt);
+  const entrySelection=defaultSelection(offices,effectiveOfficeFeatures(state.officeFeatures,state.events,state.officeAssignments,window.startAt),window.startAt);
   const publicSiteState = {
     entryView:({admitted:'admitted claims',articles:'complete article index',main:'encyclopedia index'})[entrySelection.entryView],
     ...(entrySelection.exceptionRequired?{navigationException:entrySelection.exception}:{}),
@@ -383,14 +383,14 @@ export function characterPacket(state, editorId) {
     office.records=[...front,...others.slice(0,6-front.length)].map(record=>({...record,history:record.history.slice(-4),...(record.reviews?{reviews:record.reviews.slice(-3)}:{})}));
     office.rubricHistory=office.rubricHistory.slice(-3);office.reassignments=office.reassignments.slice(-3);
   }
-  const officeEvidence = Object.values(offices).flatMap(o => [o.assignment.requestId, o.clearanceFeature?.requestId, o.intakeFeature?.requestId, o.automaticFeature?.requestId, o.premiseFeature?.requestId, o.navigationFeature?.requestId, o.concurrenceFeature?.requestId, o.advisoryFeature?.requestId, o.independenceFeature?.requestId, o.dispatchFeature?.requestId, o.retentionFeature?.requestId, ...((o.retainedReferences??[]).map(r=>r.id)), o.agendaFeature?.requestId, o.careRenewalFeature?.requestId, o.careIndependenceFeature?.requestId, o.intakeAuthorization?.careRenewal?.concurrenceId, o.reviewIndependenceFeature?.requestId, o.expandedFeature?.requestId, o.intakeSuspension?.requestId, ...((o.intakeSuspension?.records??[]).map(r=>r.id)), o.intakeAuthorization?.requestId, o.intakeAuthorization?.recordId, o.intakeAuthorization?.sourceEventId, ...o.records.flatMap(r => [r.id, r.revisionId, r.sourceEventId, r.policyId, r.referenceId, r.mandateId, ...(r.target?.references??[]), ...r.history.flatMap(h => [h.eventId,...h.references])])]).filter(Boolean);
+  const officeEvidence = Object.values(offices).flatMap(o => [o.assignment.requestId, o.clearanceFeature?.requestId, o.intakeFeature?.requestId, o.automaticFeature?.requestId, o.premiseFeature?.requestId, o.navigationFeature?.requestId, o.concurrenceFeature?.requestId, o.advisoryFeature?.requestId, o.independenceFeature?.requestId, o.dispatchFeature?.requestId, o.retentionFeature?.requestId, ...((o.retainedReferences??[]).map(r=>r.id)), o.agendaFeature?.requestId, o.careRenewalFeature?.requestId, o.careIndependenceFeature?.requestId, o.boundaryFeature?.requestId, o.intakeAuthorization?.careRenewal?.concurrenceId, o.reviewIndependenceFeature?.requestId, o.expandedFeature?.requestId, o.intakeSuspension?.requestId, ...((o.intakeSuspension?.records??[]).map(r=>r.id)), o.intakeAuthorization?.requestId, o.intakeAuthorization?.recordId, o.intakeAuthorization?.sourceEventId, ...o.records.flatMap(r => [r.id, r.requestId, r.revisionId, r.sourceEventId, r.policyId, r.referenceId, r.mandateId, ...(r.target?.references??[]), ...r.history.flatMap(h => [h.eventId,...h.references])])]).filter(Boolean);
   for (const id of officeEvidence) knownEvents.add(id);
   const drafts=state.events.filter(e=>e.timestamp<=window.startAt&&e.reviewDraft).slice(-3);
   const officeEvents = state.events.filter(e => e.timestamp <= window.startAt && (officeEvidence.includes(e.id) || drafts.includes(e))).map(({id,timestamp,editorId,action,articleId,revisionId,baseRevisionId,body,title,summary,reviewDraft,articleEffects}) => ({id,timestamp,editorId,action,articleId,revisionId,baseRevisionId,body:reviewDraft||['comment','policy'].includes(action)?body:body.split(/\s+/).slice(0,250).join(' '),title,summary,reviewDraft,articleEffects:articleEffects?.map(({articleId,title,baseRevisionId,alias,releasedDraftId})=>({articleId,title,baseRevisionId,alias,releasedDraftId}))}));
   for (const e of officeEvents) knownEvents.add(e.id);
   const packet = {
     ...observations,
-    ...(Object.keys(offices).length ? {offices, publicSiteState, officeActionSchema: officeActionSchema(state.officeFeatures,window.startAt), officeEvidence: officeEvents,
+    ...(Object.keys(offices).length ? {offices, publicSiteState, officeActionSchema: officeActionSchema(effectiveOfficeFeatures(state.officeFeatures,state.events,state.officeAssignments,window.startAt),window.startAt), officeEvidence: officeEvents,
       officeGuidance:'These installed offices are active, publicly attributed mechanisms, not merely proposals. Use a policy action with officeAction for an available nomination, review, challenge, ruling or other operation; do not request backend implementation of an operation that is already available. A fresh backendRequest should describe a concrete unmet behavior or limitation you actually observe. Roles do not imply agreement, loyalty or hidden motives. Use exact current record versions and observed evidence; an attempted operation can conflict with an earlier action in the same round. You may support, resist, exploit, ignore or contest these mechanisms according to your own character.'} : {}),
     ...(suggestion ? {readerSuggestion: {
       id: suggestion.id, kind: suggestion.kind, subject: suggestion.subject, idea: suggestion.idea,
@@ -985,7 +985,9 @@ export function installOfficeFeature(state,{feature,requestId},{proof,now=new Da
   const existing=(state.officeFeatures??[]).find(f=>f.feature===feature);
   if(existing){assert(existing.requestId===requestId,'feature already installed by different request');return {ok:true,duplicate:true,feature:clone(existing)};}
   const record={feature,version:1,requestId,timestamp:state.latestCompletedAt,installedAt:iso(now),...(request.timestamp?{requestTimestamp:request.timestamp}:{}),authority:'Owner-authorized technical request; no community vote or endorsement.'};
+  for(const key of ['operationRules','dependencies','aliases','scope'])if(expected[key]!==undefined)record[key]=clone(expected[key]);
   if(feature==='retained-procedural-references')record.survivingReferenceIds=retainedReferenceSnapshot(state.officeAssignments,state.events,state.officeFeatures??[],state.latestCompletedAt);
+  if((state.officeFeatures??[]).some(f=>f.feature==='exception-oversight-boundary'&&f.timestamp<=state.latestCompletedAt)&&requiresExceptionOversight(record))record.oversightProposal={id:requestId+'-oversight',version:1,payload:oversightRulePayload(record)};
   state.officeFeatures??=[];state.officeFeatures.push(record);state.operations.push({type:'office-feature-install',feature,requestId,at:iso(now)});state.updatedAt=iso(now);
   return {ok:true,feature:clone(record)};
 }

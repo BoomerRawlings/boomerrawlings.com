@@ -1,5 +1,5 @@
 import test from 'node:test';
-import {officeState,officeDecision,visibleRevisions,defaultSelection} from '../public/wiki-assets/offices.js';
+import {effectiveOfficeFeatures,oversightRulePayload,officeState,officeDecision,visibleRevisions,defaultSelection} from '../public/wiki-assets/offices.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -85,7 +85,7 @@ function screenFixture(file, motion = true, fixtureOverride) {
  if(motion)window.SiteMotion={revealScreen(target, options){reveals.push({id:target.id,kind:options.kind,hidden:target.hidden});},cancelScreen(target){cancelled.push(target.id);}};
  const fixture=fixtureOverride??{meta:{foundingAt:'2026-01-01T00:00:00Z',latestCompletedAt:'2026-01-02T00:00:00Z'},events:[],editors:[],cycles:[],relationships:[],journals:[],principles:[]};
  const context=vm.createContext({
-   ...wikiShared,officeState,visibleRevisions,defaultSelection,document,window,URL,URLSearchParams,
+   ...wikiShared,effectiveOfficeFeatures,officeState,visibleRevisions,defaultSelection,document,window,URL,URLSearchParams,
    location:{search:'',hash:'',href:'https://example.invalid/wiki/',origin:'https://example.invalid',pathname:'/wiki/'},
    history:{replaceState(){}},ResizeObserver:class{observe(){}},
    requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout,
@@ -254,4 +254,10 @@ test('policy event reader renders dated nested replies and historical cutoffs wi
  const ui=screenFixture('wiki.js',true,fixture);await ui.unlock(false);vm.runInContext("location.search='?view=event&event=root-policy';render()",ui.context);let html=ui.node('page-content').innerHTML;assert.match(html,/Open discussion/);assert.match(html,/ordinary reply &lt;not executable&gt;/);assert.match(html,/Nested follow-up/);assert.ok(!html.includes('Separate thread.'));assert.ok(!/<form|<textarea|contenteditable/.test(html));
  vm.runInContext("location.search='?view=event&event=root-policy&at=2026-11-27T01:30:00.000Z';render()",ui.context);html=ui.node('page-content').innerHTML;assert.match(html,/ordinary reply/);assert.ok(!html.includes('Nested follow-up'));
  vm.runInContext("location.search='?view=event&event=nested-reply';render()",ui.context);html=ui.node('page-content').innerHTML;assert.match(html,/event=root-policy[^\"]*">Policy discussion/);assert.match(html,/Nested follow-up/);
+});
+
+test('reader shows exact pending and granted oversight bindings, historical cutoff and no visitor controls',async()=>{
+ const at='2026-11-27T00:00:00.000Z',staged='2026-11-27T01:00:00.000Z',granted='2026-11-27T02:00:00.000Z';const assignments=['exceptions','procedure'].map(office=>({office,editorId:office==='exceptions'?'simon-firth':'adrian-keene',version:1,requestId:'owner-'+office,timestamp:at,installedAt:at}));const foundation={feature:'exception-oversight-boundary',version:1,requestId:'foundation',timestamp:staged},candidate={feature:'expanded-procedural-intake',version:1,requestId:'candidate',timestamp:staged};candidate.oversightProposal={id:'candidate-oversight',version:1,payload:oversightRulePayload(candidate)};
+ const fixture={meta:{foundingAt:at,latestCompletedAt:'2026-11-27T03:00:00.000Z',officeAssignments:assignments,officeFeatures:[foundation,candidate]},events:[{id:'candidate',timestamp:staged,editorId:'adrian-keene',action:'policy',title:'Candidate rule',body:'Prospective rule only.'},{id:'foundation',timestamp:staged,editorId:'simon-firth',action:'policy',body:'Request oversight boundary.'}],editors:[],cycles:[],relationships:[],journals:[],principles:[]};const ui=screenFixture('wiki.js',true,fixture);await ui.unlock(false);vm.runInContext("location.search='?view=offices&office=exceptions';render()",ui.context);let html=ui.node('page-content').innerHTML;assert.match(html,/Exception oversight boundary/);assert.match(html,/Owner source staging; no editor assent/);assert.match(html,/pending/);assert.match(html,/Exact rule proposal and binding/);assert.doesNotMatch(html,/<textarea|<input|onclick=/);
+ const r=officeState(assignments,fixture.events,granted,fixture.meta.officeFeatures).exceptions.records.find(r=>r.kind==='oversight-boundary');const result=officeDecision(assignments,fixture.events,{office:'exceptions',op:'boundary-review',id:r.id,version:r.version,binding:r.binding,ruling:'grant',reason:'The stated scope is acceptable.',references:['candidate']},'simon-firth',granted,'real-grant',new Map(),['candidate'],{features:fixture.meta.officeFeatures});fixture.events.push({id:'real-grant',timestamp:granted,editorId:'simon-firth',action:'policy',body:'Exact assent.',officeDecision:result.decision});vm.runInContext('render()',ui.context);html=ui.node('page-content').innerHTML;assert.match(html,/granted/);assert.match(html,/The stated scope is acceptable/);assert.match(html,/approvedPayloads/);vm.runInContext("location.search='?view=offices&office=exceptions&at=2026-11-27T00:30:00.000Z';render()",ui.context);assert.ok(!ui.node('page-content').innerHTML.includes('Exception oversight boundary'));
 });
