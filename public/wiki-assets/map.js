@@ -1,5 +1,5 @@
-import {visibleRevisions} from './offices.js?v=ce23e9999574';
-import {REVISION_ACTIONS, esc, stamp, number, dateText, dayKey, pacificDayEnd, href, articleLink, userLink, markup, attributedLines, snapshot, relationshipAt, PERSONAL_RELATIONSHIP_FIELDS, stablePositions, safeSessionGet, safeSessionSet, loadData, installGate, titleFromId} from './shared.js?v=17f255c97dca';
+import {visibleRevisions} from './offices.js?v=490c4cfc6497';
+import {REVISION_ACTIONS, esc, stamp, number, dateText, dayKey, pacificDayEnd, href, articleLink, userLink, markup, attributedLines, snapshot, relationshipAt, PERSONAL_RELATIONSHIP_FIELDS, stablePositions, safeSessionGet, safeSessionSet, loadData, installGate, titleFromId} from './shared.js?v=619925c0ecb8';
 
 let data, state, current, earliest, latest, view='articles', selected=null, positions, editorPositions, boundaries=[], growth=[];
 let playing=false, frame=0, lastPaint=0, animationStart=0, animationFrom=0, animationTo=0, animationDuration=10000;

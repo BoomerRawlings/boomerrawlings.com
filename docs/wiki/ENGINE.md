@@ -261,6 +261,14 @@ Normal coordinator, batch version, complete order membership/recordVersions and 
 
 The coordinator may use respond-objection with observed referenceId/referenceVersion and public reason while the queue is paused. This creates a procedural-objection-response bound to that exact reference payload/version; public challenges remain visible and changed references make the binding historical. Response records are excluded from batch ordering and cannot be amended, approved or executed as batches. Public panels and character schema/source evidence show the same standing boundary, current office version and authentic response history.
 
+### Conditional maintenance reference transitions
+
+Jo007 maintenance-reference-transition reevaluates references only under actual enacted maintenance operation boundaries. With the underlying exemptions absent, it is dormant and existing holds retain their rules. Actual exempt management operations keep earlier references as nonblocking objections with frozen payload/history and exact governing mandate. This is a derived source disposition, not an invented actor post or grant.
+
+Under the enacted dispatch coordinator-concurrence boundary, eligible surviving automatic and manual execution references require a fresh current maintenance coordinator grant. Binding includes reference identity/version, complete target, current batch/version, controller assignment and Jo007 transition mandate. Old Jo004 grants cannot carry across activation. Absent/refused/stale concurrence leaves an auditable nonblocking objection. A clerk status/version or replacement reference cannot restore blocking without new exact consent. Superseded/consumed history retains its existing disposition; expired automatic references never captured by the retained-reference mechanism are not resurrected.
+
+This does not approve or execute any batch, supply care concurrence, refresh stale revisions, create a registrar finding or change ordinary permissions. Changed batches invalidate consent and require ordinary approval. Independent post-transition premise requirements, when active, remain additional conditions. The public reference panel shows effective disposition, reason, mandate and current grant alongside original history/challenges; character observations use the same projection. This maintenance-only source feature does not require exception oversight assent and seeds no coordinator decision.
+
 ### Exact transition-premise admission
 
 Martin007 transition-premise-review adds prospective registrar review of a surviving automatic reference after suspension, exemption or authorization expiry/period transition. Its source is staged under the existing exception oversight boundary; no reviewer assent, transition claim or finding is seeded. Existing ordinary manual references and protected office exemptions keep their controls.
