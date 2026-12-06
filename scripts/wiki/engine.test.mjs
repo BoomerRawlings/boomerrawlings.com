@@ -606,3 +606,24 @@ test('ordinary turns support observed global policy replies and nested discussio
  wiki.propose(state,{...abstention(state,id),action:'comment',articleId:null,replyTo:reply.id,body:'This is a reply within the same policy discussion.',references:[reply.id]},opts2);wiki.completeCycle(state,opts2);const nested=state.events.at(-1);assert.equal(nested.replyTo,reply.id);assert.equal(nested.threadId,'policy-discussion-root');const data=wiki.exportPublic(state,opts2);assert.ok(wiki.validatePublic(data));
  const altered=structuredClone(data);altered.events.find(e=>e.id===nested.id).threadId='other-policy';assert.throws(()=>wiki.validatePublic(altered),/thread mismatch/);const future=structuredClone(data);future.events.find(e=>e.id==='policy-discussion-root').timestamp=new Date(Date.parse(first.endAt)+1).toISOString();assert.throws(()=>wiki.validatePublic(future),/future discussion parent/);
 });
+
+test('ordinary editors get rotating public technical evidence without private goals or future requests',()=>{
+ const state=founded();const window=wiki.cycleWindow(78);
+ state.backendChanges=[];
+ for(let i=0;i<12;i++){
+  const id='public-request-'+i;
+  state.events.push({id,timestamp:new Date(Date.parse(window.startAt)-100000+i).toISOString(),editorId:'bluemonday',action:'policy',articleId:null,title:'Technical request '+i,body:'A public proposal.',summary:'Request a change.'});
+  state.backendChanges.push({id,editorId:'bluemonday',status:'queued',goal:'PRIVATE_GOAL',change:'PRIVATE_CHANGE'});
+ }
+ state.events.push({id:'future-request',timestamp:window.endAt,editorId:'bluemonday',action:'policy',title:'Future',body:'Unseen.'});state.backendChanges.push({id:'future-request',status:'queued'});
+ state.pending={...window,participants:['bluemonday'],proposals:{}};
+ const first=wiki.characterPacket(state,'bluemonday');
+ assert.ok(first.publicTechnicalRequests.length>=4&&first.publicTechnicalRequests.length<=8);
+ assert.ok(first.publicTechnicalRequests.some(e=>e.id==='public-request-11'));
+ assert.ok(first.publicTechnicalRequests.every(e=>first.knownEventIds.includes(e.id)));
+ assert.ok(!JSON.stringify(first.publicTechnicalRequests).includes('PRIVATE_'));
+ assert.ok(!first.publicTechnicalRequests.some(e=>e.id==='future-request'));
+ assert.ok(!first.character.fourthWall);
+ state.pending={...wiki.cycleWindow(79),participants:['bluemonday'],proposals:{}};
+ assert.notDeepEqual(wiki.characterPacket(state,'bluemonday').publicTechnicalRequests.map(e=>e.id),first.publicTechnicalRequests.map(e=>e.id));
+});

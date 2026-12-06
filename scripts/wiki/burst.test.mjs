@@ -116,3 +116,24 @@ test('50 influence rounds archive the completed weekend and resume at scheduled1
   const data=engine.exportPublic(state,opts);assert.equal(data.meta.burstRoundCount,150);assert.equal(data.cycles.filter(c=>c.mode==='burst').length,150);
   assert.equal(engine.status(state,actual).nextWindow.id,'cycle-0123');assert.equal(engine.validatePublic(data).cycles,272);
 });
+
+test('response fifty resumes exactly, preserves history and advances to regular140',()=>{
+ const state=checkpoint();initializeBurst(state,{authorization:BURST_ID,...options()});
+ state.burst.rounds=state.burst.windows.map(w=>({...w,mode:'burst',participants:[],outcomes:[],actionCount:0}));state.burst.completedAt=now;
+ state.cycles=Array.from({length:138},(_,i)=>({...engine.cycleWindow(i+1),mode:'recurring',participants:[],outcomes:[],actionCount:0}));state.latestCompletedAt=engine.cycleWindow(139).startAt;
+ const at='2026-12-06T07:50:00.000Z',opts={now:at,proof:{...proof(),checkedAt:at}},authorization='response-2026-12-06';
+ const before=structuredClone(state.events);
+ assert.equal(initializeBurst(state,{authorization,...opts}).burst.total,50);
+ assert.equal(initializeBurst(state,{authorization,...opts}).resumed,true);
+ for(let i=0;i<50;i++){
+  beginBurstRound(state,opts);const saved=structuredClone(state.pending);
+  beginBurstRound(state,opts);assert.deepEqual(state.pending,saved);
+  for(const editorId of state.pending.participants)engine.propose(state,{editorId,action:'abstain',timestamp:new Date(Date.parse(state.pending.startAt)+1).toISOString(),journal,summary:'Wait.'},opts);
+  completeBurstRound(state,opts);
+ }
+ assert.deepEqual(state.events.slice(0,before.length),before);
+ assert.equal(state.burst.rounds.length,50);assert.equal(state.burstArchive.length,1);
+ assert.equal(engine.status(state,at).nextWindow.id,'cycle-0140');
+ assert.equal(initializeBurst(state,{authorization,...opts}).resumed,true);
+ assert.equal(state.burst.rounds.length,50);
+});
