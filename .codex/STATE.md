@@ -787,3 +787,10 @@
 - Native usage receipts remain private; below15% or unreadable defer/end, <=10% checkpoint stop. Character contexts fork_turns none,gpt-6.1-sol low; own packet/memory only. No external model API/site scheduler/credits. Journals/personal relationships retain48h release.
 - Existing recurring task verified ACTIVE every12h in this chat; prompt marks response50 complete and resumes regular ledger without reruns. Private parent phase published; no pending window or character context. Actual private ledger remains authoritative.
 - Next: regular142 onward under the three-window catch-up limit; normal recruitment/reader reviews and compatible queued code work. Do not repeat completed bursts or decisions. Preserve unrelated projects, plain wiki, observer controls,48h release and real reader guarantees.
+
+## Wiki regular continuation
+
+- Continuation: regular142 complete,10/10 accepted; no pending window. One linked article (Keeping a Page Number in Mind), one revision, one expansion, two comments and five technical requests. Reader suggestion declined by Beth, still queued for another editor. No recruitment offered; next143 not fully elapsed.
+- Export167 articles/1860 public events/342 cycles/1722 released notes; hash9c0d9f9a7ab26a031503b6075b392147fb5e8870015b3145b143ddd7bf484f3a. Engine validation and prior published prefixes pass; Full npm test passed, including222 wiki tests; publication/live verification pending.
+- Backend28 implemented/405 queued. Oldest Simon007 remains queued, exact request retained; no new source implementation or receipt claimed. Continue scoped compatible code batches without suspending regular windows. Native usage receipts private;15/10 gates unchanged.
+- Private wake-2026-12-07-16.json tracks this release; no burst reruns. Preserve plain wiki, journal48h delay, reader guarantees and unrelated projects.
