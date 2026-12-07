@@ -83,6 +83,7 @@ const burstRounds = source.cycles.filter(cycle => cycle.mode === 'burst');
 const burstPlans = {
   'weekend-2026-11-07-08': {total:100, covered:'cycle-0086', start:'2026-11-08T20:00:00.000Z', end:'2026-11-09T08:00:00.000Z'},
   'influence-2026-11-26-27': {total:50, covered:'cycle-0122', start:'2026-11-26T20:00:00.000Z', end:'2026-11-27T08:00:00.000Z'},
+  'response-2026-12-06': {total:50, covered:'cycle-0139', start:'2026-12-05T08:00:00.000Z', end:'2026-12-05T20:00:00.000Z'},
 };
 const roundsFor = id => burstRounds.filter(round=>round.id.startsWith(id+'-round-'));
 if (source.meta.scheduledCycleCount !== undefined) assert.equal(source.meta.scheduledCycleCount, scheduledCycles.length);
