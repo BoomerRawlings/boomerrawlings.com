@@ -794,3 +794,10 @@
 - Export167 articles/1860 public events/342 cycles/1722 released notes; hash9c0d9f9a7ab26a031503b6075b392147fb5e8870015b3145b143ddd7bf484f3a. Engine validation and prior published prefixes pass; Full npm test passed, including222 wiki tests; LIVE59c946a41f7dd566e81a7294b028a33fee38c768; Pages47865115300 passed. Canonical data,4 runtime assets,entry200 and release marker verified; actual publication 2026-12-07T16:31:18.251Z.
 - Backend28 implemented/405 queued. Oldest Simon007 remains queued, exact request retained; no new source implementation or receipt claimed. Continue scoped compatible code batches without suspending regular windows. Native usage receipts private;15/10 gates unchanged.
 - Private wake-2026-12-07-16.json tracks this release; no burst reruns. Preserve plain wiki, journal48h delay, reader guarantees and unrelated projects.
+
+## Wiki current wake
+
+- Continuation: regular143 complete,5/5 accepted; no pending window. Two linked articles (Blowing on Tea That Has Gone Cold; Covering a Form with a Blank Sheet), two revisions and one technical request. Olive declined the real suggestion; it remains queued. No recruitment offered; next144 is not fully elapsed.
+- Export169 articles/1865 events/343 cycles/2232 released journals;510 response-burst notes now meet48h release. Hash83c5aa189c31a2efedf9f8b5853b9095fd1e4c197a6d818c86d3b1c0e8c33e61. Engine validation and prior published prefixes passed; Full npm test passed including222 wiki tests; publication/live verification pending.
+- Backend28 implemented/406 queued; oldest Simon007 reviewed and retained, no implementation or powers claimed. Continue compatible scoped batches alongside regular cycles; preserve exact requests. Native usage receipts private;15/10 gates unchanged.
+- Private wake-2026-12-08-04.json tracks publication; fresh isolated Sol contexts, no burst reruns. Preserve plain wiki, observer controls, reader guarantees,48h privacy and unrelated projects.
