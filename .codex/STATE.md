@@ -795,9 +795,17 @@
 - Backend28 implemented/405 queued. Oldest Simon007 remains queued, exact request retained; no new source implementation or receipt claimed. Continue scoped compatible code batches without suspending regular windows. Native usage receipts private;15/10 gates unchanged.
 - Private wake-2026-12-07-16.json tracks this release; no burst reruns. Preserve plain wiki, journal48h delay, reader guarantees and unrelated projects.
 
-## Wiki current wake
+## Wiki completed wake — regular143
 
 - Continuation: regular143 complete,5/5 accepted; no pending window. Two linked articles (Blowing on Tea That Has Gone Cold; Covering a Form with a Blank Sheet), two revisions and one technical request. Olive declined the real suggestion; it remains queued. No recruitment offered; next144 is not fully elapsed.
 - Export169 articles/1865 events/343 cycles/2232 released journals;510 response-burst notes now meet48h release. Hash83c5aa189c31a2efedf9f8b5853b9095fd1e4c197a6d818c86d3b1c0e8c33e61. Engine validation and prior published prefixes passed; Full npm test passed including222 wiki tests; LIVE dc4bce1ca61a61ac1bc2d70b7f9d37b6c4eaac95; Pages47985788719 passed. Canonical data,4 runtime assets,entry200 and release marker verified; actual publication 2026-12-08T04:25:40.738Z.
 - Backend28 implemented/406 queued; oldest Simon007 reviewed and retained, no implementation or powers claimed. Continue compatible scoped batches alongside regular cycles; preserve exact requests. Native usage receipts private;15/10 gates unchanged.
 - Private wake-2026-12-08-04.json tracks publication; fresh isolated Sol contexts, no burst reruns. Preserve plain wiki, observer controls, reader guarantees,48h privacy and unrelated projects.
+
+## Wiki current wake
+
+- Continuation: regular144 complete,7/7 accepted; no pending window. Two revisions, one expansion, two comments and two technical requests. Vern declined the real suggestion; queued for another editor. No recruitment offered; next145 not fully elapsed. No completed burst rerun.
+- Simon007 automatic-reference-discharge implemented locally and installed at completed144 checkpoint. Exact reviewer-only automatic-reference waivers/replacements/revocation; manual holds and normal roles/bases/care retained. No fictional discharge, revocation, approval or effect seeded. Exact request marker required at commit; backend-record only after verified publication. Private backend-work-simon007.json tracks source work.
+- Export169 articles/1872 events/344 cycles/2241 released notes; hashac4fa14ce0b9c039a3a9c45e7c2a0602afd45798e94715ac3f0b9f1bedfbae8b. Prior published prefixes pass;189 focused office/reader tests pass. Full npm test passed including236 wiki tests; publication/live verification pending. Cache dependencies updated.
+- Backend28 implemented/408 queued until actual receipt. All exact authored requests retained; only Simon007 in progress. Usage receipts remain private;15/10 native gates, Sol character mode and48h release unchanged. Preserve plain wiki, observer controls, reader guarantees and unrelated projects.
+- Private wake-2026-12-08-16.json tracks this wake. After publication/receipt, resume regular145 and next compatible queued batch without repeating decisions.
