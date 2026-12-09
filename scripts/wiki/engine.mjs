@@ -353,6 +353,10 @@ export function characterPacket(state, editorId) {
   const publicTechnicalRequests = [...new Map([...technicalCandidates.filter(e=>observedIds.has(e.id)).slice(-2),...technicalCandidates.slice(-2),...rotatedTechnical.slice(0,4)].map(e=>[e.id,e])).values()]
     .map(({id,timestamp,editorId,title,body,summary})=>{const deployment=(state.backendChanges ?? []).find(request=>request.id===id && request.status==='implemented');return {id,timestamp,editorId,title,body,summary,...(deployment?{deploymentCommit:deployment.commit}:{})};});
   for (const event of publicTechnicalRequests) knownEvents.add(event.id);
+  const technicalRoots=new Set(publicTechnicalRequests.map(event=>event.id));
+  const technicalDiscussion=state.events.filter(event=>event.timestamp<window.startAt&&event.action==='comment'&&!event.articleId&&technicalRoots.has(event.threadId??event.replyTo)).slice(-8)
+    .map(({id,timestamp,editorId,body,replyTo,threadId})=>({id,timestamp,editorId,body,replyTo,threadId}));
+  for(const event of technicalDiscussion)knownEvents.add(event.id);
   for (const event of observations.publicEvidence ?? []) knownEvents.add(event.id);
   const publicIds = new Set(state.events.filter(event => event.timestamp <= window.startAt).map(event => event.id));
   const backendContext=(editor.strategicContext?.backendAuthority||(state.backendChanges??[]).some(item=>item.editorId===editor.id))?ownBackendContext(state,editor.id,window.startAt):{};
@@ -439,6 +443,8 @@ export function characterPacket(state, editorId) {
     ...(window.variedReading ? { alternateArticles: reading.slice(1) } : {}),
     recentEvents: recent,
     ...(publicTechnicalRequests.length ? {publicTechnicalRequests,technicalResponse:{
+      discussion:technicalDiscussion,
+      practicalOptions:'You can reply directly to an observed policy with comment, articleId:null and replyTo:its exact event ID. Describe the visible consequence, ask a specific question, or propose a remedy in your own voice. A reply is not adoption. The officeActionSchema supplies existing operations: anyone may attempt a supported submission or challenge, while controller-only rulings still require the named role. Exact IDs, current versions and actual outcomes matter. A concrete counterchange request uses policy plus backendRequest and an observed technical request reference; it stays queued until verified implementation. Ordinary article work and abstention remain valid.',
       instruction:'These are public requests, not proof of implementation or hidden intent. You can inspect their stated consequences, ask for evidence, contest legitimacy, organize public opposition or support, propose policy safeguards, or request a concrete counterchange using one policy action plus backendRequest:{goal,change,validation}. Cite an observed public technical request in references for a counterchange. You need not be a programmer: state the behavior you want and how to check it. Codex can implement authorized wiki changes, but requesting one does not establish success. Keep your existing voice, interests, loyalties and independent judgment; no automatic distrust, agreement, victim role or collective knowledge is assigned.'
     }} : {}),
     knownEventIds: [...knownEvents],

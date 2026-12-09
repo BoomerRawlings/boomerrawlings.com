@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as engine from './engine.mjs';
-import { BURST_ID, BURST_START, BURST_END, INFLUENCE_BURST_ID, initializeBurst, beginBurstRound, completeBurstRound } from './burst.mjs';
+import { BURST_ID, BURST_START, BURST_END, INFLUENCE_BURST_ID, REACTION_BURST_ID, initializeBurst, beginBurstRound, completeBurstRound } from './burst.mjs';
 
 const now = '2026-11-09T10:00:00.000Z';
 const proof = (remaining = 80) => ({checkedAt:now, result:{ordinaryUsageAllowed:true,
@@ -136,4 +136,43 @@ test('response fifty resumes exactly, preserves history and advances to regular1
  assert.equal(engine.status(state,at).nextWindow.id,'cycle-0140');
  assert.equal(initializeBurst(state,{authorization,...opts}).resumed,true);
  assert.equal(state.burst.rounds.length,50);
+});
+
+test('new reaction fifty preserves prior bursts and stops at unelapsed rounds before regular147',()=>{
+ const state=checkpoint();initializeBurst(state,{authorization:BURST_ID,...options()});
+ state.burst.rounds=state.burst.windows.map(w=>({...w,mode:'burst',participants:[],outcomes:[],actionCount:0}));state.burst.completedAt=now;
+ state.cycles=Array.from({length:145},(_,i)=>({...engine.cycleWindow(i+1),mode:'recurring',participants:[],outcomes:[],actionCount:0}));state.latestCompletedAt=engine.cycleWindow(146).startAt;
+ const at='2026-12-09T04:11:04.034Z',opts={now:at,proof:{...proof(),checkedAt:at}},authorization=REACTION_BURST_ID;
+ const original=structuredClone(state.events);
+ const partial=structuredClone(state);partial.pending={id:'unfinished'};
+ assert.throws(()=>initializeBurst(partial,{authorization,...opts}),/pending/);
+ assert.equal(initializeBurst(state,{authorization,...opts}).burst.total,50);
+ assert.equal(initializeBurst(state,{authorization,...opts}).resumed,true);
+ let count=0;
+ while(Date.parse(state.burst.windows[count].endAt)<=Date.parse(at)){
+  beginBurstRound(state,opts);const pending=structuredClone(state.pending);
+  beginBurstRound(state,opts);assert.deepEqual(state.pending,pending);
+  for(const editorId of state.pending.participants)engine.propose(state,{editorId,action:'abstain',timestamp:new Date(Date.parse(state.pending.startAt)+1).toISOString(),journal,summary:'Wait.'},opts);
+  completeBurstRound(state,opts);count++;
+ }
+ assert.ok(count>0&&count<50);
+ assert.throws(()=>beginBurstRound(state,opts),/not elapsed/);
+ assert.equal(state.cycles.length,145);assert.equal(state.burst.completedAt,undefined);
+ const partialExport=engine.exportPublic(state,opts);
+ assert.equal(engine.validatePublic(partialExport).cycles,245+count);
+ assert.ok(partialExport.events.every(e=>e.timestamp<=state.latestCompletedAt));
+ assert.ok(partialExport.journals.every(e=>!e.id.includes(REACTION_BURST_ID)),'fresh reaction journals remain embargoed');
+ const resumed=JSON.parse(JSON.stringify(state));
+ const later='2026-12-09T09:00:00.000Z',late={now:later,proof:{...proof(),checkedAt:later}};
+ assert.equal(initializeBurst(resumed,{authorization,...late}).burst.completed,count);
+ for(let i=count;i<50;i++){
+  beginBurstRound(resumed,late);
+  for(const editorId of resumed.pending.participants)engine.propose(resumed,{editorId,action:'abstain',timestamp:new Date(Date.parse(resumed.pending.startAt)+1).toISOString(),journal,summary:'Wait.'},late);
+  completeBurstRound(resumed,late);
+ }
+ assert.equal(resumed.burst.rounds.length,50);assert.equal(resumed.burstArchive.length,1);
+ assert.deepEqual(resumed.events.slice(0,original.length),original);
+ assert.equal(engine.status(resumed,later).nextWindow.id,'cycle-0147');
+ assert.equal(initializeBurst(resumed,{authorization,...late}).burst.completed,50);
+ assert.equal(engine.validatePublic(engine.exportPublic(resumed,late)).cycles,296);
 });

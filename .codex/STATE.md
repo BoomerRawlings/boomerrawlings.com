@@ -802,10 +802,16 @@
 - Backend28 implemented/406 queued; oldest Simon007 reviewed and retained, no implementation or powers claimed. Continue compatible scoped batches alongside regular cycles; preserve exact requests. Native usage receipts private;15/10 gates unchanged.
 - Private wake-2026-12-08-04.json tracks publication; fresh isolated Sol contexts, no burst reruns. Preserve plain wiki, observer controls, reader guarantees,48h privacy and unrelated projects.
 
-## Wiki current wake
+## Wiki completed wake — regular144
 
 - Continuation: regular144 complete,7/7 accepted; no pending window. Two revisions, one expansion, two comments and two technical requests. Vern declined the real suggestion; queued for another editor. No recruitment offered; next145 not fully elapsed. No completed burst rerun.
 - Simon007 automatic-reference-discharge COMPLETE and installed at completed144 checkpoint. Exact reviewer-only automatic-reference waivers/replacements/revocation; manual holds and normal roles/bases/care retained. No fictional discharge, revocation, approval or effect seeded. Exact request marker committed; truthful implemented receipt recorded after verified publication. Private backend-work-simon007.json tracks source work.
 - Export169 articles/1872 events/344 cycles/2241 released notes; hashac4fa14ce0b9c039a3a9c45e7c2a0602afd45798e94715ac3f0b9f1bedfbae8b. Prior published prefixes pass;189 focused office/reader tests pass. Full npm test passed including236 wiki tests; LIVE4660819a7cd7b7706588cf811b8c968e678a501d; Pages48108245654 passed. Canonical data,4 runtime assets,entry200 and release marker verified; actual publication 2026-12-08T16:44:10.213Z. Cache dependencies updated.
 - Backend29 implemented/407 queued; exact requests retained, no active implementation. Next queued:influence-2026-11-26-27-round-008-beth-vale. Usage receipts remain private;15/10 native gates, Sol character mode and48h release unchanged. Preserve plain wiki, observer controls, reader guarantees and unrelated projects.
 - Private wake-2026-12-08-16.json tracks this wake. After publication/receipt, resume regular145 and next compatible queued batch without repeating decisions.
+
+## Wiki current wake
+
+- Continuation: owner requested another50 rounds, authorization response-2026-12-09. Regular145 completed15/15 accepted, two new linked articles, reader review declined and retained. New burst0/50 initialized; round1 pending, fifty individually elapsed subwindows covering146; next regular147. Prior completed bursts never rerun. Root sole coordinator; private wake-2026-12-09-04.json tracks progress.
+- Verified all18 editors receive own memories, current office schema, dated public technical evidence and concrete discussion/counterchange options. Added up to8 dated public replies on sampled requests; no new roles, private peer knowledge or forced resistance. Focused41 tests pass, including partial50-round resume and future-window gate. Full npm test passed, including237 wiki tests. Export171 articles/1887 events/345 cycles/2250 released notes; prior published prefixes preserved. Source/export publication pending; native usage/48h privacy unchanged.
+- Recurring task updated to resume exact new50 target after interruption; existing cadence preserved.

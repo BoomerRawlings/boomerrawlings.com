@@ -617,6 +617,8 @@ test('ordinary editors get rotating public technical evidence without private go
  }
  state.events.push({id:'future-request',timestamp:window.endAt,editorId:'bluemonday',action:'policy',title:'Future',body:'Unseen.'});state.backendChanges.push({id:'future-request',status:'queued'});
  state.pending={...window,participants:['bluemonday'],proposals:{}};
+ state.events.push({id:'technical-reply',timestamp:new Date(Date.parse(window.startAt)-1).toISOString(),editorId:'ellis47',action:'comment',articleId:null,body:'Could the full index remain available?',replyTo:'public-request-11',threadId:'public-request-11'});
+ state.events.push({id:'future-technical-reply',timestamp:window.endAt,editorId:'ellis47',action:'comment',articleId:null,body:'Unseen reply.',replyTo:'public-request-11',threadId:'public-request-11'});
  const first=wiki.characterPacket(state,'bluemonday');
  assert.ok(first.publicTechnicalRequests.length>=4&&first.publicTechnicalRequests.length<=8);
  assert.ok(first.publicTechnicalRequests.some(e=>e.id==='public-request-11'));
@@ -624,6 +626,10 @@ test('ordinary editors get rotating public technical evidence without private go
  assert.ok(!JSON.stringify(first.publicTechnicalRequests).includes('PRIVATE_'));
  assert.ok(!first.publicTechnicalRequests.some(e=>e.id==='future-request'));
  assert.ok(!first.character.fourthWall);
+ assert.equal(first.technicalResponse.discussion.find(e=>e.id==='technical-reply').body,'Could the full index remain available?');
+ assert.ok(first.knownEventIds.includes('technical-reply'));
+ assert.ok(!first.technicalResponse.discussion.some(e=>e.id==='future-technical-reply'));
+ assert.match(first.technicalResponse.practicalOptions,/not adoption/);
  state.pending={...wiki.cycleWindow(79),participants:['bluemonday'],proposals:{}};
  assert.notDeepEqual(wiki.characterPacket(state,'bluemonday').publicTechnicalRequests.map(e=>e.id),first.publicTechnicalRequests.map(e=>e.id));
 });
