@@ -5,7 +5,7 @@ const make = (name, text, cls) => {
   if (cls) el.className = cls;
   return el;
 };
-const ui = Object.fromEntries(['unlock','access','unlock-status','quiz','questions','short-prompt','short-response','short-review','submit','next','lock','quiz-status'].map(n=>[n,byId(n)]));
+const ui = Object.fromEntries(['launch','launch-status','quiz','questions','short-prompt','short-response','short-review','submit','next','end','quiz-status'].map(n=>[n,byId(n)]));
 let bank, round, prev = [], prevShort, done = false;
 const shuffle = a => {
   const copy = [...a];
@@ -13,17 +13,10 @@ const shuffle = a => {
   return copy;
 };
 const choose = (xs,n,previous=[]) => shuffle(xs.filter(x=>!previous.includes(x.id))).slice(0,n);
-const bytes = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
-async function openBank(code) {
-  if(!/^[A-Za-z0-9_-]{32}$/.test(code)) throw new Error('Enter the 32-character access code.');
-  const res=await fetch('/brain/105/bank.enc');
+async function openBank() {
+  const res=await fetch('/brain/105/bank.json');
   if(!res.ok) throw new Error('The study bank could not load. Please try again.');
-  const packed=bytes((await res.text()).trim());
-  const key=await crypto.subtle.importKey('raw',bytes(code.replaceAll('-','+').replaceAll('_','/')),'AES-GCM',false,['decrypt']);
-  let unzip;
-  try{unzip=await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.slice(0,12)},key,packed.slice(12));}
-  catch{throw new Error('That access code did not unlock the bank. Check it and try again.');}
-  const data=JSON.parse(await new Response(new Blob([unzip]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  const data=await res.json();
   if(data.mc.filter(x=>x.key.length).length<10||data.short.length<2)throw new Error('The study bank is incomplete.');
   return data;
 }
@@ -45,7 +38,7 @@ function startRound() {
     });
     ui.questions.append(group);
   });
-  ui.quiz.hidden=false;ui.unlock.hidden=true;ui.questions.querySelector('input')?.focus();
+  ui.quiz.hidden=false;ui.launch.hidden=true;ui.questions.querySelector('input')?.focus();
 }
 const stop = new Set('about above after again also and are because been before being both can could does during each even from have helps into just like more most much only other over same some such than that their them then there these they this those through too under used using vary were what when where which while will with without would your'.split(' '));
 function terms(s){
@@ -68,10 +61,12 @@ function reviewShort() {
   list.addEventListener('change',()=>{const n=list.querySelectorAll(':checked').length;score.textContent='Self-check: '+(10*n/round.short.points.length).toFixed(1)+'/10';});
   area.append(list,score);
 }
-ui.unlock.addEventListener('submit', async e=>{
-  e.preventDefault();const button=ui.unlock.querySelector('button');button.disabled=true; ui['unlock-status'].textContent='Opening bank…';
-  try{bank=await openBank(ui.access.value.trim());ui.access.value='';ui['unlock-status'].textContent='';startRound();}
-  catch(error){ui['unlock-status'].textContent=error instanceof Error?error.message:'Could not open the study bank.';}
+ui.launch.addEventListener('submit', async e=>{
+  e.preventDefault();
+  const button=ui.launch.querySelector('button');
+  button.disabled=true;ui['launch-status'].textContent='Loading questions…';
+  try{bank=await openBank();ui['launch-status'].textContent='';startRound();}
+  catch(error){ui['launch-status'].textContent=error instanceof Error?error.message:'Could not open the study bank.';}
   finally{button.disabled=false;}
 });
 ui.quiz.addEventListener('submit',e=>{
@@ -115,4 +110,4 @@ byId('browse').addEventListener('click',()=>{
   panel.hidden=!panel.hidden;
   if(!panel.hidden)panel.querySelector('h2').focus();
 });
-ui.lock.addEventListener('click',()=>{bank=null;round=null;byId('bank-review').hidden=true;byId('bank-review-list').replaceChildren();prev=[];prevShort=undefined;ui.questions.replaceChildren();ui['short-prompt'].textContent='';ui['short-response'].value='';ui['short-review'].replaceChildren();ui['quiz-status'].textContent='';ui.quiz.hidden=true;ui.unlock.hidden=false;ui.access.focus();});
+ui.end.addEventListener('click',()=>{bank=null;round=null;byId('bank-review').hidden=true;byId('bank-review-list').replaceChildren();prev=[];prevShort=undefined;ui.questions.replaceChildren();ui['short-prompt'].textContent='';ui['short-response'].value='';ui['short-review'].replaceChildren();ui['quiz-status'].textContent='';ui.quiz.hidden=true;ui.launch.hidden=false;ui.launch.querySelector('button').focus();});
