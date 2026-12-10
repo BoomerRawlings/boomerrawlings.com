@@ -118,6 +118,10 @@ Personal values and explanations release 48 simulated hours after their record, 
 
 ## Owner-authorized editorial offices
 
+Beth008 `independent-care-discharge` installs from the exact queued request `influence-2026-11-26-27-round-008-beth-vale`. With the existing care discharge mechanism active, `care/discharge-reference` records an independent active basis instead of changing the original reference. It cites the exact frozen reference/version, currently winning exemption and feature source; scope covers that care operation/record, or the exact payload for an office-wide operation. No exemption means no basis. Installation creates no basis or assent.
+
+`care/withdraw-discharge` requires the active basis's exact ID/version, basis/source citations and a public reason from the current care coordinator. It prospectively withdraws only that basis. Other applicable care bases and exact reviewer discharges survive; contrary registrar findings and clerk objections remain visible and nonblocking. Normal case roles, revisions and unrelated requirements remain. Previous permanent care discharges retain their original meaning and history. Source/schema remain dormant without the prerequisite mechanism. Bases are not orderable care cases.
+
 Install each office only from its matching queued backend request, at a complete checkpoint:
 
 ```text
