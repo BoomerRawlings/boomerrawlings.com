@@ -67,7 +67,7 @@ function home() {
   homeHeading.querySelector('.portal-title')!.classList.add('portal-visually-hidden');
   const clouds = document.createElement('div'); clouds.className = 'portal-clouds';
   clouds.append(cloud('PSYC 108', 'Concepts, animations & illustrations', 'orbit', () => openCourseLibrary(), 'cloud-primary', '01 / COURSE LIBRARY'));
-  clouds.append(cloud('PSYC 105', 'A new course collection', 'mind', () => go('#course=105'), 'cloud-primary', '02 / COURSE LIBRARY'));
+  clouds.append(cloud('PSYC 105', 'Cognitive Psychology · Practice Exam', 'mind', () => go('#course=105'), 'cloud-primary', '02 / COURSE LIBRARY'));
   const explore = document.createElement('div'); explore.className = 'portal-explore-stack';
   const atlas = cloud('Explore', 'Step inside the models', 'explore', () => go('#mode=explore'), 'cloud-secondary cloud-wip');
   atlas.title = 'WIP · Explore remains available';
@@ -83,9 +83,10 @@ function openCourseLibrary() {
   stage.classList.add('portal-transitioning');
   setTimeout(() => location.assign('/brain/psyc108/'), moving ? 180 : 0);
 }
-function comingSoon() {
+function cognitiveCourse() {
   returnTo = '#portal'; stage.dataset.view = 'course';
-  heading('PSYC 105', 'Materials coming soon.', 'A dedicated collection of clear, step-by-step teaching illustrations.');
+  heading('PSYC 105', 'Cognitive Psychology', 'A fresh round of five multiple-choice questions and one short answer.');
+  stage.append(button('Practice Exam →', () => location.assign('/brain/105/practice/')));
   stage.append(button('Back to Brain', () => go('#portal')));
 }
 function studyHash(course: Course, scope: StudyScope, step?: string): string {
@@ -272,7 +273,7 @@ async function route() {
       const studyBack = returnTo;
       await showStudy({course,scope,focus,includeShortAnswer,mode:step === 'cards' ? 'flashcards' : 'quiz',length:validLength,difficulty:validDifficulty,container:mount,onBack:()=>go(studyBack),onFocusChange:value=>go(step === 'quiz' ? quizHash(course, scope, 'quiz', value, includeShortAnswer, validLength, validDifficulty) : `${studyHash(course, scope, step)}&focus=${value}`)});
     } else courseMenu(course, scope);
-  } else if (params.get('course') === '105') comingSoon();
+  } else if (params.get('course') === '105') cognitiveCourse();
   else home();
   if(version !== routeVersion) return;
   stage.querySelector<HTMLElement>('.portal-title')?.focus({preventScroll:true}); window.scrollTo({top:0,behavior:'instant'});
