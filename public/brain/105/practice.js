@@ -5,7 +5,7 @@ const make = (name, text, cls) => {
   if (cls) el.className = cls;
   return el;
 };
-const ui = Object.fromEntries(['launch','launch-status','quiz','questions','short-prompt','short-response','short-review','submit','next','end','quiz-status'].map(n=>[n,byId(n)]));
+const ui = Object.fromEntries(['launch','launch-status','quiz','questions','short-prompt','short-note','short-response','short-review','submit','next','end','quiz-status'].map(n=>[n,byId(n)]));
 let bank, round, prev = [], prevShort, done = false;
 const shuffle = a => {
   const copy = [...a];
@@ -14,7 +14,7 @@ const shuffle = a => {
 };
 const choose = (xs,n,previous=[]) => shuffle(xs.filter(x=>!previous.includes(x.id))).slice(0,n);
 async function openBank() {
-  const res=await fetch('/brain/105/bank.json');
+  const res=await fetch('/brain/105/bank.json?v=lecture-evidence-1');
   if(!res.ok) throw new Error('The study bank could not load. Please try again.');
   const data=await res.json();
   if(data.mc.filter(x=>x.key.length).length<10||data.short.length<2)throw new Error('The study bank is incomplete.');
@@ -25,7 +25,7 @@ function startRound() {
   prev=mc.map(q=>q.id);prevShort=short.id;
   round={mc,short};done=false;
   ui.questions.replaceChildren();
-  ui['short-prompt'].textContent=short.q;ui['short-response'].value='';ui['short-response'].readOnly=false;
+  ui['short-prompt'].textContent=short.q;ui['short-note'].textContent=short.note??'';ui['short-note'].hidden=!short.note;ui['short-response'].value='';ui['short-response'].readOnly=false;
   ui['short-review'].replaceChildren();ui['short-review'].hidden=true;
   ui['quiz-status'].textContent='';ui.submit.hidden=false;ui.next.hidden=true;byId('browse').hidden=true;byId('bank-review').hidden=true;byId('bank-review-list').replaceChildren();
   mc.forEach((q,i)=>{
@@ -51,7 +51,16 @@ function keywordHint(point,response) {
 }
 function reviewShort() {
   const area=ui['short-review']; area.hidden=false;
-  area.append(make('h3','Model answer and practice rubric'),make('p','Tick the points your answer accurately covered. Give yourself credit for correct ideas in your own words.','muted'));
+  const model=make('ul'); for(const point of round.short.points)model.append(make('li',point));
+  area.append(make('h3','Model answer'),model);
+  const evidence=make('section',undefined,'lecture-evidence');
+  const source=make('a','Open Module '+round.short.module+' in the transcript');source.href=round.short.source;source.target='_blank';source.rel='noopener noreferrer';
+  evidence.append(make('h4','Exact lecture excerpts'),make('p','Quoted from the saved transcript. Times mark the start of the transcript paragraph.','muted'));
+  for(const {t,ts} of round.short.quotes){
+    const row=make('figure');const excerpt=make('blockquote',t);
+    row.append(excerpt,make('figcaption',`Module ${round.short.module} · ${round.short.title}${ts?' · '+ts:' · transcript is untimestamped'}`,'muted'));evidence.append(row);
+  }
+  evidence.append(source);area.append(evidence,make('h4','Practice self-check'),make('p','Tick the points your answer accurately covered. Give yourself credit for correct ideas in your own words.','muted'));
   const list=make('div',undefined,'rubric'), score=make('p','Self-check: 0/10');
   score.setAttribute('role','status');
   const response=terms(ui['short-response'].value);
@@ -110,4 +119,4 @@ byId('browse').addEventListener('click',()=>{
   panel.hidden=!panel.hidden;
   if(!panel.hidden)panel.querySelector('h2').focus();
 });
-ui.end.addEventListener('click',()=>{bank=null;round=null;byId('bank-review').hidden=true;byId('bank-review-list').replaceChildren();prev=[];prevShort=undefined;ui.questions.replaceChildren();ui['short-prompt'].textContent='';ui['short-response'].value='';ui['short-review'].replaceChildren();ui['quiz-status'].textContent='';ui.quiz.hidden=true;ui.launch.hidden=false;ui.launch.querySelector('button').focus();});
+ui.end.addEventListener('click',()=>{bank=null;round=null;byId('bank-review').hidden=true;byId('bank-review-list').replaceChildren();prev=[];prevShort=undefined;ui.questions.replaceChildren();ui['short-prompt'].textContent='';ui['short-note'].textContent='';ui['short-note'].hidden=true;ui['short-response'].value='';ui['short-review'].replaceChildren();ui['quiz-status'].textContent='';ui.quiz.hidden=true;ui.launch.hidden=false;ui.launch.querySelector('button').focus();});

@@ -154,7 +154,8 @@ for (const path of brainTeachingPaths) {
 const practiceBank = join(output, 'brain', '105', 'bank.json');
 const practiceData = existsSync(practiceBank) ? JSON.parse(readFileSync(practiceBank, 'utf8')) : null;
 if (practiceData?.mc?.length !== 265 || practiceData.mc.filter(question => question.key.length).length !== 255
-    || practiceData?.short?.length !== 135 || existsSync(join(output, 'brain', '105', 'bank.enc'))
+    || practiceData?.short?.length !== 136
+    || practiceData.short.some(question => !question.quotes?.length || !question.quotes.every(excerpt => excerpt.t) || !question.source?.includes('#heading=')) || existsSync(join(output, 'brain', '105', 'bank.enc'))
     || !existsSync(join(output, 'brain', '105', 'practice.js'))) {
   failures.push('PSYC 105: missing the public practice bank or stale locked assets remain');
 }
