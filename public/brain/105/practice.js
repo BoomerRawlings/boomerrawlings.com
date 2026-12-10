@@ -34,7 +34,7 @@ function startRound() {
   ui.questions.replaceChildren();
   ui['short-prompt'].textContent=short.q;ui['short-response'].value='';ui['short-response'].readOnly=false;
   ui['short-review'].replaceChildren();ui['short-review'].hidden=true;
-  ui['quiz-status'].textContent='';ui.submit.hidden=false;ui.next.hidden=true;
+  ui['quiz-status'].textContent='';ui.submit.hidden=false;ui.next.hidden=true;byId('browse').hidden=true;byId('bank-review').hidden=true;byId('bank-review-list').replaceChildren();
   mc.forEach((q,i)=>{
     const group=make('fieldset'), legend=make('legend',(i+1)+'. '+q.q);
     group.append(legend);
@@ -95,7 +95,24 @@ ui.quiz.addEventListener('submit',e=>{
   });
   done=true;ui['short-response'].readOnly=true;reviewShort();
   ui['quiz-status'].textContent=score+'/5 multiple choice. Use the rubric above to check your short answer.';
-  ui.submit.hidden=true;ui.next.hidden=false;ui['quiz-status'].focus();
+  ui.submit.hidden=true;ui.next.hidden=false;byId('browse').hidden=false;ui['quiz-status'].focus();
 });
 ui.next.addEventListener('click',()=>{if(done)startRound();});
-ui.lock.addEventListener('click',()=>{bank=null;round=null;prev=[];prevShort=undefined;ui.questions.replaceChildren();ui['short-prompt'].textContent='';ui['short-response'].value='';ui['short-review'].replaceChildren();ui['quiz-status'].textContent='';ui.quiz.hidden=true;ui.unlock.hidden=false;ui.access.focus();});
+byId('browse').addEventListener('click',()=>{
+  if(!bank||!done)return;
+  const panel=byId('bank-review'),list=byId('bank-review-list');
+  if(!list.children.length)for(const q of bank.mc){
+    const entry=make('details'), heading=make('summary',q.id+'. '+q.q+(q.key.length?'':' (review only)'));
+    entry.append(heading);
+    entry.addEventListener('toggle',()=>{
+      if(!entry.open||entry.children.length>1)return;
+      const opts=make('ol');opts.type='A';
+      q.o.forEach((opt,i)=>opts.append(make('li',opt+(q.key.includes(i)?' *':''))));
+      entry.append(opts,make('p',q.why,'muted'));
+    });
+    list.append(entry);
+  }
+  panel.hidden=!panel.hidden;
+  if(!panel.hidden)panel.querySelector('h2').focus();
+});
+ui.lock.addEventListener('click',()=>{bank=null;round=null;byId('bank-review').hidden=true;byId('bank-review-list').replaceChildren();prev=[];prevShort=undefined;ui.questions.replaceChildren();ui['short-prompt'].textContent='';ui['short-response'].value='';ui['short-review'].replaceChildren();ui['quiz-status'].textContent='';ui.quiz.hidden=true;ui.unlock.hidden=false;ui.access.focus();});

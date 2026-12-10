@@ -39,6 +39,7 @@ const {modules: teachingModules} = await import(`data:text/javascript;base64,${B
 const brainTeachingPaths = new Set([
   join('brain','lectures','index.html'),
   join('brain','psyc108','index.html'),
+  join('brain','105','practice','index.html'),
   ...teachingModules.flatMap(module=>module.assets.map(asset=>join('brain','psyc108',module.id,asset.id,'index.html'))),
 ]);
 const hubEntry = join('hub', 'index.html');
@@ -150,6 +151,12 @@ for (const path of brainTeachingPaths) {
 
 // The sole public doorway is served by a separate authenticated Worker.
 // Keep its directory and assets entirely outside the GitHub Pages artifact.
+const practiceBank = join(output, 'brain', '105', 'bank.enc');
+if (!existsSync(practiceBank) || !/^[A-Za-z0-9+/]+={0,2}$/.test(readFileSync(practiceBank, 'utf8'))
+    || existsSync(join(output, 'brain', '105', 'bank.json'))
+    || !existsSync(join(output, 'brain', '105', 'practice.js'))) {
+  failures.push('PSYC 105: publish only the encrypted bank and same-origin practice code');
+}
 const observatoryPath = '/observatory/';
 const observatoryConfig = JSON.parse(readFileSync(join('workers', 'observatory', 'wrangler.jsonc'), 'utf8'));
 const observatoryRoutes = observatoryConfig.routes?.map((route) => route.pattern).sort();
