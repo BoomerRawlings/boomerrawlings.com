@@ -86,7 +86,7 @@ function openCourseLibrary() {
 function cognitiveCourse() {
   returnTo = '#portal'; stage.dataset.view = 'course';
   heading('PSYC 105', 'Cognitive Psychology', 'A fresh round of five multiple-choice questions and one short answer.');
-  stage.append(button('Practice Exam →', () => location.assign('/brain/105/practice/')));
+  stage.append(button('Practice Exam →', () => location.assign('/brain/105/exam/')));
   stage.append(button('Back to Brain', () => go('#portal')));
 }
 function studyHash(course: Course, scope: StudyScope, step?: string): string {

@@ -40,6 +40,7 @@ const brainTeachingPaths = new Set([
   join('brain','lectures','index.html'),
   join('brain','psyc108','index.html'),
   join('brain','105','practice','index.html'),
+  join('brain','105','exam','index.html'),
   ...teachingModules.flatMap(module=>module.assets.map(asset=>join('brain','psyc108',module.id,asset.id,'index.html'))),
 ]);
 const hubEntry = join('hub', 'index.html');
@@ -158,6 +159,15 @@ if (practiceData?.mc?.length !== 265 || practiceData.mc.filter(question => quest
     || practiceData.short.some(question => !question.quotes?.length || !question.quotes.every(excerpt => excerpt.t) || !question.source?.includes('#heading=')) || existsSync(join(output, 'brain', '105', 'bank.enc'))
     || !existsSync(join(output, 'brain', '105', 'practice.js'))) {
   failures.push('PSYC 105: missing the public practice bank or stale locked assets remain');
+}
+const examHtml = readFileSync(join(output, 'brain', '105', 'exam', 'index.html'), 'utf8');
+const examScript = examHtml.match(/<script>([\s\S]+?)<\/script>/)?.[1] ?? '';
+const examDigest = createHash('sha256').update(examScript).digest('base64');
+if (!examHtml.includes(`script-src 'sha256-${examDigest}'`)
+    || !examHtml.includes('id="question-bank"')
+    || !examScript.includes('From Geller’s lecture')
+    || /Keyword check|Practice self-check/.test(examScript)) {
+  failures.push('PSYC 105: the exam must be self-contained and show lecture excerpts without rubric scoring');
 }
 const observatoryPath = '/observatory/';
 const observatoryConfig = JSON.parse(readFileSync(join('workers', 'observatory', 'wrangler.jsonc'), 'utf8'));
