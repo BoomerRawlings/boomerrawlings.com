@@ -1,4 +1,4 @@
-import {visibleRevisions} from './offices.js?v=0da374871339';
+import {visibleRevisions} from './offices.js?v=ab1c57933297';
 export const REVISION_ACTIONS = new Set(['create', 'expand', 'revise', 'revert', 'organize']);
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const titleFromId = id => String(id || '').replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase());
