@@ -381,14 +381,23 @@ export function characterPacket(state, editorId) {
     completeArticleCount:articles.length,completeIndexAvailable:true,
     observation:'These are visible site conditions, not evidence of anybody\'s motive. An empty admitted-claims view does not mean that the complete encyclopedia is empty or that unreviewed claims were found unsupported.',
   };
+  const observedOfficeRecords=Object.values(offices).flatMap(o=>o.records);
   for (const [name, office] of Object.entries(offices)) {
     office.recordIndex = office.records.map(({id,version,status,articleId,revisionId})=>({id,version,status,articleId,revisionId}));
     for(const record of office.recordIndex)for(const id of [record.id,record.revisionId].filter(Boolean))knownEvents.add(id);
     const active=office.records.filter(record=>!['closed','declined','refused','executed','rejected','expired'].includes(record.status));
-    const front=active.slice(0,3);
+    const personal=active.filter(record=>record.history.some(h=>h.actor===editorId)||choices.some(article=>article.id===record.articleId));
+    const newest=[...active].sort((a,b)=>(b.history.at(-1)?.timestamp??'').localeCompare(a.history.at(-1)?.timestamp??''));
+    const front=[...new Set([...personal.slice(-2),...newest.slice(0,2)])].slice(0,3);
     const others=office.records.filter(record=>!front.includes(record)).sort((a,b)=>seeded(state.seed,`${window.id}:${editorId}:${name}:${a.id}`)-seeded(state.seed,`${window.id}:${editorId}:${name}:${b.id}`));
     office.records=[...front,...others.slice(0,6-front.length)].map(record=>({...record,history:record.history.slice(-4),...(record.reviews?{reviews:record.reviews.slice(-3)}:{})}));
     office.rubricHistory=office.rubricHistory.slice(-3);office.reassignments=office.reassignments.slice(-3);
+  }
+  // Include exact public dependencies of sampled records, not an isolated summary.
+  const selectedRecordIds=new Set(Object.values(offices).flatMap(o=>o.records.map(r=>r.id)));
+  const dependencyIds=new Set(Object.values(offices).flatMap(o=>o.records.flatMap(r=>[r.referenceId,r.premiseId,r.certificateId,r.boundaryId,r.exemptionId,r.priorReferenceId,r.priorDischargeId,r.target?.id])).filter(Boolean));
+  for(const office of Object.values(offices))for(const record of observedOfficeRecords.filter(r=>dependencyIds.has(r.id)&&!selectedRecordIds.has(r.id)&&office.recordIndex.some(i=>i.id===r.id)).slice(0,6)){
+    office.records.push({...record,history:record.history.slice(-4),...(record.reviews?{reviews:record.reviews.slice(-3)}:{})});selectedRecordIds.add(record.id);
   }
   const officeEvidence = Object.values(offices).flatMap(o => [o.assignment.requestId, o.clearanceFeature?.requestId, o.intakeFeature?.requestId, o.automaticFeature?.requestId, o.premiseFeature?.requestId, o.navigationFeature?.requestId, o.concurrenceFeature?.requestId, o.advisoryFeature?.requestId, o.independenceFeature?.requestId, o.dispatchFeature?.requestId, o.retentionFeature?.requestId, ...((o.retainedReferences??[]).map(r=>r.id)), o.agendaFeature?.requestId, o.careRenewalFeature?.requestId, o.careIndependenceFeature?.requestId, o.boundaryFeature?.requestId, o.dischargeFeature?.requestId, o.independentDischargeFeature?.requestId, o.dischargePremiseFeature?.requestId, o.automaticDischargeFeature?.requestId, o.scopeFeature?.requestId, o.transitionFeature?.requestId, o.referenceTransitionFeature?.requestId, o.intakeAuthorization?.careRenewal?.concurrenceId, o.reviewIndependenceFeature?.requestId, o.expandedFeature?.requestId, o.intakeSuspension?.requestId, ...((o.intakeSuspension?.records??[]).map(r=>r.id)), o.intakeAuthorization?.requestId, o.intakeAuthorization?.recordId, o.intakeAuthorization?.sourceEventId, ...o.records.flatMap(r => [r.id, r.requestId, r.survivalTransition?.eventId, r.revisionId, r.sourceEventId, r.policyId, r.referenceId, r.mandateId, ...(r.target?.references??[]), ...r.history.flatMap(h => [h.eventId,...h.references])])]).filter(Boolean);
   for (const id of officeEvidence) knownEvents.add(id);
@@ -397,7 +406,13 @@ export function characterPacket(state, editorId) {
   for (const e of officeEvents) knownEvents.add(e.id);
   const packet = {
     ...observations,
-    ...(Object.keys(offices).length ? {offices, publicSiteState, officeActionSchema: officeActionSchema(effectiveOfficeFeatures(state.officeFeatures,state.events,state.officeAssignments,window.startAt),window.startAt), officeEvidence: officeEvents,
+    ...(Object.keys(offices).length ? {offices, publicSiteState, institutionalContext:{
+      observation:'You can read these public registers and dated evidence. This does not reveal private intentions, unpublished work or another editor’s feelings. Unequal technical expertise does not require passive acceptance.',
+      roles:Object.entries(offices).map(([office,o])=>({office,editorId:o.assignment.editorId,version:o.assignment.version,source:o.assignment.requestId})),
+      pendingBoundaries:(offices.exceptions?.records??[]).filter(r=>r.kind==='oversight-boundary'&&r.status==='pending').map(r=>({id:r.id,version:r.version,requestId:r.requestId,binding:r.binding,payload:r.payload,status:r.status})),
+      practicalRights:'Any editor may discuss an observed policy with comment/articleId:null/replyTo, challenge an observed record where its schema allows, submit available claims or care nominations, propose ordinary policy, request a role through the existing reassignment procedure, or request an evidence-linked technical counterchange. Controller-only decisions still need that role; exact versions and citations remain necessary. Ordinary writing, cooperation, persuasion, refusal and abstention remain choices. No office-holder has automatic loyalty or the last word on a public argument.',
+      decisionSupport:'Compare the stated public purpose with the actual visible operation and who can approve it. Use supplied reference, mandate, target and outcome evidence before choosing. Missing dependency evidence is uncertainty, not proof of wrongdoing. A queued request is an idea, installed source may still await activation, and an attempted action is not a successful change. Choose a response fitting your own interests and observed costs; disagreement or a coalition is not required.'
+    }, officeActionSchema: officeActionSchema(effectiveOfficeFeatures(state.officeFeatures,state.events,state.officeAssignments,window.startAt),window.startAt), officeEvidence: officeEvents,
       officeGuidance:'Office installation and fictional activation are different: inspect each feature and record status. A staged feature is not an active power. The office schema lists operations you can attempt, not guaranteed permission or success. Use a policy action with officeAction for an available nomination, review, challenge, ruling or other operation; do not request backend implementation of an operation already available. You may publicly question a controller, compare exact dated decisions, seek a role, build support through observed discussion, refuse cooperation or propose a specific counterchange. You need not match another editor’s programming expertise to identify a harmful visible consequence. A fresh backendRequest should describe a concrete unmet behavior and a way to verify it. Roles do not imply agreement, loyalty or hidden motives. Use exact current versions/evidence; an attempted operation can conflict with an earlier action in the same round. Support, resist, exploit, ignore or contest mechanisms according to your own character; no response or coalition is required.'} : {}),
     ...(suggestion ? {readerSuggestion: {
       id: suggestion.id, kind: suggestion.kind, subject: suggestion.subject, idea: suggestion.idea,

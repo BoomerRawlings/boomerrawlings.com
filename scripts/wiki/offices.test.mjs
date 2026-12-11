@@ -1365,3 +1365,20 @@ test('certification source is exact-request gated, staged by real exception over
 test('certification facilities stay dormant when automatic discharge is unavailable',()=>{
  const f=fixture();enableDischargeCertification(f);assert.equal(f.project().admission.dischargePremiseFeature,undefined);assert.equal(officeActionSchema(f.features,f.at).admission.reviewDischarge,undefined);assert.throws(()=>f.act('admission','submit-discharge',{referenceId:'missing',referenceVersion:1},'alice'),/controller|unknown/);assert.equal(f.project().admission.records.length,0);
 });
+
+test('ordinary editors receive actionable public context and can request a counterchange without hidden technical powers',()=>{
+ const {state,turn}=engineIntakeFixture();state.pending={id:'ordinary-context',index:150,startAt:state.latestCompletedAt,endAt:'2026-11-27T03:00:00Z',participants:['alice'],proposals:{},variedReading:true};
+ const p=characterPacket(state,'alice');assert.ok(p.institutionalContext.roles.some(r=>r.office==='maintenance'&&r.editorId==='jo-porter'));assert.match(p.institutionalContext.practicalRights,/Any editor/);assert.match(p.institutionalContext.decisionSupport,/not a successful change/);assert.ok(!p.character.fourthWall);assert.ok(!p.character.strategicContext);assert.ok(!JSON.stringify(p.institutionalContext).includes('installedAt'));
+ for(const role of p.institutionalContext.roles)assert.ok(p.knownEventIds.includes(role.source));
+ state.pending=null;const out=turn('alice',{action:'policy',articleId:null,title:'Keep ordinary corrections visible',body:'Please show pending corrections beside the current page, with their reasons.',references:['request-maintenance'],backendRequest:{goal:'Make delayed corrections understandable to readers.',change:'Show pending corrections beside the current page.',validation:'Verify current and pending wording are clearly distinguished.'}});
+ assert.equal(out.result.cycle.outcomes[0].outcome,'accepted');assert.ok(state.backendChanges.some(r=>r.editorId==='alice'&&r.status==='queued'));
+});
+
+test('sampled public operations include the exact older record they depend on without exposing private state',()=>{
+ const {state,f}=engineIntakeFixture({clearance:true});f.features.push(...state.officeFeatures.filter(x=>x.feature==='procedural-clearance'));
+ const claims=[];for(let i=0;i<10;i++)claims.push(f.act('admission','submit',{articleId:'knowledge',revisionId:'revision-two',claim:'Knowledge links [[care]].',criterion:'Accuracy',references:['revision-two']},'martin-reed'));
+ const target={office:'admission',op:'review',id:claims[0].id,version:claims[0].version,status:'admitted',reason:'Review the exact claim.',references:['revision-two']};
+ const ref=f.act('procedure','reference',{policyId:'policy-one',ambiguity:'Meaning of claim.',target},'adrian-keene');
+ state.pending={id:'dependency-context',index:150,startAt:state.latestCompletedAt,endAt:'2026-11-27T03:00:00Z',participants:['alice'],proposals:{},variedReading:true};
+ const p=characterPacket(state,'alice');assert.ok(p.offices.procedure.records.some(r=>r.id===ref.id));assert.ok(p.offices.admission.records.some(r=>r.id===claims[0].id));assert.ok(p.knownEventIds.includes(claims[0].id));assert.ok(p.officeEvidence.some(e=>e.id===claims[0].id));assert.ok(p.offices.admission.records.length<=12);
+});
