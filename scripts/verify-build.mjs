@@ -1519,14 +1519,14 @@ if (!existsSync(continuityPdf)
   || statSync(continuityPdf).size < 20_000) {
   failures.push('Continuity Desk page: public sample PDF is missing or invalid');
 }
-if (!continuityDeskHtml.includes('href="https://continuitydesk.io/"')
-  || !continuityDeskHtml.includes('href="https://continuitydesk.io/sample"')
+if (continuityDeskHtml.includes('href="https://continuitydesk.io/')
+  || !continuityDeskHtml.includes('href="/documents/continuity-desk-sample-research-project-continuity.pdf"')
   || !continuityDeskHtml.includes('fictional and composite')
   || !continuityDeskHtml.includes('built by Boomer Rawlings through Rawlings Consulting LLC')
   || !continuityDeskHtml.includes('Public sample dossier · 8 pages')
   || !continuityDeskHtml.includes('<iframe src="/documents/continuity-desk-sample-research-project-continuity.pdf#view=FitH"')
   || !continuityDeskHtml.includes('contentUrl":"https://boomerrawlings.com/documents/continuity-desk-sample-research-project-continuity.pdf"')) {
-  failures.push('Continuity Desk page: verified framing, source links, embedded sample, or PDF schema is missing');
+  failures.push('Continuity Desk page: verified framing or public PDF is missing, or a retired link remains');
 }
 if (!briefingAssistantHtml.includes('Work in progress')
   || !briefingAssistantHtml.includes('keeps ChatGPT and Gemini research passes separate until both are saved and hashed')
