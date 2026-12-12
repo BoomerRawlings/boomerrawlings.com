@@ -25,9 +25,6 @@ featured: false
 
 Continuity Desk is a private editorial system built by Boomer Rawlings through Rawlings Consulting LLC. It is designed for projects that unfold over time and accumulate sources, decisions, obligations, and unanswered questions.
 
-- [Visit Continuity Desk](https://continuitydesk.io/)
-- [See the original sample page](https://continuitydesk.io/sample)
-
 ## Keeping the work from restarting
 
 Each desk begins with context intake: what the project is trying to accomplish, what is uncertain, what must be remembered, and what needs to happen next. The current material becomes a private dossier. The following cycle carries forward the useful frame, open questions, source trails, and decisions instead of beginning again from scattered notes.
