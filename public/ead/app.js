@@ -63,6 +63,9 @@
     document.querySelectorAll('.view').forEach(node => { node.hidden = node.id !== `${view}-view`; });
     $('search').closest('.search-wrap').hidden = view === 'implementation' || view === 'poems';
     $('poems-open').setAttribute('aria-expanded',String(view === 'poems'));
+    const shortPlayer = $('poem-short-player');
+    if (view !== 'poems') shortPlayer.replaceChildren();
+    else if (!shortPlayer.firstElementChild) shortPlayer.append($('poem-short-template').content.cloneNode(true));
     updateSearchLabel();
     renderView();
     document.dispatchEvent(new CustomEvent('ead:view',{detail:view}));
