@@ -34,6 +34,11 @@ const htmlNodes = [...nodes(parse(text(page), { sourceCodeLocationInfo: true }))
 const workspaceFile = join(output, 'ead', 'workspace.html');
 if (!existsSync(workspaceFile)) throw new Error('dist/ead/workspace.html is missing; build the site first');
 const workspaceNodes = [...nodes(parse(text(workspaceFile), { sourceCodeLocationInfo: true }))];
+const shortHost = 'https://www.youtube-nocookie.com';
+const shortSource = `${shortHost}/embed/PCyH3ps69ZE?playsinline=1`;
+const shortTemplate = workspaceNodes.find(node => node.tagName === 'template' && attrs(node).id === 'poem-short-template');
+const shortFrames = shortTemplate ? [...nodes(shortTemplate)].filter(node => node.tagName === 'iframe') : [];
+check(shortFrames.length === 1, 'EAD poems: expect one inert Short player template');
 const shellNodes = new Set(htmlNodes);
 const allNodes = [...htmlNodes, ...workspaceNodes];
 const ids = allNodes.map(node => attrs(node).id).filter(Boolean);
@@ -72,7 +77,7 @@ for (const directive of (attrs(csp[0] ?? {}).content ?? '').split(';').filter((p
   check(!policy.has(name), `EAD: duplicate CSP directive ${name}`);
   policy.set(name, values);
 }
-for (const [name, expected] of Object.entries({ 'script-src': "'self'", 'connect-src': "'self'", 'object-src': "'none'", 'base-uri': "'none'", 'form-action': "'none'" })) {
+for (const [name, expected] of Object.entries({ 'script-src': "'self'", 'connect-src': "'self'", 'frame-src': shortHost, 'object-src': "'none'", 'base-uri': "'none'", 'form-action': "'none'" })) {
   check(policy.get(name)?.join(' ') === expected, `EAD: CSP ${name} must be ${expected}`);
 }
 check(["'self'", "'none'"].includes(policy.get('default-src')?.join(' ')), 'EAD: CSP default-src must be self or none');
@@ -81,6 +86,7 @@ for (const [name, values] of policy) {
     const allowed = new Set(["'self'", "'none'"]);
     if (name === 'style-src' || name === 'style-src-attr') allowed.add("'unsafe-inline'");
     if (name === 'img-src' || name === 'font-src') allowed.add('data:');
+    if (name === 'frame-src') allowed.add(shortHost);
     check(values.length > 0 && values.every((value) => allowed.has(value)), `EAD: unexpected CSP source in ${name}`);
   }
 }
@@ -107,7 +113,10 @@ for (const node of allNodes) {
   if (!node.tagName) continue;
   const a = attrs(node);
   const label = `EAD <${node.tagName}>`;
-  check(!['base', 'iframe', 'object', 'embed'].includes(node.tagName), `${label}: unsupported embedded content or base URL`);
+  const approvedShort = shortFrames.length === 1 && shortFrames[0] === node && a.src === shortSource &&
+    a.loading === 'lazy' && a.referrerpolicy === 'strict-origin-when-cross-origin' && Boolean(a.title) &&
+    Object.keys(a).every(name => ['src', 'loading', 'referrerpolicy', 'title', 'allowfullscreen'].includes(name));
+  check(!['base', 'iframe', 'object', 'embed'].includes(node.tagName) || approvedShort, `${label}: unsupported embedded content or base URL`);
   for (const [name, value] of Object.entries(a)) {
     check(!name.startsWith('on'), `${label}: inline event handler ${name}`);
     if (['href', 'src', 'action', 'formaction', 'xlink:href'].includes(name)) {
@@ -124,7 +133,7 @@ for (const node of allNodes) {
       check(Boolean(a.src) && !body(node).trim(), `${label}: executable code must use an external local file`);
     }
   }
-  if (a.src) localResource(a.src, urlFor(page), label, ['img', 'source'].includes(node.tagName));
+  if (a.src && !approvedShort) localResource(a.src, urlFor(page), label, ['img', 'source'].includes(node.tagName));
   if (a.poster) localResource(a.poster, urlFor(page), label);
   if (['image', 'use'].includes(node.tagName) && a.href) localResource(a.href, urlFor(page), label, node.tagName === 'image');
   if (a.srcset) {

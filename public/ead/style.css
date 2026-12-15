@@ -7,3 +7,7 @@
 @media(max-width:560px){#network-svg{height:auto;min-height:260px}.graph-node text{font-size:15px}.graph-legend{font-size:12px}}
 @media(max-width:360px){.tabs button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}@media print{body{background:white}.masthead,.workspace-bar,.section-toolbar,.graph-controls,footer button{display:none}.observation-layout{display:block}.observation-list{display:none}.detail-panel{position:static!important;border:0}.graph-layout{display:block}footer{margin-top:15px}button{border:0}dialog{display:none!important}}
+
+.poem-short { width: min(100%, 320px); margin: 2rem auto 0; }
+.poem-short iframe { display: block; width: 100%; aspect-ratio: 9 / 16; border: 0; border-radius: 10px; background: #080d0f; }
+.poem-short a { display: inline-block; margin-top: .65rem; }
