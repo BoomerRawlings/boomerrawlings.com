@@ -2,6 +2,7 @@ import {visibleRevisions} from '../public/wiki-assets/offices.js';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import { snapshot, linksIn, stamp } from '../public/wiki-assets/shared.js';
 
 const source = JSON.parse(readFileSync('public/wiki-assets/data.json', 'utf8'));
@@ -9,7 +10,10 @@ for(const [dependency,consumers] of [['offices.js',['shared.js','wiki.js','map.j
   const hash=createHash('sha256').update(readFileSync('public/wiki-assets/'+dependency,'utf8').replaceAll('\r\n','\n')).digest('hex').slice(0,12);
   for(const consumer of consumers)assert.ok(readFileSync('public/wiki-assets/'+consumer,'utf8').includes(dependency+'?v='+hash),'Refresh stale wiki module cache keys with node scripts/wiki/version-assets.mjs');
 }
-const built = JSON.parse(readFileSync('dist/wiki-assets/data.json', 'utf8'));
+const builtBytes=gunzipSync(readFileSync('dist/wiki-assets/data.json.gz'));
+assert.deepEqual(builtBytes,readFileSync('public/wiki-assets/data.json'),'Compression must preserve every exported byte');
+assert.ok(!existsSync('dist/wiki-assets/data.json'),'Do not publish a duplicate uncompressed wiki archive');
+const built = JSON.parse(builtBytes.toString('utf8'));
 assert.deepEqual(built, source, 'Published data must match the verified export');
 assert.equal(source.schemaVersion, 1);
 assert.deepEqual(Object.keys(source).sort(), ['schemaVersion','meta','editors','principles','events','cycles','relationships','journals'].sort(), 'Only approved public collections may ship');
@@ -86,6 +90,7 @@ const burstPlans = {
   'response-2026-12-06': {total:50, covered:'cycle-0139', start:'2026-12-05T08:00:00.000Z', end:'2026-12-05T20:00:00.000Z'},
   'response-2026-12-09': {total:50, covered:'cycle-0146', start:'2026-12-08T20:00:00.000Z', end:'2026-12-09T08:00:00.000Z'},
   'response-2026-12-11': {total:50, covered:'cycle-0150', start:'2026-12-10T20:00:00.000Z', end:'2026-12-11T08:00:00.000Z'},
+  'response-2026-12-16': {total:50, covered:'cycle-0161', start:'2026-12-16T08:00:00.000Z', end:'2026-12-16T20:00:00.000Z'},
 };
 const roundsFor = id => burstRounds.filter(round=>round.id.startsWith(id+'-round-'));
 if (source.meta.scheduledCycleCount !== undefined) assert.equal(source.meta.scheduledCycleCount, scheduledCycles.length);

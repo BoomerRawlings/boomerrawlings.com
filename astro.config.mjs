@@ -4,6 +4,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { unified } from '@astrojs/markdown-remark';
 import casePageRoutes from './scripts/case-page-routes.mjs';
+import wikiBuildAssets from './scripts/wiki-build-assets.mjs';
 
 const redirects = {
   '/data-analysis': '/writing/data-analysis/',
@@ -49,6 +50,7 @@ export default defineConfig({
   redirects,
   integrations: [
     casePageRoutes(redirects),
+    wikiBuildAssets(),
     sitemap({
       filter: (page) =>
         !page.startsWith('https://boomerrawlings.com/0311/') &&

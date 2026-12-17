@@ -153,9 +153,19 @@ export function stablePositions(items) {
 export function safeSessionGet(key) { try { return sessionStorage.getItem(key); } catch { return null; } }
 export function safeSessionSet(key, value) { try { sessionStorage.setItem(key,value); } catch { /* browsing still works without storage */ } }
 export async function loadData() {
-  const response = await fetch('/wiki-assets/data.json', {cache:'no-cache'});
-  if (!response.ok) throw new Error(`The encyclopedia could not be loaded (${response.status}).`);
-  const data = await response.json();
+  let data;
+  if (typeof DecompressionStream === 'function') {
+    const compressed = await fetch('/wiki-assets/data.json.gz', {cache:'no-cache'});
+    if (compressed.ok) {
+      data = await new Response(compressed.body.pipeThrough(new DecompressionStream('gzip'))).json();
+    }
+  }
+  // The development server serves the original audited JSON export.
+  if (!data) {
+    const response = await fetch('/wiki-assets/data.json', {cache:'no-cache'});
+    if (!response.ok) throw new Error(`The encyclopedia could not be loaded (${response.status}).`);
+    data = await response.json();
+  }
   if (data.schemaVersion !== 1 || !data.meta || !Array.isArray(data.events) || !Array.isArray(data.editors)) throw new Error('The encyclopedia data is not available in a supported format.');
   return data;
 }

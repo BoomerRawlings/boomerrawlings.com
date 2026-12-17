@@ -2,6 +2,8 @@
 
 The program is a deterministic local ledger, validator, and exporter. It never calls a model, schedules work, or pushes a repository. Codex provides fictional editorial proposals in isolated character contexts. The website consumes only `public/wiki-assets/data.json`, as defined in `DATA-CONTRACT.md`.
 
+The Git export remains plain JSON with the same schema and complete validated history. Production builds publish its lossless gzip representation at `/wiki-assets/data.json.gz`, omitting the duplicate raw artifact; the reader decodes it before use. Publication verification compares decompressed live bytes against the exact committed export and export receipt. This changes transport only, not release rules, history or appearance.
+
 ## Files and commands
 
 Private state defaults to ignored `.wiki-private/state.json`. Each mutation uses an exclusive process lock, writes an atomic replacement, and retains the previous state as `state.json.bak`. Proposals, usage receipts, packets, and initial content should also live under `.wiki-private/`. Never commit that directory or copy its contents into public assets. `--private PATH` or `WIKI_PRIVATE_DIR` selects a different durable private directory.
