@@ -50,7 +50,7 @@ const CARE_OPS=['nominate','open','decline','close','release','order','challenge
 const careIndependent=(features,office,at)=>office==='care'&&featureActive(features,CARE_INDEPENDENCE,at);
 const AGENDA_OPS=['approve','refuse','order','suspend','resume'];
 const agendaProtected=(features,office,op,at)=>office==='maintenance'&&AGENDA_OPS.includes(op)&&featureActive(features,'maintenance-agenda-independence',at);
-const orderableRecord=r=>!['procedural-concurrence','procedural-objection-response','procedural-discharge',CARE_BASIS,'oversight-scope'].includes(r.kind)&&!['closed','declined','refused','executed'].includes(r.status);
+const orderableRecord=r=>!['procedural-concurrence','procedural-objection-response','procedural-discharge',CARE_BASIS,MAINTENANCE_DETERMINATION,'oversight-scope'].includes(r.kind)&&!['closed','declined','refused','executed'].includes(r.status);
 const admissionIndependent=(features,a,at)=>featureActive(features,'independent-admission-review',at)&&a?.office==='admission'&&['review','rubric'].includes(a.op);
 const advisoryPremises=(features,at)=>features.filter(f=>['advisory-procedural-premises','independent-admission-review'].includes(f.feature)&&f.timestamp<=at).sort((a,b)=>(a.requestTimestamp??a.timestamp).localeCompare(b.requestTimestamp??b.timestamp)).at(-1)?.feature==='advisory-procedural-premises';
 const strictIndependent=(features,at)=>featureActive(features,'independent-admission-review',at)&&!advisoryPremises(features,at);
@@ -745,6 +745,8 @@ export function officeDecision(assignments,events,raw,actor,timestamp,eventId,ar
   // Validate permissions, state and article bases BEFORE producing any dependency work.
   const result=baseOfficeDecision(assignments,events,raw,actor,timestamp,eventId,articles,knownIds,{...options,bypassClearance:automatic||oversight});
   if(!oversight&&raw.office==='maintenance'){
+    const uncovered=(all.procedure?.records??[]).find(ref=>maintenanceDeterminationBinding(all,ref,raw)&&all.maintenance.records.some(r=>r.kind===MAINTENANCE_DETERMINATION&&r.referenceId===ref.id)&&!maintenanceDetermination(all,ref,raw));
+    if(uncovered){const explanation='Operation not applied: changed target or binding requires a fresh maintenance coordinator determination for '+uncovered.id+'.';const d=publicConsequence('maintenance','transition-determination-required',actor,timestamp,eventId,explanation,raw.references);d.referenceId=uncovered.id;return {decision:d,effects:[],explanation};}
     const held=(all.procedure?.records??[]).map(ref=>({ref,decision:maintenanceDetermination(all,ref,raw)})).find(x=>x.decision?.status==='blocking');
     if(held){const explanation='Operation not applied: exact maintenance transition determination '+held.decision.id+' preserves this inherited hold.';const d=publicConsequence('maintenance','transition-determination-held',actor,timestamp,eventId,explanation,raw.references);d.referenceId=held.ref.id;d.determinationId=held.decision.id;return {decision:d,effects:[],explanation};}
   }

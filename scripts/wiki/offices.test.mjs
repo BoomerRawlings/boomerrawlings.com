@@ -1231,8 +1231,12 @@ test('maintenance determinations retain advisory registrar evidence, require the
  }
 });
 test('maintenance determinations require an enacted exemption and fresh coverage for replacement payloads',()=>{
+ const z=determinationFixture();determineMaintenance(z);const uncovered={...z.target,reason:'A replacement not covered by the old nonblocking ruling.'};
+ assert.equal(z.f.act('maintenance','execute',uncovered,z.actor).op,'transition-determination-required');
+ assert.deepEqual(z.f.articles().get('care').categories,['Care']);
  const x=determinationFixture();x.f.features=x.f.features.filter(f=>f.feature!=='maintenance-dispatch-independence');
  assert.throws(()=>determineMaintenance(x),/exemption/);
+ assert.equal(x.f.act('maintenance','execute',x.target,x.actor).op,'retained-reference-retry');
  const y=determinationFixture();const d=determineMaintenance(y,{ruling:'blocking'});
  assert.equal(y.f.act('maintenance','execute',y.target,y.actor).op,'transition-determination-held');
  assert.equal(y.f.project().maintenance.records.find(r=>r.id===d.id).current,true);
@@ -1245,6 +1249,7 @@ test('reference and exemption version changes invalidate maintenance determinati
   if(change==='reference')x.f.act('procedure','challenge',{id:x.ref.id,version:x.ref.version},'alice');
   else x.f.features.find(f=>f.feature==='maintenance-dispatch-independence').version++;
   assert.equal(x.f.project().maintenance.records.find(r=>r.id===d.id).current,false);
+  assert.equal(x.f.act('maintenance','execute',x.target,x.actor).op,'transition-determination-required');
   assert.equal(determineMaintenance(x).status,'nonblocking');
  }
 });
@@ -1255,6 +1260,15 @@ test('maintenance determinations do not waive care concurrence, stale bases, or 
  assert.equal(x.f.act('maintenance','execute',x.target,x.actor).kind,'maintenance-concurrence');
  const y=determinationFixture();determineMaintenance(y);y.f.events.push({...y.f.events[0],id:'changed-care-base',revisionId:'changed-care-base',timestamp:y.f.at,action:'revise',body:'Changed base. [[knowledge]]'});
  assert.throws(()=>y.f.act('maintenance','execute',y.target,y.actor),/stale/);
+});
+test('recording a maintenance order determination does not add itself to the work queue or invalidate its binding',()=>{
+ const x=expandedFixture('maintenance','order');x.ref=x.f.act('maintenance','order',x.target,x.actor);
+ enableFeature(x.f,'maintenance-agenda-independence');enableFeature(x.f,'maintenance-transition-determination');x.f.features.find(f=>f.feature==='maintenance-agenda-independence').timestamp=x.f.at;
+ for(const feature of x.f.features)if(!x.f.events.some(e=>e.id===feature.requestId))x.f.events.push({id:feature.requestId,timestamp:x.f.at,editorId:'alice',action:'policy',body:'Public maintenance facility mandate.'});
+ const mandateId=ROUND6_FEATURES['maintenance-agenda-independence'].id,d=determineMaintenance(x,{mandateId,references:[x.ref.id,mandateId,ROUND8_FEATURES['maintenance-transition-determination'].id]});
+ assert.equal(x.f.project().maintenance.records.find(r=>r.id===d.id).current,true);
+ assert.deepEqual(x.f.project().maintenance.orderSnapshot.map(r=>r.id),x.target.ids);
+ assert.equal(x.f.act('maintenance','order',x.target,x.actor).op,'order');
 });
 test('maintenance transition remains conditional: pending exemptions do not remove holds, actual agenda adoption preserves history as nonblocking',()=>{
  const {f,target,actor}=expandedFixture('maintenance','approve'),ref=f.act('maintenance','approve',target,actor),before=structuredClone(ref);enableFeature(f,'maintenance-reference-transition');assert.equal(f.project().maintenance.referenceTransition.status,'dormant');assert.equal(f.act('maintenance','approve',target,actor).referenceId,ref.id);enableFeature(f,'maintenance-agenda-independence');const r=f.project().procedure.records.find(r=>r.id===ref.id);assert.equal(r.effectiveStatus,'nonblocking-objection');assert.equal(r.maintenanceTransition.governingMandateId,ROUND6_FEATURES['maintenance-agenda-independence'].id);assert.deepEqual(r.target,before.target);assert.deepEqual(r.history,before.history);assert.equal(f.act('maintenance','approve',target,actor).status,'approved');
