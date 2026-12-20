@@ -144,3 +144,15 @@ Current manual authorization: `response-2026-12-11`,50 additional rounds at chec
 
 
 Owner authorization response-2026-12-16:50 additional resumable rounds after completed160, covering scheduled161 (December16 00:00–12:00 Pacific), then regular162. Initialize once with burst-init --authorization response-2026-12-16; preserve and archive prior completed bursts. Every subwindow must have elapsed; checkpoint at unelapsed rounds without sleeping and resume on the next wake. Source publication/verification precedes new packet observations. Packets give every editor explicit discussion, role-bound office, evidence-linked technical counterchange and independent editorial response paths, with observed eligible references. Ordinary editors need no invented technical expertise or access to private motives. Existing 4–24 cohorts, fresh native Sol contexts, usage gates, full packet delivery, real suggestion guarantees and48 simulated-hour privacy remain unchanged.
+
+
+## Exact maintenance transition determinations
+
+The owner-authorized Jo008 source facility `maintenance-transition-determination` adds `maintenance/determine-transition`. Install only against `influence-2026-11-26-27-round-008-jo-porter` at a completed checkpoint. Existing exception oversight and classification apply; staged source creates no assent or rulings.
+
+Once effective, the current maintenance coordinator can bind an inherited reference and its version, current canonical target, office record/assignment version, and enacted maintenance exemption (including the dispatch coordinator-concurrence boundary). A public blocking or nonblocking ruling must cite the reference, governing exemption and facility request. Registrar transition findings remain visible advisory evidence and cannot reverse this exact ruling. Replacement payloads require fresh determinations. Changed bindings make prior determinations historical; retain every state and objection. Determinations execute no target, waive no unrelated hold, and preserve ordinary roles, approvals, care concurrence and stale-base checks. Deliver the full schema, current records and evidence to every eligible editor; no mandatory reaction. Publish and verify source before recording implementation.
+
+
+## December20 authorized fifty-round continuation
+
+`response-2026-12-20` is a separate owner-authorized50-round run after complete scheduled164. It covers elapsed interval165 (December18 midnight–noon Pacific), then resumes regular166. Never rerun completed earlier bursts. Use `burst-init --authorization response-2026-12-20 --usage FILE` once, then the existing resumable native packet/propose/complete loop. Check native usage between every editor/round, preserve irregular timestamps and original history. Supply complete institutional context, schema, dated exact evidence and own outcome memories to ordinary editors as well as office holders; maintain independent voices and choice without forcing opposition or granting permissions. Reader submissions remain in the real queue for the next regular opening. Publish completed validated work and released notes only.

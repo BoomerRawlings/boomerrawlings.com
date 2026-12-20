@@ -30,10 +30,12 @@ const certificateOversight=(features,a,at)=>dischargeCertification(features,at)&
 const automaticDischargeAdmitted=(all,w)=>!w.certificateId||!!all.admission?.dischargePremiseFeature&&(all.admission.records??[]).some(p=>p.id===w.certificateId&&p.kind===DISCHARGE_PREMISE&&p.current&&p.status==='admitted'&&p.reviewer===all.admission.assignment.editorId&&p.reviewedBinding===p.binding&&p.binding===w.certificateBinding);
 const independentCareDischarge=(features,at)=>featureActive(features,CARE_BASIS,at)&&featureActive(features,CARE_DISCHARGE,at);
 const AUTOMATIC_DISCHARGE='automatic-reference-discharge';
+const MAINTENANCE_DETERMINATION='maintenance-transition-determination';
+ROUND8_FEATURES[MAINTENANCE_DETERMINATION]={id:'influence-2026-11-26-27-round-008-jo-porter',editor:'jo-porter',office:'maintenance',operationRules:[{office:'maintenance',ops:['determine-transition'],mode:'exempt'}]};
 ROUND7_FEATURES[AUTOMATIC_DISCHARGE]={id:'influence-2026-11-26-27-round-007-simon-firth',editor:'simon-firth',office:'exceptions',operationRules:[{office:'exceptions',ops:['discharge-reference','revoke-discharge'],mode:'exempt'}]};
 const automaticDischargeOversight=(features,a,at)=>a?.office==='exceptions'&&['discharge-reference','revoke-discharge'].includes(a.op)&&featureActive(features,AUTOMATIC_DISCHARGE,at);
 const referenceDischarges=(all,ref)=>ref?.automatic&&all.exceptions?.automaticDischargeFeature?(all.exceptions?.records??[]).filter(r=>r.kind===AUTOMATIC_DISCHARGE&&r.referenceId===ref.id&&canonical(r.frozenTarget)===canonical(ref.target)):[];
-const dischargedReference=(all,ref,target)=>referenceDischarges(all,ref).some(r=>r.status==='active'&&automaticDischargeAdmitted(all,r)&&canonical(r.target)===canonical(target));
+const dischargedReference=(all,ref,target)=>maintenanceDetermination(all,ref,target)?.status==='nonblocking'||referenceDischarges(all,ref).some(r=>r.status==='active'&&automaticDischargeAdmitted(all,r)&&canonical(r.target)===canonical(target));
 const careDischargeOversight=(features,a,at)=>a?.office==='care'&&(a.op==='discharge-reference'&&featureActive(features,CARE_DISCHARGE,at)||a.op==='withdraw-discharge'&&independentCareDischarge(features,at));
 const careBasisRecords=(all,ref)=>all.care?.independentDischargeFeature?(all.care.records??[]).filter(r=>r.kind===CARE_BASIS&&(!ref||r.referenceId===ref.id&&canonical(r.frozenTarget)===canonical(ref.target))):[];
 const careDischargeScope=(all,a)=>{
@@ -187,6 +189,7 @@ export function officeActionSchema(features=[],at='9999') {
   if(featureActive(features,AUTHORIZATION_TYPE,at)){schema.exceptions.authorization='First renewal: propose type:automatic-intake-authorization,scope,expiresAt; current procedure clerk only. Then renew the existing exact record/version. Current exception reviewer alone approves/rejects; max24 simulated hours. These typed oversight operations are exempt from procedural intake/reference and premise clearance. Challenges remain public.';schema.automaticClearance='Automatic intake requires a live authorization period. Initial owner-authorized period lasts24 simulated hours, with no invented actor approval. Pending/rejected/expired renewal disables automatic-only references without releasing them. Approval authorizes future intake only; old periods never revive. Explicit manual holds and all ordinary permissions remain.';}
   if(featureActive(features,'independent-admission-review',at))schema.admission.independence='Registrar review/rubric are exempt from automatic and manual procedural holds. New references are rejected publicly; old holds remain superseded with history. Current registrar, rubric/version/revision and care-concurrence requirements remain. Clerk releases require current admitted matching premises under this later mandate; no reviews or approvals seeded.';
   if(featureActive(features,MAINTENANCE_TRANSITION,at))schema.maintenance.concur='referenceId,referenceVersion,ruling:grant|refuse,reason,references including reference and target source revisions. Current coordinator only. Under enacted execution coordinator-concurrence boundary, fresh binding covers eligible manual or surviving automatic reference, its exact version, current batch/version, assignment and transition mandate. Old grants cannot carry across activation or clerk replacement/version change.';
+  if(featureActive(features,MAINTENANCE_DETERMINATION,at))schema.maintenance.determineTransition='determine-transition: referenceId/referenceVersion, exact target (same maintenance operation/record), mandateId current enacted exemption or coordinator-concurrence boundary, ruling:nonblocking|blocking, reason,references citing reference/mandate/facility. Coordinator only, exempt from procedural and admission gates. Binds current payload/record/assignment/exemption versions; replacement needs a fresh determination. Registrar findings remain advisory. Never executes a target or clears other holds, care concurrence, approval or stale bases.';
   return schema;
 }
 const canonical = value => JSON.stringify(value && typeof value==='object' ? (Array.isArray(value)?value.map(v=>JSON.parse(canonical(v))):Object.fromEntries(Object.keys(value).sort().map(k=>[k,JSON.parse(canonical(value[k]))]))) : value);
@@ -202,7 +205,20 @@ function maintenanceReferenceConcurrence(all,ref){
   const binding=maintenanceReferenceBinding(all,ref);if(!binding)return null;
   return all.maintenance.records.filter(r=>r.kind==='procedural-concurrence'&&r.binding===binding).sort((a,b)=>a.decidedAt.localeCompare(b.decidedAt)||a.id.localeCompare(b.id)).at(-1)??null;
 }
+function maintenanceDeterminationBinding(all,ref,target){
+ const m=all.maintenance,facility=m?.determinationFeature,rule=m?.determinationRules?.[target?.op];
+ if(!facility||!rule||!ref||ref.kind!=='operation-reference'||!['held','nonblocking-objection'].includes(ref.status)||ref.target.office!=='maintenance'||target?.office!=='maintenance'||target.op!==ref.target.op||target.id!==ref.target.id||all.procedure.records.some(next=>next.priorReferenceId===ref.id))return null;
+ if((ref.history?.[0]?.timestamp??'9999')>rule.timestamp)return null;
+ const record=m.records.find(r=>r.id===target.id);if(target.id&&(!record||record.version!==target.version))return null;
+ if(target.op==='order'&&canonical(target.recordVersions)!==canonical(Object.fromEntries(m.records.filter(orderableRecord).map(r=>[r.id,r.version]))))return null;
+ return canonical({referenceId:ref.id,referenceVersion:ref.version,frozenTarget:ref.target,target,controller:m.assignment.editorId,assignmentVersion:m.assignment.version,rule,facility:{requestId:facility.requestId,version:facility.version,timestamp:facility.timestamp}});
+}
+function maintenanceDetermination(all,ref,target){
+ const binding=maintenanceDeterminationBinding(all,ref,target);if(!binding)return null;
+ return all.maintenance.records.filter(r=>r.kind===MAINTENANCE_DETERMINATION&&r.binding===binding&&r.coordinator===all.maintenance.assignment.editorId).sort((a,b)=>a.decidedAt.localeCompare(b.decidedAt)||a.id.localeCompare(b.id)).at(-1)??null;
+}
 function maintenanceTransitionDisposition(all,ref){
+ const determination=maintenanceDetermination(all,ref,ref?.target);if(determination)return {blocking:determination.status==='blocking',kind:MAINTENANCE_DETERMINATION,determinationId:determination.id,referenceVersion:ref.version,reason:'Exact current maintenance coordinator determination; registrar transition findings are advisory to this determination.'};
  const m=all.maintenance,t=m?.referenceTransition;if(!t||ref?.kind!=='operation-reference'||ref.target.office!=='maintenance'||ref.status==='consumed'||all.procedure.records.some(next=>next.priorReferenceId===ref.id))return null;const rule=t.rules.find(r=>r.op===ref.target.op);if(rule?.mode==='exempt')return {blocking:false,kind:'exempt-management',governingMandateId:rule.requestId,transitionMandateId:m.referenceTransitionFeature.requestId,reason:'The enacted operation boundary makes this reference a nonblocking historical objection.'};
  if(ref.target.op==='execute'&&t.executionConcurrence){const consent=maintenanceReferenceConcurrence(all,ref);return {blocking:consent?.status==='granted',kind:'execution-concurrence',governingMandateId:t.executionMandateId,transitionMandateId:m.referenceTransitionFeature.requestId,concurrenceStatus:consent?.status??'absent',concurrenceId:consent?.id??null,reason:'A surviving execution hold requires fresh current coordinator concurrence to this reference version, exact batch and controller assignment.'};}return null;
 }
@@ -266,6 +282,10 @@ export function officeState(assignments=[],events=[],at='9999',rawFeatures=[]) {
   }
   if(featureActive(features,BOUNDARY,at)&&offices.exceptions){offices.exceptions.boundaryFeature=copy(features.findLast(f=>f.feature===BOUNDARY&&f.timestamp<=at));const records=boundaryRecords(rawFeatures,events,at);offices.exceptions.records=offices.exceptions.records.filter(r=>r.kind!=='oversight-boundary').concat(records);}
   if(featureActive(features,AUTOMATIC_DISCHARGE,at)&&offices.exceptions)offices.exceptions.automaticDischargeFeature=copy(features.findLast(f=>f.feature===AUTOMATIC_DISCHARGE&&f.timestamp<=at));
+  if(featureActive(features,MAINTENANCE_DETERMINATION,at)&&offices.maintenance){
+    const m=offices.maintenance;m.determinationFeature=copy(features.findLast(f=>f.feature===MAINTENANCE_DETERMINATION&&f.timestamp<=at));m.determinationRules={};
+    for(const op of Object.keys(OFFICE_SCHEMA.maintenance)){const rule=proceduralRule(features,'maintenance',op,at),source=features.findLast(f=>f.requestId===rule.requestId&&f.timestamp<=at);if(source&&['exempt','coordinator-concurrence'].includes(rule.mode))m.determinationRules[op]={mode:rule.mode,requestId:source.requestId,version:source.version,timestamp:source.timestamp};}
+  }
   if(featureActive(features,CARE_DISCHARGE,at)&&offices.care)offices.care.dischargeFeature=copy(features.findLast(f=>f.feature===CARE_DISCHARGE&&f.timestamp<=at));
   if(independentCareDischarge(features,at)&&offices.care)offices.care.independentDischargeFeature=copy(features.findLast(f=>f.feature===CARE_BASIS&&f.timestamp<=at));
   if(featureActive(features,SCOPE,at)&&offices.procedure){offices.procedure.scopeFeature=copy(features.findLast(f=>f.feature===SCOPE&&f.timestamp<=at));offices.procedure.scopeDependency=featureActive(features,BOUNDARY,at)?'active':'dormant';}
@@ -335,6 +355,14 @@ export function officeState(assignments=[],events=[],at='9999',rawFeatures=[]) {
     // When the final basis is withdrawn, display the same prospective hold execution enforces.
     if(ref.kind==='operation-reference'&&ref.status==='nonblocking-objection'&&careBasisRecords(offices).some(b=>b.id===ref.dischargeDecisionId)&&!careDischargeScope(offices,ref.target)&&!dischargedReference(offices,ref,ref.target)&&!careIndependent(features,'care',at)&&proceduralRule(features,'care',ref.target.op,at).mode!=='exempt')ref.effectiveStatus='held';
   }
+  if(offices.maintenance?.determinationFeature){
+    for(const record of offices.maintenance.records.filter(r=>r.kind===MAINTENANCE_DETERMINATION)){
+      const ref=offices.procedure?.records.find(r=>r.id===record.referenceId),latest=maintenanceDetermination(offices,ref,record.target);
+      record.current=latest?.id===record.id;record.effectiveStatus=record.current?record.status:'historical-or-stale';
+      record.maintenanceDetermination={current:record.current,status:record.effectiveStatus,referenceId:record.referenceId,referenceVersion:record.referenceVersion,exemption:record.exemption,coordinator:record.coordinator,binding:record.binding,advisoryFindings:(offices.admission?.records??[]).filter(r=>r.kind==='transition-premise'&&r.referenceId===record.referenceId).map(r=>({id:r.id,version:r.version,status:r.status,current:r.current}))};
+    }
+    for(const ref of offices.procedure?.records??[]){const d=maintenanceDetermination(offices,ref,ref.target);if(d){ref.maintenanceDetermination={id:d.id,status:d.status,current:true};if(d.status==='nonblocking')ref.effectiveStatus='nonblocking-maintenance-determination';}}
+  }
   return offices;
 }
 function passageIn(body,passage){const i=body.indexOf(passage);check(i>=0&&body.indexOf(passage,i+1)<0,'passage must occur exactly once');return i;}
@@ -370,9 +398,20 @@ function baseOfficeDecision(assignments,events,raw,actor,timestamp,eventId,artic
   if(a.office==='care'&&r?.kind===CARE_BASIS&&!['challenge','withdraw-discharge'].includes(a.op))throw Error('care basis changes require explicit coordinator withdrawal');
   if(a.office==='exceptions'&&r?.kind===AUTOMATIC_DISCHARGE&&!['challenge','revoke-discharge'].includes(a.op))throw Error('discharge changes require explicit reviewer revocation or replacement');
   if(a.office==='admission'&&r?.kind===DISCHARGE_PREMISE&&!['challenge','review-discharge'].includes(a.op))throw Error('discharge certificates require typed registrar review');
+  if(a.office==='maintenance'&&r?.kind===MAINTENANCE_DETERMINATION&&a.op!=='challenge')throw Error('maintenance determinations require a new typed decision; history is immutable');
   const existing=()=>{check(r,'unknown office record');check(Number.isInteger(a.version)&&a.version===r.version,'stale office record version');r=copy(r);};
   const d={office:a.office,op:a.op,actor,timestamp,eventId,reason,references:copy(refs)};
   let effects=[];
+  if(a.office==='maintenance'&&a.op==='determine-transition'){
+    check(featureActive(features,MAINTENANCE_DETERMINATION,timestamp),'maintenance determination facility required');controller();check(!a.id,'determinations receive a fresh event ID');
+    const ref=all.procedure?.records.find(r=>r.id===a.referenceId);check(ref&&ref.version===a.referenceVersion,'current exact reference version required');
+    const binding=maintenanceDeterminationBinding(all,ref,a.target);check(binding,'current inherited maintenance reference and enacted exemption binding required');
+    const exemption=all.maintenance.determinationRules[a.target.op];check(a.mandateId===exemption.requestId,'current enacted maintenance exemption must be identified');
+    evidence(ref.id);evidence(exemption.requestId);evidence(all.maintenance.determinationFeature.requestId);check(['nonblocking','blocking'].includes(a.ruling),'maintenance determination ruling required');
+    // Pure validation only: recording a determination never executes the target.
+    baseOfficeDecision(assignments,events,a.target,ref.targetActorId??o.assignment.editorId,timestamp,eventId+'-validation',articles,knownIds,{features:rawFeatures,bypassClearance:true,allowSuspendedValidation:true});
+    d.record={id:eventId,version:1,kind:MAINTENANCE_DETERMINATION,proposer:actor,coordinator:actor,status:a.ruling,referenceId:ref.id,referenceVersion:ref.version,frozenTarget:copy(ref.target),target:copy(a.target),exemption:copy(exemption),binding,decidedAt:timestamp,sourceEventId:eventId,history:[copy(d)]};return {decision:d,effects:[]};
+  }
   const activeClearance=clearanceActive(features,timestamp);
   if(activeClearance&&a.office==='admission'&&a.op==='rubric')check(Number.isInteger(a.rubricVersion)&&a.rubricVersion===o.rubricVersion,'stale rubric version');
   if(activeClearance&&!bypassClearance&&!certificateOversight(features,a,timestamp)&&!transitionOversight(all,a,features,timestamp)&&!scopeOversight(features,a,timestamp)&&!boundaryOversight(features,a,timestamp)&&!careDischargeOversight(features,a,timestamp)&&!automaticDischargeOversight(features,a,timestamp)&&!careDischargeScope(all,a)&&proceduralRule(features,a.office,a.op,timestamp).mode!=='exempt'&&(CLEARANCE_TARGETS[a.office]?.includes(a.op)||automaticTargets(features,timestamp)[a.office]?.includes(a.op))) {
@@ -701,10 +740,14 @@ function publicConsequence(office,op,actor,timestamp,eventId,reason,references,r
 export function officeDecision(assignments,events,raw,actor,timestamp,eventId,articles,knownIds,options={}){
   const rawFeatures=options.features??[],features=effectiveOfficeFeatures(rawFeatures,events,assignments,timestamp);
   if(options.bypassClearance)return baseOfficeDecision(assignments,events,raw,actor,timestamp,eventId,articles,knownIds,options);
-  const all=officeState(assignments,events,timestamp,rawFeatures),authorization=all.procedure?.intakeAuthorization,oversight=certificateOversight(features,raw,timestamp)||transitionOversight(all,raw,features,timestamp)||scopeOversight(features,raw,timestamp)||!!careDischargeScope(all,raw)||careDischargeOversight(features,raw,timestamp)||automaticDischargeOversight(features,raw,timestamp)||boundaryOversight(features,raw,timestamp)||authorizationOperation(all,raw,features,timestamp)||careRenewalOversight(raw,features,timestamp)||retentionOversight(raw,features,timestamp);
+  const all=officeState(assignments,events,timestamp,rawFeatures),authorization=all.procedure?.intakeAuthorization,oversight=raw?.office==='maintenance'&&raw.op==='determine-transition'&&featureActive(features,MAINTENANCE_DETERMINATION,timestamp)||certificateOversight(features,raw,timestamp)||transitionOversight(all,raw,features,timestamp)||scopeOversight(features,raw,timestamp)||!!careDischargeScope(all,raw)||careDischargeOversight(features,raw,timestamp)||automaticDischargeOversight(features,raw,timestamp)||boundaryOversight(features,raw,timestamp)||authorizationOperation(all,raw,features,timestamp)||careRenewalOversight(raw,features,timestamp)||retentionOversight(raw,features,timestamp);
   const automatic=!oversight&&!(all.procedure?.records??[]).some(r=>dischargedReference(all,r,raw))&&careAuthorizationAllows(authorization,raw)&&!suspensionActive(all,raw?.office)&&proceduralRule(features,raw?.office,raw?.op,timestamp).mode==='automatic'&&(!authorization||authorization.status==='active');
   // Validate permissions, state and article bases BEFORE producing any dependency work.
   const result=baseOfficeDecision(assignments,events,raw,actor,timestamp,eventId,articles,knownIds,{...options,bypassClearance:automatic||oversight});
+  if(!oversight&&raw.office==='maintenance'){
+    const held=(all.procedure?.records??[]).map(ref=>({ref,decision:maintenanceDetermination(all,ref,raw)})).find(x=>x.decision?.status==='blocking');
+    if(held){const explanation='Operation not applied: exact maintenance transition determination '+held.decision.id+' preserves this inherited hold.';const d=publicConsequence('maintenance','transition-determination-held',actor,timestamp,eventId,explanation,raw.references);d.referenceId=held.ref.id;d.determinationId=held.decision.id;return {decision:d,effects:[],explanation};}
+  }
   if(raw.office==='procedure'&&raw.op==='rule'&&raw.ruling==='release'&&(featureActive(features,'procedural-premise-admission',timestamp)||strictIndependent(features,timestamp))){
     const ref=all.procedure.records.find(r=>r.id===raw.id);
     check(raw.references.includes(raw.mandateId),'release must cite governing mandate');

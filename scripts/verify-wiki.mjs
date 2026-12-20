@@ -91,6 +91,7 @@ const burstPlans = {
   'response-2026-12-09': {total:50, covered:'cycle-0146', start:'2026-12-08T20:00:00.000Z', end:'2026-12-09T08:00:00.000Z'},
   'response-2026-12-11': {total:50, covered:'cycle-0150', start:'2026-12-10T20:00:00.000Z', end:'2026-12-11T08:00:00.000Z'},
   'response-2026-12-16': {total:50, covered:'cycle-0161', start:'2026-12-16T08:00:00.000Z', end:'2026-12-16T20:00:00.000Z'},
+  'response-2026-12-20': {total:50, covered:'cycle-0165', start:'2026-12-18T08:00:00.000Z', end:'2026-12-18T20:00:00.000Z'},
 };
 const roundsFor = id => burstRounds.filter(round=>round.id.startsWith(id+'-round-'));
 if (source.meta.scheduledCycleCount !== undefined) assert.equal(source.meta.scheduledCycleCount, scheduledCycles.length);

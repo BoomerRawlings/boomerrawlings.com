@@ -356,7 +356,7 @@ test('mechanical technical payloads cannot introduce executable markup or substa
 });
 
 function enableFeature(f,name,order='2026-11-26T20:53:00.000Z'){
- const definition=ROUND3_FEATURES[name]??ROUND4_FEATURES[name]??ROUND5_FEATURES[name]??ROUND6_FEATURES[name]??ROUND7_FEATURES[name];f.features.push({feature:name,version:1,requestId:definition.id,timestamp:t,installedAt:t,requestTimestamp:order,authority:'Owner technical request; no vote.'});return f;
+ const definition=ROUND3_FEATURES[name]??ROUND4_FEATURES[name]??ROUND5_FEATURES[name]??ROUND6_FEATURES[name]??ROUND7_FEATURES[name]??ROUND8_FEATURES[name];f.features.push({feature:name,version:1,requestId:definition.id,timestamp:t,installedAt:t,requestTimestamp:order,authority:'Owner technical request; no vote.'});return f;
 }
 
 function dispatchFixture(){
@@ -1198,6 +1198,64 @@ test('survival premise admission does not waive independent care concurrence or 
 
 function maintenanceTransitionFixture(){const x=retainedFixture('execute');enableFeature(x.f,'maintenance-dispatch-independence');enableFeature(x.f,'maintenance-reference-transition');return x;}
 function freshMaintenanceConcur(x,ruling='grant',actor='jo-porter',extra={}){const r=x.f.project().procedure.records.find(r=>r.id===x.ref.id);return x.f.act('maintenance','concur',{referenceId:r.id,referenceVersion:r.version,ruling,references:[r.id,'revision-one'],...extra},actor);}
+
+function determinationFixture(status='admitted'){
+ const x=survivalFixture('execute');reviewSurvival(x,submitSurvival(x),status);
+ enableFeature(x.f,'maintenance-dispatch-independence');enableFeature(x.f,'maintenance-transition-determination');
+ x.f.features.find(f=>f.feature==='maintenance-dispatch-independence').timestamp=x.f.at;
+ for(const feature of x.f.features)if(!x.f.events.some(e=>e.id===feature.requestId))x.f.events.push({id:feature.requestId,timestamp:x.f.at,editorId:'alice',action:'policy',body:'Public maintenance facility and exemption request.'});
+ return x;
+}
+test('maintenance determination source requires the exact request and stages without fabricated actor assent',()=>{
+ const {state}=engineIntakeFixture(),now='2026-11-27T02:00:00Z',receipt={...proof,checkedAt:now},def=ROUND8_FEATURES['maintenance-transition-determination'];state.pending=null;
+ state.events.push({id:def.id,editorId:def.editor,timestamp:t,action:'policy',body:'Exact maintenance transition request.'});
+ (state.backendChanges??=[]).push({id:def.id,editorId:def.editor,status:'queued',timestamp:t});state.officeFeatures.push({feature:'exception-oversight-boundary',version:1,requestId:'boundary-source',timestamp:t});
+ assert.throws(()=>installOfficeFeature(state,{feature:'maintenance-transition-determination',requestId:'wrong'},{proof:receipt,now}),/exact/);
+ const count=state.events.length,result=installOfficeFeature(state,{feature:'maintenance-transition-determination',requestId:def.id},{proof:receipt,now});
+ assert.ok(result.feature.oversightProposal);assert.equal(state.events.length,count);assert.ok(installOfficeFeature(state,{feature:'maintenance-transition-determination',requestId:def.id},{proof:receipt,now}).duplicate);
+ const offices=officeState(state.officeAssignments,state.events,state.latestCompletedAt,state.officeFeatures);assert.equal(offices.maintenance.determinationFeature,undefined);assert.equal(offices.exceptions.records.find(r=>r.requestId===def.id).status,'pending');
+});
+function determineMaintenance(x,extra={},actor='jo-porter'){
+ const ref=x.f.project().procedure.records.find(r=>r.id===x.ref.id),mandateId=ROUND3_FEATURES['maintenance-dispatch-independence']?.id??ROUND4_FEATURES['maintenance-dispatch-independence']?.id??ROUND5_FEATURES['maintenance-dispatch-independence']?.id;
+ return x.f.act('maintenance','determine-transition',{referenceId:ref.id,referenceVersion:ref.version,target:x.target,mandateId,ruling:'nonblocking',references:[ref.id,mandateId,ROUND8_FEATURES['maintenance-transition-determination'].id],...extra},actor);
+}
+test('maintenance determinations retain advisory registrar evidence, require the coordinator and apply only to exact targets',()=>{
+ for(const status of ['unsupported','admitted']){
+  const x=determinationFixture(status),before=JSON.stringify(x.f.events.find(e=>e.id===x.ref.id));
+  assert.throws(()=>determineMaintenance(x,{},'martin-reed'),/controller/);
+  const d=determineMaintenance(x),projected=x.f.project().maintenance.records.find(r=>r.id===d.id);
+  assert.equal(projected.current,true);assert.equal(projected.maintenanceDetermination.advisoryFindings[0].status,status);
+  assert.equal(JSON.stringify(x.f.events.find(e=>e.id===x.ref.id)),before);
+  assert.deepEqual(x.f.articles().get('care').categories,['Care']);
+  assert.equal(x.f.act('maintenance','execute',x.target,x.actor).status,'executed');
+ }
+});
+test('maintenance determinations require an enacted exemption and fresh coverage for replacement payloads',()=>{
+ const x=determinationFixture();x.f.features=x.f.features.filter(f=>f.feature!=='maintenance-dispatch-independence');
+ assert.throws(()=>determineMaintenance(x),/exemption/);
+ const y=determinationFixture();const d=determineMaintenance(y,{ruling:'blocking'});
+ assert.equal(y.f.act('maintenance','execute',y.target,y.actor).op,'transition-determination-held');
+ assert.equal(y.f.project().maintenance.records.find(r=>r.id===d.id).current,true);
+ y.target={...y.target,reason:'Changed exact execution payload.'};
+ determineMaintenance(y);assert.equal(y.f.act('maintenance','execute',y.target,y.actor).status,'executed');
+});
+test('reference and exemption version changes invalidate maintenance determinations without removing history',()=>{
+ for(const change of ['reference','exemption']){
+  const x=determinationFixture(),d=determineMaintenance(x);
+  if(change==='reference')x.f.act('procedure','challenge',{id:x.ref.id,version:x.ref.version},'alice');
+  else x.f.features.find(f=>f.feature==='maintenance-dispatch-independence').version++;
+  assert.equal(x.f.project().maintenance.records.find(r=>r.id===d.id).current,false);
+  assert.equal(determineMaintenance(x).status,'nonblocking');
+ }
+});
+test('maintenance determinations do not waive care concurrence, stale bases, or maintenance permissions',()=>{
+ const x=determinationFixture();enableFeature(x.f,'care-concurrence-exemption');enableFeature(x.f,'care-office-independence');let c=careNomination(x.f);c=x.f.act('care','open',{id:c.id,version:c.version},'beth-vale');
+ determineMaintenance(x);assert.throws(()=>x.f.act('maintenance','execute',x.target,'alice'),/controller/);
+ assert.throws(()=>x.f.act('maintenance','execute',{...x.target,version:999},x.actor),/stale|approval/);
+ assert.equal(x.f.act('maintenance','execute',x.target,x.actor).kind,'maintenance-concurrence');
+ const y=determinationFixture();determineMaintenance(y);y.f.events.push({...y.f.events[0],id:'changed-care-base',revisionId:'changed-care-base',timestamp:y.f.at,action:'revise',body:'Changed base. [[knowledge]]'});
+ assert.throws(()=>y.f.act('maintenance','execute',y.target,y.actor),/stale/);
+});
 test('maintenance transition remains conditional: pending exemptions do not remove holds, actual agenda adoption preserves history as nonblocking',()=>{
  const {f,target,actor}=expandedFixture('maintenance','approve'),ref=f.act('maintenance','approve',target,actor),before=structuredClone(ref);enableFeature(f,'maintenance-reference-transition');assert.equal(f.project().maintenance.referenceTransition.status,'dormant');assert.equal(f.act('maintenance','approve',target,actor).referenceId,ref.id);enableFeature(f,'maintenance-agenda-independence');const r=f.project().procedure.records.find(r=>r.id===ref.id);assert.equal(r.effectiveStatus,'nonblocking-objection');assert.equal(r.maintenanceTransition.governingMandateId,ROUND6_FEATURES['maintenance-agenda-independence'].id);assert.deepEqual(r.target,before.target);assert.deepEqual(r.history,before.history);assert.equal(f.act('maintenance','approve',target,actor).status,'approved');
 });

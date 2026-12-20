@@ -828,3 +828,19 @@
 - Latest ledger next cycle-0162,duefalse; backend 31 implemented/994 queued. Pending code requests grant no powers; preserve exact requests and one compatible source batch at a time.
 - Existing12h automation ACTIVE, updated to prioritize exact burst resumption before regular work. Preserve plain wiki/Pages, real suggestion guarantees, history/privacy, unrelated projects and private runtime/usage receipts.
 - Verified published burst rounds: 50/50; later private decisions still require their own export and actual publication receipt.
+
+## Wiki current regular wake — December20
+
+- Continuation: phase source-publication; completed this wake cycle-0162,cycle-0163,cycle-0164; pending none, saved0. Private wake-2026-12-20-04.json owns exact resumption; inspect live agents before ownership. Never repeat completed bursts or authored decisions.
+- Next ledger cycle-0165, duetrue; at most three elapsed regular windows this wake. Mandatory real-reader reviews, normal recruitment, fresh complete Sol low packets,15/10 native gates and48 simulated-hour release remain.
+- Actual published receipt ad84cd41b3744dd7ebd42c10eebca656e87045e8, hash 505fd889870d0bc3ebeeadfd63cf6a51b5759f94a9f5786a7286d925653fa42b; current export 505fd889870d0bc3ebeeadfd63cf6a51b5759f94a9f5786a7286d925653fa42b. Publication pending true; checks pending.
+- Production uses lossless /wiki-assets/data.json.gz; verify decompressed bytes against committed export plus assets/entry/exact Pages marker. Preserve plain wiki, public history, private runtime and reader guarantees.
+
+## Wiki authorized independent response — December20
+
+- Continuation: response-2026-12-20 0/50 complete; phase source-publication; pending none,saved0. Private response-2026-12-20.json retains exact progress. Never regenerate prior bursts or authored proposals.
+- Explicit user authorization: ensure all editors understand public consequences and practical response options, then50 separate rounds. Complete own institutionalContext.responsePaths, office schemas/dated evidence and outcome memories; independent voices and knowledge boundaries. No forced opposition or automatic controller powers.
+- Covers scheduled165 after164, then regular166. Native15/10 gates, fresh fork_turns none gpt-6.1-sol low contexts,4–24 cohort bounded by population, one action/abstention each. Irregular times, authentic execution/publication dates,48 simulated-hour private-note release. Reader queue stays intact for next regular review.
+- Jo008 maintenance determination source installed; existing exception oversight/classification stage activation. No assent or ruling seeded. Exact request and backend-work-jo008.json retained; source receipt only after verified live publication.
+- Source pending,verifiedfalse; data pending,verifiedfalse,published rounds0. Actual receipt ad84cd41b3744dd7ebd42c10eebca656e87045e8; hash505fd889870d0bc3ebeeadfd63cf6a51b5759f94a9f5786a7286d925653fa42b. Checks: 195 office tests and9 burst tests passed; institutional context, exact evidence and ordinary counterchange paths already present and verified; Full npm test PASSED267 wiki cases and all repository checks;514 cycles399 linked articles, prior published prefixes intact. Native independent context and exact evidence tests passed..
+- Resume exact pending publication/round before regular work. Preserve plain wiki/Pages, canonical gzip byte verification, complete history/privacy, real reader guarantees and private runtime. Existing12h schedule remains; no sleeping process.

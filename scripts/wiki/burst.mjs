@@ -11,6 +11,7 @@ export const RESPONSE_BURST_ID = 'response-2026-12-06';
 export const REACTION_BURST_ID = 'response-2026-12-09';
 export const CONTEXT_BURST_ID = 'response-2026-12-11';
 export const UNDERSTANDING_BURST_ID = 'response-2026-12-16';
+export const INDEPENDENT_RESPONSE_BURST_ID = 'response-2026-12-20';
 const assert = (condition, message) => { if (!condition) throw Error(message); };
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
@@ -37,6 +38,7 @@ export function initializeBurst(state, {authorization, proof, now = new Date().t
   if (authorization === RESPONSE_BURST_ID) return initializeResponseBurst(state,now);
   if (authorization === REACTION_BURST_ID) return initializeReactionBurst(state,now);
   if (authorization === CONTEXT_BURST_ID) return initializeContextBurst(state,now);
+  if (authorization === INDEPENDENT_RESPONSE_BURST_ID) return initializeIndependentResponseBurst(state,now);
   if (authorization === UNDERSTANDING_BURST_ID) return initializeUnderstandingBurst(state,now);
   if (authorization === INFLUENCE_BURST_ID) return initializeInfluenceBurst(state,now);
   assert(authorization === BURST_ID, `explicit --authorization ${BURST_ID} required`);
@@ -144,6 +146,24 @@ function initializeUnderstandingBurst(state, now) {
   return {ok:true,burst:summary(state)};
 }
 
+function initializeIndependentResponseBurst(state, now) {
+  if(state.burst?.id===INDEPENDENT_RESPONSE_BURST_ID){assertOriginalHistory(state);return {ok:true,resumed:true,burst:summary(state)};}
+  assert(state.foundingComplete&&!state.pending,'finish the pending window first');
+  assert(state.burst?.completedAt&&state.burst.rounds.length===state.burst.total,'finish prior burst first');
+  assertOriginalHistory(state);
+  const coveredCycleIndex=165, interval=cycleWindow(coveredCycleIndex), total=50;
+  assert(state.cycles.length===164&&state.latestCompletedAt===interval.startAt,'independent response burst requires cycle164 checkpoint');
+  assert(state.events.every(e=>e.timestamp<=interval.startAt),'existing event exceeds independent response start');
+  const weights=Array.from({length:total},(_,i)=>0.4+seeded(state.seed,`${INDEPENDENT_RESPONSE_BURST_ID}:duration:${i}`)*1.2);
+  const sum=weights.reduce((a,b)=>a+b,0);let elapsed=0,start=Date.parse(interval.startAt);
+  const windows=weights.map((weight,index)=>{elapsed+=weight;const end=index===total-1?Date.parse(interval.endAt):Date.parse(interval.startAt)+Math.floor(elapsed/sum*(Date.parse(interval.endAt)-Date.parse(interval.startAt)));const w={id:`${INDEPENDENT_RESPONSE_BURST_ID}-round-${String(index+1).padStart(3,'0')}`,round:index+1,index:coveredCycleIndex,startAt:new Date(start).toISOString(),endAt:new Date(end).toISOString()};start=end;return w;});
+  assert(Date.parse(now)>=Date.parse(windows[0].endAt),'first independent response round must have elapsed');
+  state.burstArchive??=[];state.burstArchive.push(state.burst);
+  state.burst={id:INDEPENDENT_RESPONSE_BURST_ID,authorization:INDEPENDENT_RESPONSE_BURST_ID,initializedAt:now,startAt:interval.startAt,endAt:interval.endAt,total,coveredCycleIndex,originalEvents:{count:state.events.length,sha256:hash(state.events)},windows,rounds:[]};
+  state.operations.push({type:'burst-authorized',burstId:INDEPENDENT_RESPONSE_BURST_ID,at:now,total});state.updatedAt=now;
+  return {ok:true,burst:summary(state)};
+}
+
 function initializeInfluenceBurst(state, now) {
   if (state.burst?.id === INFLUENCE_BURST_ID) {assertOriginalHistory(state);return {ok:true,resumed:true,burst:summary(state)};}
   const startAt='2026-11-26T20:00:00.000Z', endAt='2026-11-27T08:00:00.000Z', total=50, coveredCycleIndex=122;
@@ -169,7 +189,7 @@ function initializeInfluenceBurst(state, now) {
 
 export function beginBurstRound(state, {proof, now = new Date().toISOString()} = {}) {
   const denied = guard(state, proof, now); if (denied) return denied;
-  assert([BURST_ID,INFLUENCE_BURST_ID,RESPONSE_BURST_ID,REACTION_BURST_ID,CONTEXT_BURST_ID,UNDERSTANDING_BURST_ID].includes(state.burst?.id), 'initialize the explicitly authorized burst first');
+  assert([BURST_ID,INFLUENCE_BURST_ID,RESPONSE_BURST_ID,REACTION_BURST_ID,CONTEXT_BURST_ID,UNDERSTANDING_BURST_ID,INDEPENDENT_RESPONSE_BURST_ID].includes(state.burst?.id), 'initialize the explicitly authorized burst first');
   assertOriginalHistory(state);
   if (state.burst.completedAt) return {ok:true, complete:true, burst:summary(state)};
   if (state.pending) {
@@ -195,7 +215,7 @@ function pendingSummary(window) {
 
 export function completeBurstRound(state, {proof, now = new Date().toISOString()} = {}) {
   const denied = guard(state, proof, now); if (denied) return denied;
-  assert([BURST_ID,INFLUENCE_BURST_ID,RESPONSE_BURST_ID,REACTION_BURST_ID,CONTEXT_BURST_ID,UNDERSTANDING_BURST_ID].includes(state.burst?.id), 'no authorized burst');
+  assert([BURST_ID,INFLUENCE_BURST_ID,RESPONSE_BURST_ID,REACTION_BURST_ID,CONTEXT_BURST_ID,UNDERSTANDING_BURST_ID,INDEPENDENT_RESPONSE_BURST_ID].includes(state.burst?.id), 'no authorized burst');
   assertOriginalHistory(state);
   if (!state.pending && state.burst.rounds.length) return {ok:true, duplicate:true, burst:summary(state)};
   assert(state.pending?.mode === 'burst', 'no pending burst round');

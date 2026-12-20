@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as engine from './engine.mjs';
-import { BURST_ID, BURST_START, BURST_END, INFLUENCE_BURST_ID, REACTION_BURST_ID, CONTEXT_BURST_ID, UNDERSTANDING_BURST_ID, initializeBurst, beginBurstRound, completeBurstRound } from './burst.mjs';
+import { BURST_ID, BURST_START, BURST_END, INFLUENCE_BURST_ID, REACTION_BURST_ID, CONTEXT_BURST_ID, UNDERSTANDING_BURST_ID, INDEPENDENT_RESPONSE_BURST_ID, initializeBurst, beginBurstRound, completeBurstRound } from './burst.mjs';
 
 const now = '2026-11-09T10:00:00.000Z';
 const proof = (remaining = 80) => ({checkedAt:now, result:{ordinaryUsageAllowed:true,
@@ -218,5 +218,27 @@ test('understanding fifty requires160, resumes exact proposals, preserves earlie
  assert.equal(initializeBurst(resumed,{authorization,...late}).burst.completed,count);
  for(let i=count;i<50;i++){beginBurstRound(resumed,late);for(const editorId of resumed.pending.participants)engine.propose(resumed,{editorId,action:'abstain',timestamp:new Date(Date.parse(resumed.pending.startAt)+1).toISOString(),journal,summary:'Wait.'},late);completeBurstRound(resumed,late);}
  assert.equal(resumed.burst.rounds.length,50);assert.equal(resumed.burstArchive.length,1);assert.deepEqual(resumed.events.slice(0,original.length),original);assert.equal(engine.status(resumed,later).nextWindow.id,'cycle-0162');assert.ok(engine.validatePublic(engine.exportPublic(resumed,late)));
+ assert.equal(initializeBurst(resumed,{authorization,...late}).burst.completed,50);
+});
+
+test('independent response fifty requires164, resumes exact proposals, preserves earlier bursts and gates future rounds',()=>{
+ const state=checkpoint();initializeBurst(state,{authorization:BURST_ID,...options()});
+ state.burst.rounds=state.burst.windows.map(w=>({...w,mode:'burst',participants:[],outcomes:[],actionCount:0}));state.burst.completedAt=now;
+ state.cycles=Array.from({length:164},(_,i)=>({...engine.cycleWindow(i+1),mode:'recurring',participants:[],outcomes:[],actionCount:0}));state.latestCompletedAt=engine.cycleWindow(165).startAt;
+ const at='2026-12-18T16:45:00.000Z',opts={now:at,proof:{...proof(),checkedAt:at}},authorization=INDEPENDENT_RESPONSE_BURST_ID,original=structuredClone(state.events);
+ const bad=structuredClone(state);bad.cycles.pop();assert.throws(()=>initializeBurst(bad,{authorization,...opts}),/164/);
+ initializeBurst(state,{authorization,...opts});assert.equal(state.burst.total,50);assert.equal(initializeBurst(state,{authorization,...opts}).resumed,true);
+ let count=0;
+ while(Date.parse(state.burst.windows[count].endAt)<=Date.parse(at)){
+  beginBurstRound(state,opts);const pending=structuredClone(state.pending);beginBurstRound(state,opts);assert.deepEqual(state.pending,pending);
+  for(const editorId of state.pending.participants)engine.propose(state,{editorId,action:'abstain',timestamp:new Date(Date.parse(state.pending.startAt)+1).toISOString(),journal,summary:'Wait.'},opts);
+  completeBurstRound(state,opts);count++;
+ }
+ assert.ok(count>0&&count<50);assert.throws(()=>beginBurstRound(state,opts),/not elapsed/);assert.equal(state.cycles.length,164);
+ assert.ok(engine.validatePublic(engine.exportPublic(state,opts)));
+ const resumed=JSON.parse(JSON.stringify(state)),later='2026-12-18T20:01:00Z',late={now:later,proof:{...proof(),checkedAt:later}};
+ assert.equal(initializeBurst(resumed,{authorization,...late}).burst.completed,count);
+ for(let i=count;i<50;i++){beginBurstRound(resumed,late);for(const editorId of resumed.pending.participants)engine.propose(resumed,{editorId,action:'abstain',timestamp:new Date(Date.parse(resumed.pending.startAt)+1).toISOString(),journal,summary:'Wait.'},late);completeBurstRound(resumed,late);}
+ assert.equal(resumed.burst.rounds.length,50);assert.equal(resumed.burstArchive.length,1);assert.deepEqual(resumed.events.slice(0,original.length),original);assert.equal(engine.status(resumed,later).nextWindow.id,'cycle-0166');assert.ok(engine.validatePublic(engine.exportPublic(resumed,late)));
  assert.equal(initializeBurst(resumed,{authorization,...late}).burst.completed,50);
 });
