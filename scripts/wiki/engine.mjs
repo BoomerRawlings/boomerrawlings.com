@@ -460,6 +460,10 @@ export function characterPacket(state, editorId) {
     personalMemory: { summary: memorySummary(retained), summaryReferences, important: memories },
     community: state.editors.filter(other => other.joinedAt <= window.startAt).map(publicEditor),
     articleIndex: ranked.slice(0, 40).map(({ article }) => ({ id: article.id, title: article.title, revisionId: article.revisionId, categories: article.categories })),
+    articleDirectory: {
+      reservedIds: [...new Set([...articles.map(article=>article.id), ...visibleRevisions(state.events,window.startAt).map(event=>event.alias).filter(Boolean)])].sort(),
+      instruction: 'Complete public article IDs and move aliases at this window start, for uniqueness checking only. Do not create an ID listed here. articleIndex is a curated40-entry reading list, not the full catalogue. Directory membership does not supply article contents, authorship, revision or event knowledge. Edit only fully supplied bodies at their exact bases; cite only knownEventIds.',
+    },
     targetArticle: reading[0] ?? null,
     ...(window.variedReading ? { alternateArticles: reading.slice(1) } : {}),
     recentEvents: recent,

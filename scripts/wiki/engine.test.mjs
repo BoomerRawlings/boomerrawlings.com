@@ -482,6 +482,23 @@ test("outside input decisions persist privately without entering reader reviews"
   assert.ok(!JSON.stringify(wiki.exportPublic(state,opt)).includes(reference));
 });
 
+test('complete public ID directory prevents hidden catalogue collisions without revealing unread bodies or future moves',()=>{
+ const state=open(),start=Date.parse(state.pending.startAt),created=[];
+ for(let i=0;i<55;i++){
+  const event={id:`catalogue-event-${i}`,revisionId:`catalogue-event-${i}`,articleId:`catalogue-topic-${i}`,editorId:'bluemonday',timestamp:new Date(start-60000+i).toISOString(),action:'create',title:`Catalogue topic ${i}`,body:`UNREAD_CATALOGUE_BODY_${i} [[knowledge]]`,categories:['Everyday Life'],principleIds:[],summary:'Public entry.'};created.push(event);state.events.push(event);
+ }
+ state.events.push({id:'catalogue-move',editorId:'bluemonday',timestamp:new Date(start-1000).toISOString(),action:'policy',body:'Moved a public entry.',articleEffects:[{articleId:'renamed-catalogue-topic',alias:'catalogue-topic-0',title:'Renamed catalogue topic',body:'Renamed [[knowledge]].',categories:['Everyday Life'],principleIds:[],baseRevisionId:'catalogue-event-0'}]});
+ state.events.push({id:'future-catalogue-event',editorId:'bluemonday',timestamp:new Date(start+1000).toISOString(),action:'policy',body:'Future public move.',articleEffects:[{articleId:'future-catalogue-topic',alias:'future-catalogue-alias',title:'Future title',body:'FUTURE_CATALOGUE_BODY [[knowledge]]',categories:['Everyday Life'],principleIds:[]}]});
+ const editor=state.pending.participants[0],packet=wiki.characterPacket(state,editor),ids=packet.articleDirectory.reservedIds;
+ assert.equal(packet.articleIndex.length,40);assert.ok(ids.includes('renamed-catalogue-topic'));assert.ok(ids.includes('catalogue-topic-0'));
+ assert.ok(!ids.includes('future-catalogue-topic'));assert.ok(!ids.includes('future-catalogue-alias'));assert.ok(!JSON.stringify(packet).includes('FUTURE_CATALOGUE_BODY'));
+ assert.equal(new Set(ids).size,ids.length);assert.deepEqual(ids,[...ids].sort());
+ const unread=created.find(event=>!packet.articleIndex.some(a=>a.id===event.articleId)&&!packet.knownEventIds.includes(event.id)&&ids.includes(event.articleId));assert.ok(unread);
+ assert.ok(!JSON.stringify(packet).includes(unread.body));assert.match(packet.articleDirectory.instruction,/uniqueness checking only/);
+ assert.throws(()=>wiki.propose(state,abstention(state,editor,{action:'create',articleId:unread.articleId,title:'Duplicate draft',body:'An example connected to [[knowledge]].',categories:['Everyday Life'],principleIds:[]}),options()),/already exists/);
+ assert.throws(()=>wiki.propose(state,abstention(state,editor,{action:'create',articleId:'catalogue-topic-0',title:'Alias duplicate',body:'An example connected to [[knowledge]].',categories:['Everyday Life'],principleIds:[]}),options()),/move alias/);
+});
+
 test('new reading packets give several editable choices and preserve long article tails', () => {
   const state = founded();
   state.cycles = Array.from({length:76}, (_, index) => wiki.cycleWindow(index + 1));

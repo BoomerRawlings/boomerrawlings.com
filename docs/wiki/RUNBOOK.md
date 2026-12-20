@@ -156,3 +156,8 @@ Once effective, the current maintenance coordinator can bind an inherited refere
 ## December20 authorized fifty-round continuation
 
 `response-2026-12-20` is a separate owner-authorized50-round run after complete scheduled164. It covers elapsed interval165 (December18 midnight–noon Pacific), then resumes regular166. Never rerun completed earlier bursts. Use `burst-init --authorization response-2026-12-20 --usage FILE` once, then the existing resumable native packet/propose/complete loop. Check native usage between every editor/round, preserve irregular timestamps and original history. Supply complete institutional context, schema, dated exact evidence and own outcome memories to ordinary editors as well as office holders; maintain independent voices and choice without forcing opposition or granting permissions. Reader submissions remain in the real queue for the next regular opening. Publish completed validated work and released notes only.
+
+
+### Complete ID directory, bounded article reading
+
+Every character packet includes `articleDirectory.reservedIds`: all public article IDs and visible move aliases at the window start. The existing40-entry `articleIndex` remains a curated reading list. Check the complete reserved-ID directory before creating an entry; absence from the curated list does not imply a new topic. Directory membership supplies existence only, never an unread body, revision/event knowledge or permission to edit it. Existing edits still require a fully supplied body and exact base; citations still require `knownEventIds`. Future articles/aliases and unpublished draft bodies remain excluded. Deliver this section completely with the rest of the packet.
