@@ -1,5 +1,5 @@
 import {officeState, effectiveOfficeFeatures, visibleRevisions, defaultSelection} from './offices.js?v=ea656340093d';
-import {REVISION_ACTIONS, esc, stamp, number, dateText, dayKey, href, articleLink, userLink, markup, headingsIn, snapshot, lineDiff, loadData, installGate, titleFromId} from './shared.js?v=9f36b96ea5b1';
+import {REVISION_ACTIONS, esc, stamp, number, dateText, dayKey, href, articleLink, userLink, markup, headingsIn, snapshot, lineDiff, loadData, installGate, titleFromId} from './shared.js?v=189386b1f221';
 
 let data, state, params, at;
 const page = () => document.getElementById('page-content');

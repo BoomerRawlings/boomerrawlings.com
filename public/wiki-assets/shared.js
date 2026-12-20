@@ -154,15 +154,17 @@ export function safeSessionGet(key) { try { return sessionStorage.getItem(key); 
 export function safeSessionSet(key, value) { try { sessionStorage.setItem(key,value); } catch { /* browsing still works without storage */ } }
 export async function loadData() {
   let data;
+  // CDN caches can retain an older export despite the browser's revalidation request.
+  const freshness = Date.now().toString(36);
   if (typeof DecompressionStream === 'function') {
-    const compressed = await fetch('/wiki-assets/data.json.gz', {cache:'no-cache'});
+    const compressed = await fetch('/wiki-assets/data.json.gz?load='+freshness, {cache:'no-cache'});
     if (compressed.ok) {
       data = await new Response(compressed.body.pipeThrough(new DecompressionStream('gzip'))).json();
     }
   }
   // The development server serves the original audited JSON export.
   if (!data) {
-    const response = await fetch('/wiki-assets/data.json', {cache:'no-cache'});
+    const response = await fetch('/wiki-assets/data.json?load='+freshness, {cache:'no-cache'});
     if (!response.ok) throw new Error(`The encyclopedia could not be loaded (${response.status}).`);
     data = await response.json();
   }
