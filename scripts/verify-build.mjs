@@ -302,11 +302,11 @@ if (!iceTrackerHtml.includes('Case Review Workspace')
   || !iceTrackerHtml.includes('aria-label="Filter by reported encounter"')
   || !iceTrackerHtml.includes('id="flagged-only"')
   || !iceTrackerHtml.includes('Potential interest')
-  || !existsSync(join(output, 'assets', 'ice-desk-crew.webp'))
+  || !existsSync(join(output, 'assets', 'ice-desk-crew-transparent.webp'))
   || !iceTrackerHtml.includes("connect-src 'none'")
-  || !iceTrackerHtml.includes('/scripts/ice-docket-data.js')
-  || !existsSync(join(output, 'scripts', 'ice-docket-grid.js'))
-  || !existsSync(join(output, 'scripts', 'ice-docket-data.js'))
+  || !iceTrackerHtml.includes('/scripts/ice-docket-data-v2.js')
+  || !existsSync(join(output, 'scripts', 'ice-docket-grid-v2.js'))
+  || !existsSync(join(output, 'scripts', 'ice-docket-data-v2.js'))
   || existsSync(join(output, 'cbs8', 'CBS8-case-index.json'))) {
   failures.push('ICE: public tracker, legacy redirect, or local-only controls missing');
 }

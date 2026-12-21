@@ -78,14 +78,14 @@ test('ICE case review is unbranded with a redirect from the previous route', () 
   for (const path of ['src/pages/cbs8/index.astro','public/ice/index.html']) assert.ok(read(path).includes('content="0;url=/ICE/"'));
   assert.ok(html.includes("connect-src 'none'"));
   assert.match(html, /<style is:inline>/);
-  assert.ok(html.includes('/assets/ice-desk-crew.webp'));
+  assert.ok(html.includes('/assets/ice-desk-crew-transparent.webp'));
   assert.doesNotMatch(html, /Show more/);
   assert.match(html, /Filter by reported encounter/);
   assert.match(html, /id="flagged-only"/);
-  assert.match(read('public/scripts/ice-docket-grid.js'), /ice-case-flags-v1/);
-  assert.ok(html.includes('/scripts/ice-docket-data.js'));
-  assert.match(read('public/scripts/ice-docket-data.js'), /ice-docket-review-v1/);
-  assert.doesNotMatch(read('public/scripts/ice-docket-grid.js'), /\b(?:fetch|XMLHttpRequest|sessionStorage)\b/);
+  assert.match(read('public/scripts/ice-docket-grid-v2.js'), /ice-case-flags-v1/);
+  assert.ok(html.includes('/scripts/ice-docket-data-v2.js'));
+  assert.match(read('public/scripts/ice-docket-data-v2.js'), /ice-docket-review-v1/);
+  assert.doesNotMatch(read('public/scripts/ice-docket-grid-v2.js'), /\b(?:fetch|XMLHttpRequest|sessionStorage)\b/);
 });
 
 test('custom form and PDF shells load the external helper exactly once', () => {
