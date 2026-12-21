@@ -64,11 +64,18 @@ test('PDF modified clicks and unsupported dialogs remain native; absent motion n
 });
 
 test('CBS8 entrances opt in at the document shell without adding animation to live filtering or polling', () => {
-  assert.match(read('src/pages/cbs8/index.astro'), /<ScreenMotion kind="terminal" target="main"\s*\/>/);
+  assert.match(read('src/pages/cbs8/archive.astro'), /<ScreenMotion kind="terminal" target="main"\s*\/>/);
   assert.match(read('src/data/cbs8/osint.html'), /<script src="\/scripts\/screen-motion\.js" defer data-page-motion="terminal" data-motion-target="main"><\/script>/);
   for (const path of ['public/scripts/cbs8.js', 'public/scripts/cbs8-osint.js']) {
     assert.doesNotMatch(read(path), /SiteMotion|\.animate\(/);
   }
+});
+
+test('CBS8 case review is a browser-local workspace, not the archived audio tool', () => {
+  const html = read('src/pages/cbs8/index.astro');
+  assert.match(html, /href="\/cbs8\/archive\/"/);
+  assert.ok(html.includes("connect-src 'none'"));
+  assert.doesNotMatch(read('public/scripts/cbs8-review-v1.js'), /\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage)\b/);
 });
 
 test('custom form and PDF shells load the external helper exactly once', () => {
