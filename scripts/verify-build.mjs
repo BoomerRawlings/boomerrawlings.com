@@ -25,6 +25,8 @@ const htmlFiles = files.filter((file) => extname(file) === '.html'
 if (htmlFiles.length === 0) throw new Error('build produced no HTML');
 
 const redirectTargets = new Map([
+  [join('cbs8', 'index.html'), '/ICE/'],
+  [join('ice', 'index.html'), '/ICE/'],
   [join('cannonball', 'index.html'), 'https://ucsdcannonball.com/'],
   [join('data-analysis', 'index.html'), '/writing/data-analysis/'],
   [join('data-analysis', 'crime-and-heat', 'index.html'), '/writing/data-analysis/crime-and-heat/'],
@@ -59,7 +61,7 @@ const unlistedContentPaths = new Set([
   join('chem', 'index.html'),
   join('BoomerKarma', 'index.html'),
   join('BoomerKarma', 'Kemberton', 'index.html'),
-  join('cbs8', 'index.html'),
+  join('ICE', 'index.html'),
   join('cbs8', 'osint', 'index.html'),
   join('cbs8', 'archive', 'index.html'),
   join('writing', 'data-analysis', 'sex-and-the-moon', 'index.html'),
@@ -696,7 +698,7 @@ if (!existsSync(decklePath)) {
   if (deckleHtml.includes('Open Deckle directly')) failures.push('deckle/index.html: confusing direct-link overlay must remain absent');
 }
 // Deckle owns its button inside the proxied app; Blackbook is a standalone notebook companion.
-for (const file of [...contentHtmlFiles, ...unlistedHtmlFiles].filter(file => !brainTeachingPaths.has(relative(output, file)) && file !== hubHtmlPath && file !== blackbookPath && file !== roomiePath && file !== decklePath && file !== karmaPath && file !== join(output, 'BoomerKarma', 'Kemberton', 'index.html') && file !== join(output, 'cbs8', 'index.html') && file !== join(output, 'cbs8', 'archive', 'index.html') && file !== join(output, 'cbs8', 'osint', 'index.html') && file !== join(output, 'ead', 'index.html') && file !== join(output, 'subs', 'index.html') && file !== join(output, 'psyc', 'index.html') && file !== join(output, 'brain', 'index.html') && file !== join(output, 'chem', 'index.html'))) {
+for (const file of [...contentHtmlFiles, ...unlistedHtmlFiles].filter(file => !brainTeachingPaths.has(relative(output, file)) && file !== hubHtmlPath && file !== blackbookPath && file !== roomiePath && file !== decklePath && file !== karmaPath && file !== join(output, 'BoomerKarma', 'Kemberton', 'index.html') && file !== join(output, 'ICE', 'index.html') && file !== join(output, 'cbs8', 'archive', 'index.html') && file !== join(output, 'cbs8', 'osint', 'index.html') && file !== join(output, 'ead', 'index.html') && file !== join(output, 'subs', 'index.html') && file !== join(output, 'psyc', 'index.html') && file !== join(output, 'brain', 'index.html') && file !== join(output, 'chem', 'index.html'))) {
   const html = readFileSync(file, 'utf8');
   const count = (html.match(/class="support-coffee"/g) ?? []).length;
   if (html.includes('class="analysis-research"')) {
@@ -727,6 +729,9 @@ for (const file of [...contentHtmlFiles, ...standaloneHtmlFiles]) {
   }
   if (/href=["'][^"']*\/deckle\/?(?:[?#][^"']*)?["']/i.test(html)) {
     failures.push(`${relative(output, file)}: public page links to the unlisted Deckle route`);
+  }
+  if (/href=["'](?:https:\/\/boomerrawlings\.com)?\/(?:ice|cbs8)\/?(?:[?#][^"']*)?["']/i.test(html)) {
+    failures.push(`${label}: portfolio links to the unlisted docket tracker`);
   }
   if (/href=["'][^"']*\/BoomerKarma(?:\/[^"']*)?["']/i.test(html)) {
     failures.push(`${label}: public page links to the unlisted BoomerKarma route`);
