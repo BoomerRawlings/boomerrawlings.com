@@ -1,14 +1,55 @@
 (() => {
 "use strict";
+const flagKey='ice-case-flags-v1', legacyFlagKey='cbs8-case-flags-v1';
+function readSharedFlags(){
+ try{
+  const values=JSON.parse(localStorage.getItem(flagKey)??localStorage.getItem(legacyFlagKey)??'[]');
+  return new Set(Array.isArray(values)?values.filter(id=>typeof id==='string'&&/^\d:\d{2}-cv-\d{5}$/.test(id)):[]);
+ }catch{return null;}
+}
+function observeSharedFlags(refresh){
+ globalThis.addEventListener?.('storage',e=>{if(e.key===flagKey||e.key===legacyFlagKey||e.key===null)refresh();});
+ globalThis.addEventListener?.('pageshow',refresh);
+}
+const timelineRoot=document.getElementById('ice-timeline-flags');
+if(timelineRoot){
+ let selected=readSharedFlags()??new Set();
+ const controls=[...timelineRoot.querySelectorAll('button[data-flag-docket]')];
+ const entries=[...timelineRoot.querySelectorAll('[data-flag-group]')].map(el=>[el,el.dataset.flagGroup.split(' ')]);
+ const status=document.getElementById('timeline-flag-note');
+ function paint(){
+  for(const btn of controls){
+   const id=btn.dataset.flagDocket, on=selected.has(id);
+   btn.setAttribute('aria-pressed',String(on));btn.setAttribute('aria-label',(on?'Unflag ':'Flag ')+id);
+   btn.title=on?'Remove flag':'Flag case';
+  }
+  for(const [el,ids] of entries)el.dataset.hasFlag=String(ids.some(id=>selected.has(id)));
+ }
+ for(const btn of controls){
+  btn.hidden=false;
+  btn.addEventListener('click',()=>{
+   selected=readSharedFlags()??selected;
+   const id=btn.dataset.flagDocket;
+   if(selected.has(id))selected.delete(id);else selected.add(id);
+   try{localStorage.setItem(flagKey,JSON.stringify([...selected]));if(status)status.hidden=true;}
+   catch{if(status){status.hidden=false;status.textContent='Browser storage is unavailable. Flags only last while this page is open.';}}
+   paint();
+  });
+ }
+ observeSharedFlags(()=>{const next=readSharedFlags();if(next){selected=next;paint();}});
+ paint();
+ return;
+}
 const $=id=>document.getElementById(id),keys=['category'];
 const counts={"3:25-cv-02081":10,"3:25-cv-02568":29,"3:25-cv-03006":9,"3:25-cv-03024":8,"3:25-cv-03172":10,"3:25-cv-03239":15,"3:25-cv-03431":6,"3:25-cv-03450":12,"3:25-cv-03511":7,"3:25-cv-03524":12,"3:25-cv-03535":6,"3:25-cv-03537":9,"3:25-cv-03583":11,"3:25-cv-03584":6,"3:25-cv-03588":7,"3:25-cv-03620":15,"3:25-cv-03627":9,"3:25-cv-03628":8,"3:25-cv-03656":10,"3:25-cv-03684":10,"3:25-cv-03689":11,"3:25-cv-03690":6,"3:25-cv-03707":15,"3:25-cv-03796":9,"3:26-cv-00006":8,"3:26-cv-00121":8,"3:26-cv-00122":8,"3:26-cv-00139":8,"3:26-cv-00167":7,"3:26-cv-00258":7,"3:26-cv-00271":8,"3:26-cv-00313":12,"3:26-cv-00337":8,"3:26-cv-00350":7,"3:26-cv-00421":7,"3:26-cv-00423":8,"3:26-cv-00424":6,"3:26-cv-00458":11,"3:26-cv-00462":19,"3:26-cv-00502":19,"3:26-cv-00549":11,"3:26-cv-00592":10,"3:26-cv-00596":11,"3:26-cv-00725":11,"3:26-cv-00746":9,"3:26-cv-00771":6,"3:26-cv-00781":15,"3:26-cv-00873":6,"3:26-cv-01119":7,"3:26-cv-01130":12,"3:26-cv-01164":9,"3:26-cv-01209":9,"3:26-cv-01361":8,"3:26-cv-01390":10,"3:26-cv-01431":8,"3:26-cv-01439":7,"3:26-cv-01549":6,"3:26-cv-01553":10,"3:26-cv-01576":14,"3:26-cv-01614":7,"3:26-cv-01616":7,"3:26-cv-01617":6,"3:26-cv-01667":8,"3:26-cv-01697":3,"3:26-cv-01728":7,"3:26-cv-01779":8,"3:26-cv-01796":6,"3:26-cv-01806":8,"3:26-cv-01889":11,"3:26-cv-01892":7,"3:26-cv-01977":8,"3:26-cv-02050":12,"3:26-cv-02054":7,"3:26-cv-02112":6,"3:26-cv-02126":6,"3:26-cv-02147":12,"3:26-cv-02155":9,"3:26-cv-02166":8,"3:26-cv-02299":8,"3:26-cv-02320":6,"3:26-cv-02323":7,"3:26-cv-02346":15,"3:26-cv-02396":14,"3:26-cv-02470":7,"3:26-cv-02504":6,"3:26-cv-02522":8,"3:26-cv-02551":11,"3:26-cv-02648":6,"3:26-cv-02687":12,"3:26-cv-02696":9,"3:26-cv-02730":19,"3:26-cv-02857":6,"3:26-cv-02913":8,"3:26-cv-02933":6,"3:26-cv-02961":13,"3:26-cv-02967":18,"3:26-cv-03062":7,"3:26-cv-03073":8,"3:26-cv-03088":7,"3:26-cv-03101":15,"3:26-cv-03108":7,"3:26-cv-03181":7,"3:26-cv-03212":12,"3:26-cv-03302":8,"3:26-cv-03328":5,"3:26-cv-03438":7,"3:26-cv-03468":9,"3:26-cv-03470":9,"3:26-cv-03487":8,"3:26-cv-03504":7,"3:26-cv-03532":7,"3:26-cv-03582":9,"3:26-cv-03588":7,"3:26-cv-03686":6,"3:26-cv-03742":6,"3:26-cv-03746":7,"3:26-cv-03769":6,"3:26-cv-03782":7,"3:26-cv-03822":7,"3:26-cv-03830":9,"3:26-cv-03836":10,"3:26-cv-03870":9,"3:26-cv-04049":7,"3:26-cv-04083":7,"3:26-cv-04206":7,"3:26-cv-04239":10,"3:26-cv-04296":10,"3:26-cv-04338":11,"3:26-cv-04345":20,"3:26-cv-04432":14,"3:26-cv-04541":8,"3:26-cv-04592":9,"3:26-cv-04593":9,"3:26-cv-04668":9,"3:26-cv-04669":9,"3:26-cv-04721":7,"3:26-cv-04768":5,"3:26-cv-05048":9,"3:26-cv-05064":9,"3:26-cv-05400":7,"3:26-cv-06122":7,"3:26-cv-06636":6,"3:26-cv-06635":6,"3:26-cv-06817":6,"3:26-cv-03561":5,"3:26-cv-05648":9,"3:26-cv-06177":9,"3:25-cv-02421":22,"3:26-cv-01299":8,"1:26-cv-05774":null};
-const bands=[['all','All cases'],['top','Top leads'],['high','High'],['medium','Medium'],['low','Low'],['follow','Follow-up']];
+const bands=[['all','All cases'],['top','Critical'],['high','High'],['medium','Medium'],['low','Low'],['follow','Follow-up']];
 const dt=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const types=[['all','All encounters'],['uber','Uber'],['lyft','Lyft'],['door','DoorDash'],['delivery','Delivery · no platform'],['rideshare','Rideshare · no platform'],['wrong','Wrong turn'],['eats','Uber Eats'],['instacart','Instacart'],['spark','Spark'],['amazon','Amazon'],['other','Other / unclear']];
 const typeName=new Map(types),openIds=new Set(),nodes=new Map(),typeButtons=new Map();
 let rows=[],band='all',type='all',outcome='',location='',buttons=new Map(),flagOnly=false; const statusButtons=new Map(),locationButtons=new Map();
-const flagKey='ice-case-flags-v1';let savedFlags=new Set();
-try{const data=JSON.parse(localStorage.getItem(flagKey)??localStorage.getItem('cbs8-case-flags-v1')??'[]');if(Array.isArray(data))savedFlags=new Set(data.filter(id=>typeof id==='string'&&Object.hasOwn(counts,id)));}catch{}
+const flagControls=new Map();
+const filterFlags=s=>new Set([...s].filter(id=>Object.hasOwn(counts,id)));
+let savedFlags=filterFlags(readSharedFlags()??new Set());
 const headlines={"3:26-cv-04338":"Wrong turn and later confirmed release","3:26-cv-01549":"Navigation toward a gate while looking for gas","3:26-cv-00502":"Uber pickup challenge consolidated with earlier case","3:26-cv-01576":"Lyft drop-off with military passengers","3:26-cv-01806":"Ride from LAX to a base gate","3:26-cv-01779":"Lyft request at Los Cristianitos gate","3:26-cv-01617":"Package delivery to an Uber customer","3:26-cv-01119":"Pickup request and questioning at the gate","3:26-cv-00781":"Wrong turn on the way home","3:26-cv-00746":"Delivery driver asked to exit truck","3:26-cv-00592":"Passenger drop-off and document check","3:26-cv-05064":"Uber driver’s second custody challenge","3:26-cv-04239":"Traffic diversion on the way to work","3:26-cv-02730":"Family outing ends at Las Pulgas gate","3:26-cv-01361":"Uber pickup request at the gate","3:26-cv-00549":"Freeway exit while looking for a restroom","3:26-cv-00337":"Uber driver stopped; arrest date disputed","3:26-cv-00122":"Wrong turn while looking for food","3:25-cv-03524":"Lyft drop-off and transfer to ICE","3:26-cv-03870":"Airport ride to a military base","3:26-cv-04592":"DoorDash handoff attempted outside gate","3:26-cv-04083":"GPS diverted driver on the way home","3:26-cv-03782":"DoorDash order from a base restaurant","3:26-cv-03769":"Wrong I-5 exit led to the base gate","3:26-cv-03746":"Wrong turn after an appointment","3:26-cv-03742":"Uber Eats driver unable to turn around","3:26-cv-03532":"Work delivery stopped at entrance kiosk","3:26-cv-02933":"Lyft passenger drop-off","3:26-cv-02470":"Uber pickup inside the base","3:26-cv-06122":"Lyft driver detained after drop-off","3:26-cv-05400":"Furniture delivery stopped by ICE","3:26-cv-05048":"Work-related visit and second custody case","3:26-cv-04768":"Accidental turn into Naval Base San Diego","3:26-cv-04721":"DoorDash delivery; relief denied"};
 function place(r){
  const b=r.base||'',g=r.locationGroup;
@@ -32,6 +73,7 @@ function title(r){
  if(t)return t;
  return /not established|none reported|unknown/i.test(r.base||'')?'Encounter details unverified':'Other reported encounter';
 }
+function paintTrackerFlags(){for(const [btn,r] of flagControls)flagState(btn,r);if(flagOnly||$('sort').value==='flagged')draw();else $('flags-count').textContent=String(savedFlags.size);}
 function flagState(btn,r){const on=savedFlags.has(r.id);btn.setAttribute('aria-pressed',String(on));btn.setAttribute('aria-label',(on?'Unflag ':'Flag ')+r.id+' · '+r.title);btn.title=on?'Remove flag':'Flag case';}
 let reduceMotion=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function encounterType(r){
@@ -67,8 +109,8 @@ function shift(before, animateNew=true){
   if(!el.dataset.case)continue;
   el.getAnimations?.().forEach(a=>a.cancel()); const old=before.get(el.dataset.case),b=el.getBoundingClientRect(),visible=b.bottom>=-100&&b.top<innerHeight+100;
   if(!visible)continue;
-  if(old){const x=old.x-b.left,y=old.y-b.top;if(Math.abs(x)>1||Math.abs(y)>1)animate(el,[{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate(0,0)'}],{duration:290,easing});}
-  else if(animateNew)animate(el,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:235,easing});
+  if(old){const x=old.x-b.left,y=old.y-b.top;if(Math.abs(x)>1||Math.abs(y)>1)animate(el,[{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate(0,0)'}],{duration:330,easing});}
+  else if(animateNew)animate(el,[{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:275,easing});
  }
 }
 function fadeRemoved(before,newIds){
@@ -79,7 +121,7 @@ function fadeRemoved(before,newIds){
   for(const x of clone.querySelectorAll('[id]'))x.removeAttribute('id');
   Object.assign(clone.style,{left:old.x+'px',top:old.y+'px',width:old.w+'px',height:old.h+'px'});
   document.body.append(clone);
-  const anim=animate(clone,[{opacity:1},{opacity:0,transform:'translateY(-8px) scale(.98)'}],{duration:165,easing});
+  const anim=animate(clone,[{opacity:1},{opacity:0,transform:'translateY(-5px) scale(.99)'}],{duration:205,easing});
   if(anim){anim.onfinish=()=>clone.remove();anim.oncancel=()=>clone.remove();}else clone.remove();
  }
 }
@@ -144,7 +186,7 @@ function card(root,r){
  const b=add(item,'button','','card-toggle');b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','peek-'+r.id);
  const top=add(b,'span','','cardtop'),id=add(top,'span','','identity');icon(id,r.type);
  const label=add(id,'span');add(label,'span',r.title,'workplace');add(label,'span',r.base||'Base unverified','location');
- add(label,'span',r.id,'caseid');const entries=add(top,'span','','entries');entries.setAttribute('aria-label',counts[r.id]===null?'Docket entry count unavailable':counts[r.id]+' docket entries');entries.title=counts[r.id]===null?'Docket entry count unavailable':'Numbered docket entries';glyph(entries,'document-icon','M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6');add(entries,'span',counts[r.id]===null?'—':String(counts[r.id]));
+ add(label,'span',r.id,'caseid');const badges=add(top,'span','','card-badges');const interest=add(badges,'span','','interest-badge');const k=r.interest.band;glyph(interest,'interest-mark',k==='top'?'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z M12 7v6m0 3v.5':k==='high'?'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z':k==='medium'?'m2 9 10-6 10 6-10 6z M2 13l10 6 10-6 M2 17l10 6 10-6':'M4 20q2-12 16-16 0 14-13 14m-4 3 10-10');add(interest,'span',bands.find(([key])=>key===k)?.[1]||'Low');const entries=add(badges,'span','','entries');entries.setAttribute('aria-label',counts[r.id]===null?'Docket entry count unavailable':counts[r.id]+' docket entries');entries.title=counts[r.id]===null?'Docket entry count unavailable':'Numbered docket entries';glyph(entries,'document-icon','M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6');add(entries,'span',counts[r.id]===null?'—':counts[r.id]+(counts[r.id]===1?' entry':' entries'));
  const facts=add(b,'span','','casefacts');const filed=glyph(facts,'filed','M6 3v4m12-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z');add(filed,'span',date(r.filed));
  const status=add(facts,'span',r.outcome,'case-status');
  status.dataset.kind=r.outcome==='Outcome unverified'?'check':r.outcome==='Denied'?'denied':'action';
@@ -152,7 +194,7 @@ function card(root,r){
  add(b,'span',r.encounter||r.order||'No encounter details in the supplied docket.','case-glance');
  const meterwrap=add(b,'span','','meterwrap');const lab=add(meterwrap,'span','','meterlabel');add(lab,'span','Potential interest');add(lab,'span',r.interest.value+'/100');
  const meter=add(meterwrap,'meter','','meter');meter.min=0;meter.max=100;meter.value=r.interest.value;meter.setAttribute('aria-label','Potential reporting interest');
- const flag=add(item,'button','','flag-toggle');flag.type='button';glyph(flag,'flag-mark','M5 22V3h14l-3 5 3 5H5');flagState(flag,r);flag.addEventListener('click',()=>{if(savedFlags.has(r.id))savedFlags.delete(r.id);else savedFlags.add(r.id);try{localStorage.setItem(flagKey,JSON.stringify([...savedFlags]));}catch{const note=$('flag-note');note.hidden=false;note.textContent='Browser storage is unavailable. Flags only last while this page is open.';}flagState(flag,r);if(flagOnly||$('sort').value==='flagged')draw();else $('flags-count').textContent=String(savedFlags.size);});
+ const flag=add(item,'button','','flag-toggle');flag.type='button';glyph(flag,'flag-mark','M5 22V3h14l-3 5 3 5H5');flagState(flag,r);flagControls.set(flag,r);flag.addEventListener('click',()=>{const latest=readSharedFlags();if(latest)savedFlags=filterFlags(latest);if(savedFlags.has(r.id))savedFlags.delete(r.id);else savedFlags.add(r.id);try{localStorage.setItem(flagKey,JSON.stringify([...savedFlags]));}catch{const note=$('flag-note');note.hidden=false;note.textContent='Browser storage is unavailable. Flags only last while this page is open.';}paintTrackerFlags();});
  const panel=add(item,'div','','peek');panel.id='peek-'+r.id;panel.hidden=true;
  let filled=false;
  b.addEventListener('click',()=>{
@@ -223,5 +265,6 @@ try{
  $('reset').addEventListener('click',()=>{reset();$('filter').open=false;});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').focus();}});
  $('review').hidden=$('tools').hidden=false;$('status').hidden=true;draw();
+ observeSharedFlags(()=>{const next=readSharedFlags();if(!next)return;const filtered=filterFlags(next);if(filtered.size!==savedFlags.size||[...filtered].some(id=>!savedFlags.has(id))){savedFlags=filtered;paintTrackerFlags();}});
 }catch{ $('status').textContent='The case index couldn’t load. Reload the page to try again.'; }
 })();

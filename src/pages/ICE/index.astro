@@ -187,13 +187,93 @@ h1{font-size:clamp(1.65rem,3vw,2.55rem);font-weight:730;letter-spacing:-.03em}
 .case-status[data-kind=denied]{background:#f7e6ef;color:#734563}
 @media(max-width:650px){.searchbox kbd{display:none}.grid{gap:8px}.card-toggle{padding:9px}.card .identity>.symbol{width:24px;height:25px;min-width:24px;border-radius:8px}.card .identity>.symbol svg{width:16px!important;height:16px!important}.card .identity>.symbol[data-icon=uber] .brand-mark{width:11px!important;height:16px!important}.workplace{font-size:.83rem;line-height:1.18}.case-glance{font-size:.69rem}}
 .plush{width:100%;margin:clamp(8px,2vw,22px) 0 0}.plush img{display:block;width:100%;height:auto;background:transparent}
+.ice-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ice-background-link{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:999px;background:#fff;color:#51348d;font-size:.83rem;font-weight:740;padding:.36rem .7rem;min-height:38px;text-decoration:none;box-shadow:var(--shadow)}.ice-background-link:hover{background:#f4ebfd}
+
+/* Reference layout: wide reading cards, soft edges, and short, quiet motion. */
+:root{--ink:#352452;--muted:#625082;--rim:#fffaff;--lift:0 3px 6px #765fa526,0 12px 22px -13px #7355a36c,inset 0 2px 2px #fff;--float:0 5px 10px #765fa52e,0 19px 29px -16px #8461b28a,inset 0 2px 2px #fff}
+body{font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Trebuchet MS",system-ui,sans-serif;background:radial-gradient(ellipse at 1% 4%,#eee1fc 0,transparent 39rem),radial-gradient(ellipse at 92% 11%,#f4e9fc 0,transparent 44rem),#f8f2fc}
+main{max-width:1370px;padding:clamp(15px,2.2vw,29px) clamp(15px,3.1vw,44px)}
+.head{padding:0 0 23px;gap:16px;align-items:start}
+h1{font-weight:800;font-size:clamp(1.72rem,3.2vw,2.4rem);letter-spacing:-.042em;color:#442f62}
+.count-head{font-size:1rem;color:#716092;margin-top:4px}
+.ice-background-link{min-height:33px;font-size:.8rem;font-weight:700;padding:4px 10px}
+.tools{padding-top:4px;gap:12px}
+.searchbox{padding-left:14px;max-width:340px}
+.searchbox svg{width:23px;height:23px;color:#8569a6}
+.searchbox input{min-height:36px}
+.sort-wrap{position:relative}.sort-wrap>svg{position:absolute;top:14px;left:13px;width:17px;height:17px;pointer-events:none;color:#795d9e}
+.tools .sort-wrap select{max-width:154px;padding-left:35px}
+.filter>summary{display:flex;align-items:center;gap:8px;padding-inline:15px}
+.filter>summary svg{width:18px;height:18px;color:#795d9e}
+.workbench{--rail:clamp(174px,17vw,203px);--gutter:clamp(13px,1.6vw,21px);grid-template-columns:var(--rail) minmax(0,1fr);gap:var(--gutter)}
+.sidebar{margin-top:97px;border-radius:33px;padding:13px;box-shadow:var(--lift);background:linear-gradient(145deg,#fdf8ff,#f2eafd);border:2px solid var(--rim)}
+.sidebar h2{font-size:1rem;padding:.25rem .16rem .68rem}
+.type-list{gap:7px}
+.type-button,.side-flags{min-height:41px;font-size:.84rem;padding:3px 9px;background:linear-gradient(150deg,#fff9ff,#f9f2fc);box-shadow:inset 0 1px #fff,0 4px 9px -5px #70509468;line-height:1.17}
+.type-button[aria-pressed=true]{background:linear-gradient(160deg,#f9efff,#efe2fb);border-color:#b694e6;box-shadow:inset 0 0 0 1px #b694e6,0 3px 6px #9e7fc526}
+.type-count{color:#554078;background:transparent}
+.symbol{border-radius:50%;background:#f2e9fc}
+.sidebar-group summary{font-size:.94rem;padding:8px 3px}
+.chips{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 21px}
+.chip{display:grid;grid-template-columns:27px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;min-height:64px;padding:8px 13px;gap:0 7px;border:2px solid #fffbff;box-shadow:var(--lift);line-height:1.16;font-size:clamp(.85rem,1.45vw,1.05rem);font-weight:800}
+.chip .chip-icon{grid-row:1 / span 2}.chip-icon svg{width:25px;height:25px;align-self:center}
+.chip .num{padding:1px 0 0;min-width:0;margin:0;text-align:left;box-shadow:none;background:transparent;font-size:.92em}
+.chip[aria-pressed=true]{background-color:#eee1fa;border-color:#b99aef;box-shadow:0 4px 9px -4px #8d69bc88,inset 0 2px 2px #fff}
+.chip[data-band=top]{color:#791842}.chip[data-band=high]{color:#763410}.chip[data-band=medium]{color:#214586}.chip[data-band=low]{color:#234b35}
+.result{margin:0 0 15px;padding-left:2px;min-height:24px;font-size:.95rem;font-weight:650}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.card{--tile:#f4eafd;--mark:#e4d0fb;--tone:#654694;border:2px solid var(--rim);border-radius:33px;box-shadow:var(--lift);background:linear-gradient(140deg,#fffafd,var(--tile) 105%);min-height:0;contain-intrinsic-size:auto 220px;transition:translate .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,border-color .24s ease}
+.card[data-band=top]{--tile:#fbe8f4;--mark:#ffe0eb;--tone:#941940;background:linear-gradient(135deg,#fffafd,#fbe8f4);border-color:#fff7fb}
+.card[data-band=high]{--tile:#fbecf4;--mark:#ffecd7;--tone:#874816;background:linear-gradient(135deg,#fffafc,#fbecf4);border-color:#fff9fc}
+.card[data-band=medium]{--tile:#eeeafc;--mark:#dfebff;--tone:#274d91;background:linear-gradient(135deg,#fbfaff,#eeebfc);border-color:#faf9ff}
+.card[data-band=low]{--tile:#f3edf9;--mark:#eaf7e9;--tone:#305e40;background:linear-gradient(135deg,#fffafd,#f1edf9);border-color:#fffafd}
+.card-toggle,.card.is-open .card-toggle{padding:14px 22px 15px;gap:8px;min-height:207px;height:100%;grid-template-rows:auto auto minmax(2.7em,auto) 1fr}
+.cardtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.identity{align-items:flex-start;padding:0;gap:13px}
+.card .identity>.symbol{width:57px;min-width:57px;height:56px;border-radius:20px;margin:2px 0 0;background:linear-gradient(145deg,#fffcff,var(--mark));box-shadow:0 5px 12px -3px #8e679b65,inset 0 2px 2px #fff;border:1px solid #fff;transition:translate .24s ease,scale .24s ease}
+.card .identity>.symbol svg{width:29px!important;height:29px!important}.card .identity>.symbol[data-icon=uber] .brand-mark{width:22px!important;height:28px!important}
+.card .identity>.symbol[data-icon=lyft]{--mark:#f6d8fb}.card .identity>.symbol[data-icon=wrong]{--mark:#ffedcf}.card .identity>.symbol[data-icon=door]{--mark:#ffdce2}.card .identity>.symbol[data-icon=uber]{--mark:#e4efff}
+.workplace{font-size:clamp(1.02rem,1.56vw,1.23rem);font-weight:800;line-height:1.1;letter-spacing:-.018em}
+.location,.caseid{margin:0;font-size:.84rem;line-height:1.26;color:#665280;font-weight:550;overflow-wrap:anywhere}
+.location{margin-top:4px}
+.card-badges{display:grid;justify-items:end;gap:4px}
+.card-badges .entries,.interest-badge{position:static;min-height:24px;padding:4px 9px;display:inline-flex;align-items:center;gap:4px;font-size:.76rem;line-height:1.12;border:1px solid #fff;border-radius:999px;background:linear-gradient(#fffbff,#f5edf9);color:#4f3a71;white-space:nowrap;box-shadow:inset 0 1px #fff,0 3px 6px -3px #74539262}
+.interest-badge{background:linear-gradient(#fffcff,var(--mark));font-weight:800;color:var(--tone)}
+.interest-badge svg{width:15px;height:15px}
+.casefacts{justify-content:start;align-content:start;align-items:center;gap:7px;flex-flow:row wrap;padding-right:35px;min-height:25px}
+.filed{font-size:.86rem;color:#625082;font-weight:600}
+.filed svg{width:15px;height:15px;color:#8369a3}
+.case-status{font-size:.75rem;padding:5px 9px;font-weight:750}
+.case-status[data-kind=denied]{background:#ffdfec;color:#8d254e}
+.case-glance{font-size:.9rem;line-height:1.36;color:#5a4777;margin:0}
+.meterlabel{font-size:.82rem;color:#49355f;margin-bottom:4px}
+.meter{appearance:none;height:12px}
+.meter::-webkit-meter-bar{background:#efe8f7;border:1px solid #baa7d2;border-radius:20px;box-shadow:inset 0 1px 2px #6d578222}
+.card[data-band] .meter::-webkit-meter-optimum-value{background:linear-gradient(#77de89,#45bc65)}
+.card[data-band] .meter::-moz-meter-bar{background:linear-gradient(#77de89,#45bc65)}
+.flag-toggle{top:auto;right:14px;bottom:13px;width:34px;height:34px;border-radius:50%;background:linear-gradient(#fff,#f3ebfa);box-shadow:0 3px 7px -3px #8567a66b}
+.card .meterwrap{margin-right:35px}
+.card.is-open .flag-toggle{top:14px;bottom:auto}.card.is-open .card-badges{margin-right:35px}.card.is-open .card-toggle{min-height:0;height:auto}
+.peek{padding:15px 23px 19px;background:#fffbff}
+.chip,.type-button,.ice-background-link,.filter>summary,.flag-toggle{transition:translate .22s ease,box-shadow .22s ease,background-color .22s ease,border-color .22s ease}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .card:not(.ghost-card):not(.is-open):hover{translate:0 -3px;box-shadow:var(--float);border-color:#fffcff}
+ .card-toggle:hover .identity>.symbol{translate:0 -2px;scale:1.04}
+ .chip:hover,.type-button:hover,.ice-background-link:hover,.filter>summary:hover,.flag-toggle:hover{translate:0 -2px;box-shadow:var(--float)}
+ .chip:active,.type-button:active,.flag-toggle:active{translate:0 0}
+}
+@media(max-width:1020px){.head{grid-template-columns:1fr auto}.tools{grid-column:auto}.tools .searchbox{min-width:140px}.chips{gap:6px}.chip{padding-inline:7px;grid-template-columns:21px minmax(0,1fr)}.chip-icon svg{width:20px;height:20px}.card-toggle,.card.is-open .card-toggle{padding:13px 15px}.card .identity>.symbol{width:44px;min-width:44px;height:44px;border-radius:15px}.identity{gap:8px}.cardtop{gap:6px}.card-badges .entries,.interest-badge{padding-inline:6px}.flag-toggle{right:9px;bottom:11px}}
+@media(max-width:860px){.head{grid-template-columns:1fr}.tools{justify-content:start}.chips{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}.chip{min-height:50px}.sidebar{margin-top:124px}.grid{gap:11px}.card{border-radius:25px}.card-badges .entries,.interest-badge{font-size:.69rem}.location,.caseid{font-size:.78rem}}
+@media(max-width:750px){.sidebar{margin-top:0;border-radius:24px}.head{padding-bottom:12px}.case-panel{margin-top:13px}.card-toggle,.card.is-open .card-toggle{min-height:190px}}
+@media(max-width:540px){.grid{grid-template-columns:minmax(0,1fr)}.card.is-open{grid-column:1}.tools{gap:6px}.tools .searchbox{min-width:80px}.tools .sort-wrap select{max-width:109px;padding-left:28px}.sort-wrap>svg{left:8px}.filter>summary{padding-inline:9px;gap:4px}.case-glance{font-size:.86rem}.card-toggle,.card.is-open .card-toggle{min-height:0;padding:14px}.flag-toggle{right:10px;bottom:11px}.workplace{font-size:1.08rem}.case-glance{min-height:2.5em}}
+
 </style></head><body><main id="top">
 <header class="head">
-<div><h1>ICE Detention Dockets</h1><p class="count-head" id="total">San Diego County · Case index</p></div>
+<div><div class="ice-title-row"><h1>ICE Detention Dockets</h1><a class="ice-background-link" href="/ICE/background/">Background <span aria-hidden="true">↗</span></a></div><p class="count-head" id="total">San Diego County · Case index</p></div>
 <div class="tools" id="tools" hidden>
 <label class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-5-5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg><span class="sr">Search case number, base, or platform</span><input id="search" type="search" placeholder="Search cases…" autocomplete="off"><kbd aria-hidden="true">Ctrl K</kbd></label>
-<label><span class="sr">Sort cases</span><select id="sort"><option value="interest">Interest</option><option value="latest">Newest</option><option value="added">Recently added</option><option value="oldest">Oldest</option><option value="entries">Most entries</option><option value="type">Encounter type</option><option value="location">Location</option><option value="flagged">Flagged first</option></select></label>
-<details class="filter" id="filter"><summary>Filters</summary><div class="filterbox"><label>Encounter<select id="category"></select></label><button id="reset" type="button">Clear filters</button></div></details>
+<label class="sort-wrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16m-4-4 4 4 4-4m8 4V4m-4 4 4-4 4 4"/></svg><span class="sr">Sort cases</span><select id="sort"><option value="interest">Interest</option><option value="latest">Newest</option><option value="added">Recently added</option><option value="oldest">Oldest</option><option value="entries">Most entries</option><option value="type">Encounter type</option><option value="location">Location</option><option value="flagged">Flagged first</option></select></label>
+<details class="filter" id="filter"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8Z"/></svg>Filters</summary><div class="filterbox"><label>Encounter<select id="category"></select></label><button id="reset" type="button">Clear filters</button></div></details>
 </div></header>
 <p id="status" role="status">Opening the case index…</p><noscript>Enable JavaScript to use this tracker.</noscript>
 <div class="workbench" id="review" hidden><aside class="sidebar"><h2>Reported encounter</h2><button id="flagged-only" class="type-button side-flags" aria-pressed="false" type="button" title="Flags are saved in this browser"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 22V3h14l-3 5 3 5H5"/></svg><span>Flagged cases</span><span class="type-count" id="flags-count">0</span></button><p id="flag-note" class="flag-note" role="status" hidden></p><nav class="type-list" id="types" aria-label="Filter by reported encounter"></nav><details class="sidebar-group"><summary>Case status</summary><nav class="type-list status-list" id="statuses" aria-label="Filter by case status"></nav></details><details class="sidebar-group"><summary>Locations</summary><nav class="type-list location-list" id="locations" aria-label="Filter by location"></nav></details></aside><section class="case-panel" aria-label="Cases">
@@ -203,4 +283,4 @@ h1{font-size:clamp(1.65rem,3vw,2.55rem);font-weight:730;letter-spacing:-.03em}
 <details><summary>About the data and interest ratings</summary><p>Counts reflect numbered entries in the supplied archive and public records checked Dec. 21, 2026. A dash means the entry count is unavailable. Dockets are not a count of distinct encounters. Case status shows the latest ruling verified for this review, which may not be the latest docket entry. A release order is not proof of release. Brand filters use the recorded platform; generic filters are for delivery or rideshare without a confirmed platform.</p><p>Potential interest is a reporting aid based on relevance, sourced details, and leads to check. It isn’t a legal judgment.</p></details>
 <div class="footlinks"><span>Independent reporting workspace.</span><a class="top" href="#top">Back to top ↑</a></div>
 <figure class="plush"><img src="/assets/ice-desk-crew-ossicones.webp" width="1450" height="483" loading="lazy" alt="A yellow fan, lilac flower, giraffe, buffalo, cream cow, sun, red apple with a worm, and black-and-white cow"></figure>
-</footer></main><script is:inline src="/scripts/ice-docket-data-v2.js" defer></script><script is:inline src="/scripts/ice-docket-grid-v2.js" defer></script></body></html>
+</footer></main><script is:inline src="/scripts/ice-docket-data-v2.js" defer></script><script is:inline src="/scripts/ice-docket-grid-v2.js?v=reference-soft" defer></script></body></html>
