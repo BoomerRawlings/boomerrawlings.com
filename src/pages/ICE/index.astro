@@ -187,9 +187,10 @@ h1{font-size:clamp(1.65rem,3vw,2.55rem);font-weight:730;letter-spacing:-.03em}
 .case-status[data-kind=denied]{background:#f7e6ef;color:#734563}
 @media(max-width:650px){.searchbox kbd{display:none}.grid{gap:8px}.card-toggle{padding:9px}.card .identity>.symbol{width:24px;height:25px;min-width:24px;border-radius:8px}.card .identity>.symbol svg{width:16px!important;height:16px!important}.card .identity>.symbol[data-icon=uber] .brand-mark{width:11px!important;height:16px!important}.workplace{font-size:.83rem;line-height:1.18}.case-glance{font-size:.69rem}}
 .plush{width:100%;margin:clamp(8px,2vw,22px) 0 0}.plush img{display:block;width:100%;height:auto;background:transparent}
+.ice-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ice-background-link{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:999px;background:#fff;color:#51348d;font-size:.83rem;font-weight:740;padding:.36rem .7rem;min-height:38px;text-decoration:none;box-shadow:var(--shadow)}.ice-background-link:hover{background:#f4ebfd}
 </style></head><body><main id="top">
 <header class="head">
-<div><h1>ICE Detention Dockets</h1><p class="count-head" id="total">San Diego County · Case index</p></div>
+<div><div class="ice-title-row"><h1>ICE Detention Dockets</h1><a class="ice-background-link" href="/ICE/background/">Background <span aria-hidden="true">↗</span></a></div><p class="count-head" id="total">San Diego County · Case index</p></div>
 <div class="tools" id="tools" hidden>
 <label class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-5-5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg><span class="sr">Search case number, base, or platform</span><input id="search" type="search" placeholder="Search cases…" autocomplete="off"><kbd aria-hidden="true">Ctrl K</kbd></label>
 <label><span class="sr">Sort cases</span><select id="sort"><option value="interest">Interest</option><option value="latest">Newest</option><option value="added">Recently added</option><option value="oldest">Oldest</option><option value="entries">Most entries</option><option value="type">Encounter type</option><option value="location">Location</option><option value="flagged">Flagged first</option></select></label>
