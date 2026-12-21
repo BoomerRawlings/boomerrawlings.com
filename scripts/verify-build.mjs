@@ -291,11 +291,11 @@ const cbs8Html = readFileSync(join(output, 'cbs8', 'archive', 'index.html'), 'ut
 if (!cbs8TrackerHtml.includes('Case Review Workspace')
   || !cbs8TrackerHtml.includes('href="/cbs8/archive/"')
   || !cbs8TrackerHtml.includes("connect-src 'none'")
-  || !cbs8TrackerHtml.includes('/scripts/cbs8-complete-data.js')
-  || !existsSync(join(output, 'scripts', 'cbs8-complete.js'))
-  || !existsSync(join(output, 'scripts', 'cbs8-complete-data.js'))
+  || !cbs8TrackerHtml.includes('/scripts/cbs8-public-review-data.js')
+  || !existsSync(join(output, 'scripts', 'cbs8-public-review.js'))
+  || !existsSync(join(output, 'scripts', 'cbs8-public-review-data.js'))
   || existsSync(join(output, 'cbs8', 'CBS8-case-index.json'))) {
-  failures.push('CBS8: local-import tracker, archive link or privacy boundary missing');
+  failures.push('CBS8: public tracker, archive link or local-only page controls missing');
 }
 const osintHtml = readFileSync(join(output, 'cbs8', 'osint', 'index.html'), 'utf8');
 const osintWorkbook = join('cbs8', 'OSINT4ALL_expanded_reliability_audit.xlsx');

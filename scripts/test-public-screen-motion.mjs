@@ -71,13 +71,13 @@ test('CBS8 entrances opt in at the document shell without adding animation to li
   }
 });
 
-test('CBS8 case review is a private-link workspace, distinct from the archived audio tool', () => {
+test('CBS8 case review is a standalone public workspace, distinct from the archived audio tool', () => {
   const html = read('src/pages/cbs8/index.astro');
   assert.match(html, /href="\/cbs8\/archive\/"/);
   assert.ok(html.includes("connect-src 'none'"));
-  assert.ok(html.includes('/scripts/cbs8-complete-data.js'));
-  assert.match(read('public/scripts/cbs8-complete.js'), /crypto\.subtle\.decrypt/);
-  assert.doesNotMatch(read('public/scripts/cbs8-complete.js'), /\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage)\b/);
+  assert.ok(html.includes('/scripts/cbs8-public-review-data.js'));
+  assert.match(read('public/scripts/cbs8-public-review-data.js'), /cbs8-docket-review-v2/);
+  assert.doesNotMatch(read('public/scripts/cbs8-public-review.js'), /\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage)\b/);
 });
 
 test('custom form and PDF shells load the external helper exactly once', () => {
