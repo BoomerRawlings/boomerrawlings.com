@@ -318,6 +318,13 @@ h1{font-weight:780;letter-spacing:-.033em}
 .type-button,.case-status,.card-badges .entries{font-weight:680}
 .chip{font-weight:760}.meterlabel,.interest-badge{font-weight:740}
 
+
+/* The encounter summary is the preview, not an ellipsis behind another click. */
+main{max-width:1440px}
+.card-toggle,.card.is-open .card-toggle{grid-template-rows:auto auto auto 1fr}
+.case-glance{display:block;overflow:visible;-webkit-line-clamp:unset;min-height:0;min-block-size:0;max-block-size:none;overflow-wrap:anywhere;line-height:1.37}
+@media(min-width:1200px){.card-toggle{min-height:254px}.card.is-open .card-toggle{min-height:0}.case-glance{font-size:.87rem}}
+
 </style></head><body><main id="top">
 <header class="head">
 <div class="desk-brand"><img class="desk-mark" src="/assets/docket-desk-header.webp" width="64" height="64" alt=""><div class="desk-copy"><h1>The Docket Desk</h1><p class="desk-subtitle">San Diego ICE detention cases</p><div class="desk-meta"><p class="count-head" id="total">San Diego County · Case index</p><a class="ice-background-link" href="/ICE/background/">Background <span aria-hidden="true">↗</span></a></div></div></div>
