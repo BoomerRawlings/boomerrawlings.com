@@ -62,6 +62,7 @@ const unlistedContentPaths = new Set([
   join('BoomerKarma', 'index.html'),
   join('BoomerKarma', 'Kemberton', 'index.html'),
   join('ICE', 'index.html'),
+  join('ICE', 'background', 'index.html'),
   join('cbs8', 'osint', 'index.html'),
   join('cbs8', 'archive', 'index.html'),
   join('writing', 'data-analysis', 'sex-and-the-moon', 'index.html'),
@@ -289,6 +290,21 @@ if (!existsSync(karmaPath)) {
 }
 
 const iceTrackerHtml = readFileSync(join(output, 'ICE', 'index.html'), 'utf8');
+const iceBackgroundHtml = readFileSync(join(output, 'ICE', 'background', 'index.html'), 'utf8');
+const iceBackgroundDockets = [...iceBackgroundHtml.matchAll(/data-docket="([^"]+)"/g)].map(match=>match[1]);
+const iceBackgroundData = JSON.parse(readFileSync(join(output,'scripts','ice-docket-data-v2.js'),'utf8')
+  .trim().replace(/^globalThis\.ICE_DOCKET_REVIEW\s*=\s*/,'').replace(/;$/,'')).cases;
+if (!iceTrackerHtml.includes('href="/ICE/background/"')
+  || !iceBackgroundHtml.includes('href="/ICE/"')
+  || !iceBackgroundHtml.includes('noindex,nofollow,noarchive,noimageindex')
+  || !iceBackgroundHtml.includes('Recorded encounters by month')
+  || !iceBackgroundHtml.includes('Show monthly counts')
+  || !iceBackgroundHtml.includes('Marine Corps: Camp Pendleton security initiative')
+  || iceBackgroundDockets.length !== iceBackgroundData.length
+  || new Set(iceBackgroundDockets).size !== iceBackgroundData.length
+  || iceBackgroundData.some(record=>!iceBackgroundDockets.includes(record.id))) {
+  failures.push('ICE Background: missing navigation, sources, robots policy, chart, or matching dockets');
+}
 const previousTrackerRedirect = readFileSync(join(output, 'cbs8', 'index.html'), 'utf8');
 const lowercaseTrackerRedirect = readFileSync(join(output, 'ice', 'index.html'), 'utf8');
 const cbs8Html = readFileSync(join(output, 'cbs8', 'archive', 'index.html'), 'utf8');
@@ -698,7 +714,7 @@ if (!existsSync(decklePath)) {
   if (deckleHtml.includes('Open Deckle directly')) failures.push('deckle/index.html: confusing direct-link overlay must remain absent');
 }
 // Deckle owns its button inside the proxied app; Blackbook is a standalone notebook companion.
-for (const file of [...contentHtmlFiles, ...unlistedHtmlFiles].filter(file => !brainTeachingPaths.has(relative(output, file)) && file !== hubHtmlPath && file !== blackbookPath && file !== roomiePath && file !== decklePath && file !== karmaPath && file !== join(output, 'BoomerKarma', 'Kemberton', 'index.html') && file !== join(output, 'ICE', 'index.html') && file !== join(output, 'cbs8', 'archive', 'index.html') && file !== join(output, 'cbs8', 'osint', 'index.html') && file !== join(output, 'ead', 'index.html') && file !== join(output, 'subs', 'index.html') && file !== join(output, 'psyc', 'index.html') && file !== join(output, 'brain', 'index.html') && file !== join(output, 'chem', 'index.html'))) {
+for (const file of [...contentHtmlFiles, ...unlistedHtmlFiles].filter(file => !brainTeachingPaths.has(relative(output, file)) && file !== hubHtmlPath && file !== blackbookPath && file !== roomiePath && file !== decklePath && file !== karmaPath && file !== join(output, 'BoomerKarma', 'Kemberton', 'index.html') && file !== join(output, 'ICE', 'index.html') && file !== join(output, 'ICE', 'background', 'index.html') && file !== join(output, 'cbs8', 'archive', 'index.html') && file !== join(output, 'cbs8', 'osint', 'index.html') && file !== join(output, 'ead', 'index.html') && file !== join(output, 'subs', 'index.html') && file !== join(output, 'psyc', 'index.html') && file !== join(output, 'brain', 'index.html') && file !== join(output, 'chem', 'index.html'))) {
   const html = readFileSync(file, 'utf8');
   const count = (html.match(/class="support-coffee"/g) ?? []).length;
   if (html.includes('class="analysis-research"')) {
