@@ -291,8 +291,9 @@ const cbs8Html = readFileSync(join(output, 'cbs8', 'archive', 'index.html'), 'ut
 if (!cbs8TrackerHtml.includes('Case Review Workspace')
   || !cbs8TrackerHtml.includes('href="/cbs8/archive/"')
   || !cbs8TrackerHtml.includes("connect-src 'none'")
-  || !cbs8TrackerHtml.includes('type="file"')
-  || !existsSync(join(output, 'scripts', 'cbs8-review-v1.js'))
+  || !cbs8TrackerHtml.includes('/scripts/cbs8-packet-20261221.js')
+  || !existsSync(join(output, 'scripts', 'cbs8-review-v2.js'))
+  || !existsSync(join(output, 'scripts', 'cbs8-packet-20261221.js'))
   || existsSync(join(output, 'cbs8', 'CBS8-case-index.json'))) {
   failures.push('CBS8: local-import tracker, archive link or privacy boundary missing');
 }
