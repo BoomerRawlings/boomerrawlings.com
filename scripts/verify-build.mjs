@@ -286,22 +286,27 @@ if (!existsSync(karmaPath)) {
   }
 }
 
-const cbs8TrackerHtml = readFileSync(join(output, 'cbs8', 'index.html'), 'utf8');
+const iceTrackerHtml = readFileSync(join(output, 'ICE', 'index.html'), 'utf8');
+const previousTrackerRedirect = readFileSync(join(output, 'cbs8', 'index.html'), 'utf8');
+const lowercaseTrackerRedirect = readFileSync(join(output, 'ice', 'index.html'), 'utf8');
 const cbs8Html = readFileSync(join(output, 'cbs8', 'archive', 'index.html'), 'utf8');
-if (!cbs8TrackerHtml.includes('Case Review Workspace')
-  || !cbs8TrackerHtml.includes('href="/cbs8/archive/"')
-  || !/<style>\s*:root\{color-scheme:light/.test(cbs8TrackerHtml)
-  || !cbs8TrackerHtml.includes('aria-label="Reporting groups"')
-  || !cbs8TrackerHtml.includes('aria-label="Filter by reported encounter"')
-  || !cbs8TrackerHtml.includes('id="flagged-only"')
-  || !cbs8TrackerHtml.includes('Potential interest')
-  || !existsSync(join(output, 'cbs8', 'desk-crew.webp'))
-  || !cbs8TrackerHtml.includes("connect-src 'none'")
-  || !cbs8TrackerHtml.includes('/scripts/cbs8-review-data-v2.js')
-  || !existsSync(join(output, 'scripts', 'cbs8-grid-v8.js'))
-  || !existsSync(join(output, 'scripts', 'cbs8-review-data-v2.js'))
+if (!iceTrackerHtml.includes('Case Review Workspace')
+  || !iceTrackerHtml.includes('href="https://boomerrawlings.com/ICE/"')
+  || /cbs\s*8|kfmb/i.test(iceTrackerHtml)
+  || !previousTrackerRedirect.includes('content="0;url=/ICE/"')
+  || !lowercaseTrackerRedirect.includes('content="0;url=/ICE/"')
+  || !/<style>\s*:root\{color-scheme:light/.test(iceTrackerHtml)
+  || !iceTrackerHtml.includes('aria-label="Reporting groups"')
+  || !iceTrackerHtml.includes('aria-label="Filter by reported encounter"')
+  || !iceTrackerHtml.includes('id="flagged-only"')
+  || !iceTrackerHtml.includes('Potential interest')
+  || !existsSync(join(output, 'ICE', 'desk-crew.webp'))
+  || !iceTrackerHtml.includes("connect-src 'none'")
+  || !iceTrackerHtml.includes('/scripts/ice-docket-data.js')
+  || !existsSync(join(output, 'scripts', 'ice-docket-grid.js'))
+  || !existsSync(join(output, 'scripts', 'ice-docket-data.js'))
   || existsSync(join(output, 'cbs8', 'CBS8-case-index.json'))) {
-  failures.push('CBS8: public tracker, archive link or local-only page controls missing');
+  failures.push('ICE: public tracker, legacy redirect, or local-only controls missing');
 }
 const osintHtml = readFileSync(join(output, 'cbs8', 'osint', 'index.html'), 'utf8');
 const osintWorkbook = join('cbs8', 'OSINT4ALL_expanded_reliability_audit.xlsx');

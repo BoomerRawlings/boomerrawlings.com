@@ -71,19 +71,21 @@ test('CBS8 entrances opt in at the document shell without adding animation to li
   }
 });
 
-test('CBS8 case review is a standalone public workspace, distinct from the archived audio tool', () => {
-  const html = read('src/pages/cbs8/index.astro');
-  assert.match(html, /href="\/cbs8\/archive\/"/);
+test('ICE case review is unbranded with a redirect from the previous route', () => {
+  const html = read('src/pages/ICE/index.astro');
+  assert.match(html, /https:\/\/boomerrawlings\.com\/ICE\//);
+  assert.doesNotMatch(html, /cbs\s*8|kfmb/i);
+  for (const route of ['cbs8','ice']) assert.ok(read(`src/pages/${route}/index.astro`).includes('content="0;url=/ICE/"'));
   assert.ok(html.includes("connect-src 'none'"));
   assert.match(html, /<style is:inline>/);
-  assert.ok(html.includes('/cbs8/desk-crew.webp'));
+  assert.ok(html.includes('/ICE/desk-crew.webp'));
   assert.doesNotMatch(html, /Show more/);
   assert.match(html, /Filter by reported encounter/);
   assert.match(html, /id="flagged-only"/);
-  assert.match(read('public/scripts/cbs8-grid-v8.js'), /cbs8-case-flags-v1/);
-  assert.ok(html.includes('/scripts/cbs8-review-data-v2.js'));
-  assert.match(read('public/scripts/cbs8-review-data-v2.js'), /cbs8-docket-review-v2/);
-  assert.doesNotMatch(read('public/scripts/cbs8-grid-v8.js'), /\b(?:fetch|XMLHttpRequest|sessionStorage)\b/);
+  assert.match(read('public/scripts/ice-docket-grid.js'), /ice-case-flags-v1/);
+  assert.ok(html.includes('/scripts/ice-docket-data.js'));
+  assert.match(read('public/scripts/ice-docket-data.js'), /ice-docket-review-v1/);
+  assert.doesNotMatch(read('public/scripts/ice-docket-grid.js'), /\b(?:fetch|XMLHttpRequest|sessionStorage)\b/);
 });
 
 test('custom form and PDF shells load the external helper exactly once', () => {
