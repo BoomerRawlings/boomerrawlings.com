@@ -78,7 +78,7 @@ test('ICE case review is unbranded with a redirect from the previous route', () 
   for (const path of ['src/pages/cbs8/index.astro','public/ice/index.html']) assert.ok(read(path).includes('content="0;url=/ICE/"'));
   assert.ok(html.includes("connect-src 'none'"));
   assert.match(html, /<style is:inline>/);
-  assert.ok(html.includes('/assets/ice-desk-crew-transparent.webp'));
+  assert.ok(html.includes('/assets/ice-desk-crew-ossicones.webp'));
   assert.doesNotMatch(html, /Show more/);
   assert.match(html, /Filter by reported encounter/);
   assert.match(html, /id="flagged-only"/);
