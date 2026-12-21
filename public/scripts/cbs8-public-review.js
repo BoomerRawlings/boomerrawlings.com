@@ -6,12 +6,21 @@ const safeUrl=v=>{try{const u=new URL(v);return u.origin==='https://habeasdocket
 const ok=d=>d?.format==='cbs8-docket-review-v2'&&Array.isArray(d.cases)&&d.cases.length===141&&new Set(d.cases.map(r=>r.id)).size===141&&d.cases.every(r=>r.reviewed&&/^\d:\d{2}-cv-\d{5}$/.test(r.id)&&safeUrl(r.source)&&typeof r.outcome==='string'&&typeof r.encounter==='string');
 function add(parent,tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;parent.append(e);return e;}
 function line(parent,label,text){if(!text)return;const p=add(parent,'p');add(p,'strong',label+' ');add(p,'span',text);}
+function highlight(r){
+ if(r.base==='Conflicting sources'||/date (?:conflict|not reconciled)|accounts disagree/i.test(r.encounter||''))return ['Conflicting accounts','conflict'];
+ if(r.related?.length)return ['Related filings','related'];
+ if(r.releaseConfirmed)return ['Release confirmed','release'];
+ if(r.outcome==='Outcome unverified')return ['Order not verified','gap'];
+ if(r.findingRef)return ['Court finding','finding'];
+ if(r.followUp)return ['Verify location','gap'];
+ return null;
+}
 function card(parent,r){
  const d=add(parent,'details','','case'),s=add(d,'summary'),l=add(s,'div');
  add(l,'div',r.base||'Base unverified','case-title');
  add(l,'div',[r.id,r.category==='Unclear'?'':r.category,r.platform].filter(Boolean).join(' · '),'case-meta');
  const side=add(s,'div','','right');add(side,'span',r.outcome,'pill');
- if(r.followUp)add(side,'div','Follow-up','case-meta');
+ const flag=highlight(r);if(flag)add(l,'span',flag[0],'flag '+flag[1]);
  const b=add(d,'div','','case-body');
  line(b,'Reported encounter',r.encounter);
  line(b,'Court action',r.order);
@@ -63,6 +72,9 @@ function start(d){
  $('search').addEventListener('input',()=>{limit=24;draw();});
  for(const k of ['view',...keys])$(k).addEventListener('change',()=>{limit=24;draw();});
  $('more').addEventListener('click',()=>{limit+=24;draw();});
+ $('lead').addEventListener('click',()=>pick('follow'));
+ $('found').addEventListener('click',()=>pick('finding'));
+ $('opened').addEventListener('click',()=>pick('all'));
  draw();
 }
 try { start(globalThis.CBS8_COMPLETE); }

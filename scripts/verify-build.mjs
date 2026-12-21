@@ -290,6 +290,8 @@ const cbs8TrackerHtml = readFileSync(join(output, 'cbs8', 'index.html'), 'utf8')
 const cbs8Html = readFileSync(join(output, 'cbs8', 'archive', 'index.html'), 'utf8');
 if (!cbs8TrackerHtml.includes('Case Review Workspace')
   || !cbs8TrackerHtml.includes('href="/cbs8/archive/"')
+  || !/<style>\s*:root\{color-scheme:light/.test(cbs8TrackerHtml)
+  || !cbs8TrackerHtml.includes('Reporting leads')
   || !cbs8TrackerHtml.includes("connect-src 'none'")
   || !cbs8TrackerHtml.includes('/scripts/cbs8-public-review-data.js')
   || !existsSync(join(output, 'scripts', 'cbs8-public-review.js'))
