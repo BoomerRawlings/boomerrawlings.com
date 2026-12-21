@@ -61,6 +61,7 @@ const unlistedContentPaths = new Set([
   join('BoomerKarma', 'Kemberton', 'index.html'),
   join('cbs8', 'index.html'),
   join('cbs8', 'osint', 'index.html'),
+  join('cbs8', 'archive', 'index.html'),
   join('writing', 'data-analysis', 'sex-and-the-moon', 'index.html'),
 ]);
 // Portable examples own their document shell; portfolio metadata/Pip rules stay unchanged.
@@ -285,7 +286,16 @@ if (!existsSync(karmaPath)) {
   }
 }
 
-const cbs8Html = readFileSync(join(output, 'cbs8', 'index.html'), 'utf8');
+const cbs8TrackerHtml = readFileSync(join(output, 'cbs8', 'index.html'), 'utf8');
+const cbs8Html = readFileSync(join(output, 'cbs8', 'archive', 'index.html'), 'utf8');
+if (!cbs8TrackerHtml.includes('Case Review Workspace')
+  || !cbs8TrackerHtml.includes('href="/cbs8/archive/"')
+  || !cbs8TrackerHtml.includes("connect-src 'none'")
+  || !cbs8TrackerHtml.includes('type="file"')
+  || !existsSync(join(output, 'scripts', 'cbs8-review-v1.js'))
+  || existsSync(join(output, 'cbs8', 'CBS8-case-index.json'))) {
+  failures.push('CBS8: local-import tracker, archive link or privacy boundary missing');
+}
 const osintHtml = readFileSync(join(output, 'cbs8', 'osint', 'index.html'), 'utf8');
 const osintWorkbook = join('cbs8', 'OSINT4ALL_expanded_reliability_audit.xlsx');
 for (const [label, html] of [['CBS8', cbs8Html], ['OSINT audit', osintHtml]]) {
