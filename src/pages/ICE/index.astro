@@ -267,6 +267,32 @@ h1{font-weight:800;font-size:clamp(1.72rem,3.2vw,2.4rem);letter-spacing:-.042em;
 @media(max-width:750px){.sidebar{margin-top:0;border-radius:24px}.head{padding-bottom:12px}.case-panel{margin-top:13px}.card-toggle,.card.is-open .card-toggle{min-height:190px}}
 @media(max-width:540px){.grid{grid-template-columns:minmax(0,1fr)}.card.is-open{grid-column:1}.tools{gap:6px}.tools .searchbox{min-width:80px}.tools .sort-wrap select{max-width:109px;padding-left:28px}.sort-wrap>svg{left:8px}.filter>summary{padding-inline:9px;gap:4px}.case-glance{font-size:.86rem}.card-toggle,.card.is-open .card-toggle{min-height:0;padding:14px}.flag-toggle{right:10px;bottom:11px}.workplace{font-size:1.08rem}.case-glance{min-height:2.5em}}
 
+
+/* A dense desk view without squeezing the labels into a narrow title column. */
+@media(min-width:1200px){
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ .card{border-radius:27px;contain-intrinsic-size:auto 243px}
+ .card-toggle,.card.is-open .card-toggle{padding:13px;gap:8px;min-height:233px}
+ .cardtop{grid-template-columns:minmax(0,1fr);gap:8px}
+ .identity{gap:8px}
+ .card .identity>.symbol{width:37px;min-width:37px;height:37px;border-radius:13px}
+ .card .identity>.symbol svg{width:22px!important;height:22px!important}
+ .card .identity>.symbol[data-icon=uber] .brand-mark{width:15px!important;height:21px!important}
+ .workplace{font-size:1.01rem;line-height:1.13}
+ .location,.caseid{font-size:.76rem}
+ .card-badges{display:flex;justify-content:flex-start;gap:5px;flex-wrap:wrap}
+ .card-badges .entries,.interest-badge{font-size:.71rem;padding:3px 7px}
+ .casefacts{padding-right:0;gap:5px}
+ .filed{font-size:.77rem}
+ .case-status{font-size:.67rem;padding:4px 7px}
+ .case-glance{font-size:.81rem}
+ .meterlabel{font-size:.76rem}.flag-toggle{right:9px;bottom:11px}
+ .card.is-open{grid-column:span 2}
+ .card.is-open .card-toggle{min-height:0}
+ .card.is-open .cardtop{grid-template-columns:minmax(0,1fr) auto}
+ .card.is-open .card-badges{display:grid;justify-items:end}
+}
+
 </style></head><body><main id="top">
 <header class="head">
 <div><div class="ice-title-row"><h1>ICE Detention Dockets</h1><a class="ice-background-link" href="/ICE/background/">Background <span aria-hidden="true">↗</span></a></div><p class="count-head" id="total">San Diego County · Case index</p></div>
