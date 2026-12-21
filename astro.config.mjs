@@ -49,7 +49,7 @@ export default defineConfig({
   },
   redirects,
   integrations: [
-    casePageRoutes(redirects),
+    casePageRoutes(redirects, { '/ice/': '/ICE/' }),
     wikiBuildAssets(),
     sitemap({
       filter: (page) =>
@@ -66,6 +66,7 @@ export default defineConfig({
         !page.startsWith('https://boomerrawlings.com/wiki/') &&
         !page.startsWith('https://boomerrawlings.com/BoomerKarma/') &&
         page !== 'https://boomerrawlings.com/writing/data-analysis/sex-and-the-moon/' &&
+        !page.toLowerCase().startsWith('https://boomerrawlings.com/ice/') &&
         !page.startsWith('https://boomerrawlings.com/cbs8/'),
     }),
   ],

@@ -29,8 +29,9 @@ export function createPageRouteManifest(paths, redirects = {}) {
   return { version: 1, routes };
 }
 
-export async function writePageRouteManifest(directory, redirects = {}) {
+export async function writePageRouteManifest(directory, redirects = {}, caseAliases = {}) {
   const pages = [];
+  const aliasRoutes = new Set();
   async function scan(folder) {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
       const file = join(folder, entry.name);
@@ -42,22 +43,36 @@ export async function writePageRouteManifest(directory, redirects = {}) {
         // Exclude verification tokens and deferred HTML fragments, include generated
         // content pages, static standalone documents, and Astro's redirect pages.
         if (!/^\s*<!doctype\s+html\s*>/i.test(html)) continue;
-        pages.push(path.endsWith('/index.html') ? path.slice(0, -10) : path);
+        const route = path.endsWith('/index.html') ? path.slice(0, -10) : path;
+        // An explicit case-only alias is allowed only as a static redirect to its exact canonical route.
+        if (Object.hasOwn(caseAliases, route)) {
+          const target = caseAliases[route];
+          if (route === target || !pageRouteKey(route) || pageRouteKey(route) !== pageRouteKey(target)
+            || !html.includes(`content="0;url=${target}"`)) {
+            throw new Error(`Invalid explicit case alias: ${route}`);
+          }
+          aliasRoutes.add(route);
+        } else {
+          pages.push(route);
+        }
       }
     }
   }
   await scan(directory);
+  for (const [alias, target] of Object.entries(caseAliases)) {
+    if (!aliasRoutes.has(alias) || !pages.includes(target)) throw new Error(`Missing case alias or canonical target: ${alias}`);
+  }
   const manifest = createPageRouteManifest(pages.sort(), redirects);
   await writeFile(join(directory, 'page-case-routes.json'), JSON.stringify(manifest));
   return pages.length;
 }
 
-export default function casePageRoutes(redirects) {
+export default function casePageRoutes(redirects, caseAliases) {
   return {
     name: 'case-insensitive-page-routes',
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
-        const count = await writePageRouteManifest(fileURLToPath(dir), redirects);
+        const count = await writePageRouteManifest(fileURLToPath(dir), redirects, caseAliases);
         logger.info(`Case-insensitive fallback prepared for ${count} page routes.`);
       },
     },
