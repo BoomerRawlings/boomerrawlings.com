@@ -80,10 +80,10 @@ test('CBS8 case review is a standalone public workspace, distinct from the archi
   assert.doesNotMatch(html, /Show more/);
   assert.match(html, /Filter by reported encounter/);
   assert.match(html, /id="flagged-only"/);
-  assert.match(read('public/scripts/cbs8-grid-v6.js'), /cbs8-case-flags-v1/);
+  assert.match(read('public/scripts/cbs8-grid-v7.js'), /cbs8-case-flags-v1/);
   assert.ok(html.includes('/scripts/cbs8-review-data-v2.js'));
   assert.match(read('public/scripts/cbs8-review-data-v2.js'), /cbs8-docket-review-v2/);
-  assert.doesNotMatch(read('public/scripts/cbs8-grid-v6.js'), /\b(?:fetch|XMLHttpRequest|sessionStorage)\b/);
+  assert.doesNotMatch(read('public/scripts/cbs8-grid-v7.js'), /\b(?:fetch|XMLHttpRequest|sessionStorage)\b/);
 });
 
 test('custom form and PDF shells load the external helper exactly once', () => {

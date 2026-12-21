@@ -298,7 +298,7 @@ if (!cbs8TrackerHtml.includes('Case Review Workspace')
   || !existsSync(join(output, 'cbs8', 'desk-crew.webp'))
   || !cbs8TrackerHtml.includes("connect-src 'none'")
   || !cbs8TrackerHtml.includes('/scripts/cbs8-review-data-v2.js')
-  || !existsSync(join(output, 'scripts', 'cbs8-grid-v6.js'))
+  || !existsSync(join(output, 'scripts', 'cbs8-grid-v7.js'))
   || !existsSync(join(output, 'scripts', 'cbs8-review-data-v2.js'))
   || existsSync(join(output, 'cbs8', 'CBS8-case-index.json'))) {
   failures.push('CBS8: public tracker, archive link or local-only page controls missing');
