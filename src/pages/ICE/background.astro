@@ -96,7 +96,7 @@ function markFor(group){
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Sources, timeline and recorded encounter counts for the San Diego military-base detention docket tracker.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://boomerrawlings.com/ICE/background/">
 <title>Background | ICE Detention Dockets</title>
 <style is:inline>
@@ -123,6 +123,10 @@ body{font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Trebuchet MS",system
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  .record:not([open]):hover,.source:hover,.timeline-flag:hover{translate:0 -2px;box-shadow:0 7px 14px -6px #74579365}
 }
+
+@font-face{font-family:Nunito;src:url('/assets/fonts/nunito-variable.ttf') format('truetype');font-style:normal;font-weight:200 1000;font-display:swap}
+body{font-family:Nunito,ui-rounded,"Avenir Next",system-ui,sans-serif}
+h1,h2,h3{font-weight:760}
 </style>
 </head>
 <body>
