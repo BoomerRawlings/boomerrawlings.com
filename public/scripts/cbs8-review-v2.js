@@ -45,7 +45,7 @@ function render(){
   const q=$('search').value.trim().toLowerCase(), rv=$('reviewed').value;
   const result=file.cases.filter(r => (!rv || (rv==='yes')===Boolean(r.ecf)) && fields.every(k=>!$(k).value||r[k]===$(k).value)
     && (!q||Object.values(r).join(' ').toLowerCase().includes(q)));
-  $('count').textContent=result.length+' of '+file.cases.length+' dockets match';
+  $('count').textContent=result.length+(result.length===1?' case shown':' cases shown');
   $('list').replaceChildren();
   if(!result.length)add($('list'),'p','No cases match these filters.','muted');
   const fragment=document.createDocumentFragment(); result.forEach(r=>row(fragment,r)); $('list').append(fragment);
@@ -53,8 +53,11 @@ function render(){
 function showIndex(data){
     if(!canRead(data))throw Error();
     file=data; resetOptions();
-    const reviewed=file.cases.filter(r=>r.ecf), petition=file.cases.filter(r=>r.petitionFolder);
-    $('coverage').textContent=file.cases.length+' distinct dockets · '+petition.length+' listed in petition subset · '+reviewed.length+' manually reviewed in this pilot';
+    const reviewed=file.cases.filter(r=>r.ecf);
+    $('coverage').textContent=reviewed.length+' reviewed · '+file.cases.length+' dockets in the supplied archive';
+    $('reviewed').options[0].textContent=reviewed.length+' reviewed cases';
+    $('reviewed').options[1].textContent='All '+file.cases.length+' dockets';
+    $('reviewed').value='yes';
     const leadCopy=[
       ['3:26-cv-04668','Resolve conflicting base names'],
       ['3:26-cv-00122','Check two case files for the same encounter'],
