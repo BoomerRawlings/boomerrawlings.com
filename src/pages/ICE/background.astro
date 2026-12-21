@@ -96,7 +96,7 @@ function markFor(group){
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Sources, timeline and recorded encounter counts for the San Diego military-base detention docket tracker.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://boomerrawlings.com/ICE/background/">
 <title>Background | ICE Detention Dockets</title>
 <style is:inline>
@@ -115,6 +115,7 @@ section{margin-top:29px;scroll-margin-top:15px}.section-copy{margin:.35rem 0 1re
 .chart-shell{padding:clamp(12px,2vw,20px)}.chart-scroller{overflow:auto;max-width:100%;border-radius:7px}.chart{width:100%;min-width:750px;display:block}.values{margin-top:.75rem}.values summary{color:var(--accent);font-weight:700}.table-wrap{overflow:auto}table{border-collapse:collapse;margin-top:8px;font-size:.88rem;min-width:min(100%,300px)}th,td{padding:.28rem .7rem;text-align:left;border-bottom:1px solid var(--line)}td{font-variant-numeric:tabular-nums}
 @media(max-width:620px){.period{grid-template-columns:minmax(0,1fr);padding-left:9px}.period>h3{border-left:2px solid #d1bde8;padding:12px 0 2px 14px}.slots{padding:7px 0 14px 14px}.slots::before{top:-14px}.top{justify-content:flex-start}.pill{font-size:.83rem;padding:.4rem .7rem}}
 .record>summary{grid-template-columns:minmax(0,1fr) 34px}.stop-icon{grid-column:2;grid-row:1/3;align-self:center;justify-self:end;width:34px;height:34px;display:grid;place-items:center;border:1px solid #e3d8ee;border-radius:10px;background:#f2eafa;color:#63489b;transition:background .18s,box-shadow .18s}.stop-icon svg{width:21px;height:21px;display:block}.stop-icon[data-icon=uber]{background:#fff}.stop-icon[data-icon=uber] svg{width:14px;height:21px}.stop-icon[data-icon=lyft]{background:#fde3f1}.stop-icon[data-icon=door]{background:#fff0ed}.stop-icon[data-icon=eats]{background:#20211f}.stop-icon[data-icon=instacart]{background:#fff3e3}.stop-icon[data-icon=spark]{background:#fff4ce}.stop-icon[data-icon=delivery],.stop-icon[data-icon=amazon]{background:#fff2dc;color:#875719}.stop-icon[data-icon=rideshare]{background:#e8edff;color:#39579a}.stop-icon[data-icon=wrong]{background:#ffe9dc;color:#8b432a}.stop-icon[data-icon=visit],.stop-icon[data-icon=work]{background:#e8f3ec;color:#276744}.record>summary:hover .stop-icon,.record[open] .stop-icon{box-shadow:0 0 0 2px #8d66c066}.record>summary .meta{grid-column:1}.record>summary:hover strong{text-decoration:underline;text-underline-offset:3px}@media(prefers-reduced-motion:reduce){.stop-icon{transition:none}}
+.timeline-card{position:relative;min-width:0}.timeline-card[data-single=true] .record>summary{padding-right:56px}.timeline-card[data-has-flag=true] .record{border-color:#a877c2;background:#fff9fe}.case-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.timeline-flag{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;padding:0;border-radius:9px;border:1px solid var(--line);background:#fff;color:#715195;cursor:pointer}.timeline-flag[hidden]{display:none}.timeline-flag:hover{background:#f4e9fa}.timeline-flag[aria-pressed=true]{border-color:#bd94ce;background:#f4e1f3;color:#703984}.timeline-flag[aria-pressed=true] path{fill:#c68acb66}.timeline-flag svg{width:18px;height:18px}.timeline-quick-flag{position:absolute;top:9px;right:10px}.timeline-flag:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.timeline-card:has(.timeline-quick-flag[hidden]) .record>summary{padding-right:12px}
 </style>
 </head>
 <body>
@@ -127,21 +128,23 @@ section{margin-top:29px;scroll-margin-top:15px}.section-copy{margin:.35rem 0 1re
  <h2 id="source-title">Start with these sources</h2>
  <div class="sources">{sources.map(([title, href, body])=><article class="source"><a href={href}>{title} ↗</a><p>{body}</p></article>)}</div>
 </section>
-<section id="timeline" aria-labelledby="date-title">
+<section id="timeline" aria-labelledby="date-title"><div id="ice-timeline-flags">
  <h2 id="date-title">Timeline</h2>
- <p class="section-copy">Official milestones and {cases.length} tracker dockets. Case cards sit in the encounter month when known; cards marked “filing date only” use the month of the first filing in the group.</p>
+ <p class="section-copy">Official milestones and {cases.length} tracker dockets. Case cards sit in the encounter month when known; cards marked “filing date only” use the month of the first filing in the group. Flags are saved in this browser and shared with the main tracker.</p>
+ <p id="timeline-flag-note" class="section-copy" role="status" hidden></p>
  <ol class="timeline">{timeline.map(([month,slot])=><li class="period">
   <h3>{monthLabel(month)}</h3><div class="slots">
    {slot.policy.length>0&&<div class="marks">{slot.policy.map(s=><article class="mark" data-kind={s.label}><div class="meta"><time datetime={s.day}>{date(s.day)}</time><span>{s.label}</span></div><a href={s.href}>{s.title} ↗</a><p>{s.text}</p></article>)}</div>}
-   {slot.events.length>0&&<div class="cases">{slot.events.map(g=>{const mark=markFor(g);return <details class="record" data-counted={String(g.counted)}>
+   {slot.events.length>0&&<div class="cases">{slot.events.map(g=>{const mark=markFor(g);return <article class="timeline-card" data-flag-group={g.records.map(r=>r.id).join(' ')} data-single={String(g.records.length===1)}><details class="record" data-counted={String(g.counted)}>
     <summary><strong>{info(g.records[0])}</strong><span class="meta"><time datetime={g.listed}>{date(g.listed)}</time><span>{g.when ? (g.counted?'Encounter':'Location not confirmed') : 'Filing date only'}</span>{g.records.length>1&&<span>{g.records.length} linked dockets</span>}</span><span class="stop-icon" data-icon={mark.type} title={mark.label} aria-hidden="true">{mark.art ? <svg viewBox={mark.art.viewBox} focusable="false"><path d={mark.art.path} fill={mark.art.color}/></svg> : <svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={mark.path}/></svg>}</span></summary>
     {g.records.map(r=><div class="case" data-docket={r.id}>
-       <a href={r.source}>{r.id} ↗</a><p class="meta">Filed {date(r.filed)} · {r.base}</p>
+       <div class="case-top"><a href={r.source}>{r.id} ↗</a>{g.records.length>1&&<button hidden class="timeline-flag" type="button" data-flag-docket={r.id} aria-label={`Flag ${r.id}`} aria-pressed="false" title="Flag case"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3h14l-3 5 3 5H5"/></svg></button>}</div><p class="meta">Filed {date(r.filed)} · {r.base}</p>
        <div class="status">{r.outcome}</div><p>{r.encounter}</p>
     </div>)}
-   </details>;})}</div>}
+   </details>{g.records.length===1&&<button hidden class="timeline-flag timeline-quick-flag" type="button" data-flag-docket={g.records[0].id} aria-label={`Flag ${g.records[0].id}`} aria-pressed="false" title="Flag case"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3h14l-3 5 3 5H5"/></svg></button></article>;})}</div>}
   </div>
  </li>)}</ol>
+ </div>
 </section>
 <section id="frequency" aria-labelledby="chart-title">
  <h2 id="chart-title">Recorded encounters by month</h2>
@@ -164,5 +167,6 @@ section{margin-top:29px;scroll-margin-top:15px}.section-copy{margin:.35rem 0 1re
  </div>
 </section>
 </main>
+<script is:inline src="/scripts/ice-docket-grid-v2.js?v=timeline-flags" defer></script>
 </body>
 </html>
