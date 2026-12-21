@@ -7,7 +7,7 @@
 <meta name="description" content="Independent newsroom case index for San Diego-area military-base detention dockets.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="https://boomerrawlings.com/ICE/">
-<title>The Docket Desk | San Diego ICE Detention Dockets</title>
+<title>San Diego ICE Detention Cases</title>
 <link rel="icon" type="image/webp" href="/assets/docket-desk-header.webp">
 <style is:inline>
 :root{color-scheme:light;--ink:#292548;--muted:#625c7f;--purple:#6951a2;--paper:#f7f3fc;--line:#e1d8ed;--shadow:0 5px 13px #5c428519,0 1px 2px #5c428515;--white:#fffefa;--rose:#ffd9e2;--amber:#fde9c5;--indigo:#e5e9ff;--mint:#ddf1e6}
@@ -325,9 +325,15 @@ main{max-width:1440px}
 .case-glance{display:block;overflow:visible;-webkit-line-clamp:unset;min-height:0;min-block-size:0;max-block-size:none;overflow-wrap:anywhere;line-height:1.37}
 @media(min-width:1200px){.card-toggle{min-height:254px}.card.is-open .card-toggle{min-height:0}.case-glance{font-size:.87rem}}
 
+
+.desk-copy h1{font-size:clamp(1.72rem,3.2vw,2.48rem);font-weight:790;color:#463064;letter-spacing:-.03em;text-wrap:balance}
+.desk-city{color:#694990}
+.desk-meta{margin-top:5px}
+.desk-mark{width:clamp(47px,5.4vw,68px);margin-top:0}
+@media(max-width:540px){.desk-copy h1{font-size:clamp(1.39rem,5.7vw,1.85rem);text-wrap:wrap}.desk-city{white-space:nowrap}}
 </style></head><body><main id="top">
 <header class="head">
-<div class="desk-brand"><img class="desk-mark" src="/assets/docket-desk-header.webp" width="64" height="64" alt=""><div class="desk-copy"><h1>The Docket Desk</h1><p class="desk-subtitle">San Diego ICE detention cases</p><div class="desk-meta"><p class="count-head" id="total">San Diego County · Case index</p><a class="ice-background-link" href="/ICE/background/">Background <span aria-hidden="true">↗</span></a></div></div></div>
+<div class="desk-brand"><img class="desk-mark" src="/assets/docket-desk-header.webp" width="64" height="64" alt=""><div class="desk-copy"><h1><span class="desk-city">San Diego</span> ICE Detention Cases</h1><div class="desk-meta"><p class="count-head" id="total">San Diego County · Case index</p><a class="ice-background-link" href="/ICE/background/">Background <span aria-hidden="true">↗</span></a></div></div></div>
 <div class="tools" id="tools" hidden>
 <label class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-5-5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg><span class="sr">Search case number, base, or platform</span><input id="search" type="search" placeholder="Search cases…" autocomplete="off"><kbd aria-hidden="true">Ctrl K</kbd></label>
 <label class="sort-wrap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16m-4-4 4 4 4-4m8 4V4m-4 4 4-4 4 4"/></svg><span class="sr">Sort cases</span><select id="sort"><option value="interest">Interest</option><option value="latest">Newest</option><option value="added">Recently added</option><option value="oldest">Oldest</option><option value="entries">Most entries</option><option value="type">Encounter type</option><option value="location">Location</option><option value="flagged">Flagged first</option></select></label>

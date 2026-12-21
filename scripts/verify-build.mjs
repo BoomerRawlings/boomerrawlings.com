@@ -308,7 +308,7 @@ if (!iceTrackerHtml.includes('href="/ICE/background/"')
 const previousTrackerRedirect = readFileSync(join(output, 'cbs8', 'index.html'), 'utf8');
 const lowercaseTrackerRedirect = readFileSync(join(output, 'ice', 'index.html'), 'utf8');
 const cbs8Html = readFileSync(join(output, 'cbs8', 'archive', 'index.html'), 'utf8');
-if (!iceTrackerHtml.includes('<title>The Docket Desk | San Diego ICE Detention Dockets</title>')
+if (!iceTrackerHtml.includes('<title>San Diego ICE Detention Cases</title>')
   || !existsSync(join(output, 'assets', 'docket-desk-header.webp'))
   || !iceTrackerHtml.includes('href="https://boomerrawlings.com/ICE/"')
   || /cbs\s*8|kfmb/i.test(iceTrackerHtml)
