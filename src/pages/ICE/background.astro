@@ -1,0 +1,146 @@
+---
+import { readFileSync } from 'node:fs';
+const raw = readFileSync('public/scripts/ice-docket-data-v2.js','utf8');
+const { cases } = JSON.parse(raw.trim().replace(/^globalThis\.ICE_DOCKET_REVIEW\s*=\s*/, '').replace(/;$/,''));
+const encounterDates = {"3:26-cv-06122":"2026-10-16","3:26-cv-05400":"2026-07-11","3:26-cv-05064":"2026-05-31","3:26-cv-05048":"2026-06-09","3:26-cv-04768":"2026-08-14","3:26-cv-04721":"2026-07-09","3:26-cv-04669":"2025-12-23","3:26-cv-04668":"2026-07-24","3:26-cv-04593":"2026-06-28","3:26-cv-04592":"2026-07-25","3:26-cv-04541":"2026-05-24","3:26-cv-04432":"2026-08-01","3:26-cv-04345":"2025-09-28","3:26-cv-04338":"2026-07-05","3:26-cv-04296":"2026-07-26","3:26-cv-04239":"2025-11-01","3:26-cv-04206":"2026-06-22","3:26-cv-04083":"2026-03-12","3:26-cv-04049":"2026-07-10","3:26-cv-03870":"2026-06-27","3:26-cv-03836":"2026-05-31","3:26-cv-03830":"2026-06-20","3:26-cv-03822":"2026-06-12","3:26-cv-03782":"2026-06-09","3:26-cv-03769":"2026-06-18","3:26-cv-03746":"2026-06-09","3:26-cv-03742":"2026-05-22","3:26-cv-03588":"2026-05-31","3:26-cv-03582":"2026-06-07","3:26-cv-03532":"2026-05-07","3:26-cv-03504":"2026-06-07","3:26-cv-03487":"2026-05-07","3:26-cv-03470":"2026-05-11","3:26-cv-03328":"2026-04-19","3:26-cv-03212":"2026-05-08","3:26-cv-03181":"2026-04-25","3:26-cv-03108":"2026-05-06","3:26-cv-03101":"2026-02-19","3:26-cv-03088":"2026-04-24","3:26-cv-03062":"2026-04-20","3:26-cv-02961":"2025-11-01","3:26-cv-02933":"2026-05-02","3:26-cv-02913":"2026-05-03","3:26-cv-02857":"2026-03-01","3:26-cv-02730":"2026-04-06","3:26-cv-02696":"2026-04","3:26-cv-02648":"2026-03-31","3:26-cv-02522":"2026-03-03","3:26-cv-02504":"2026-03-13","3:26-cv-02470":"2026-03-14","3:26-cv-02396":"2025-12-09","3:26-cv-02346":"2026-04-10","3:26-cv-02320":"2026-03","3:26-cv-02299":"2026-03","3:26-cv-02166":"2025-11-16","3:26-cv-02155":"2025-12-18","3:26-cv-02147":"2026-02-21","3:26-cv-02050":"2026-02-07","3:26-cv-01977":"2026-02-07","3:26-cv-01892":"2026-03-01","3:26-cv-01889":"2026-03-12","3:26-cv-01806":"2026-02-19","3:26-cv-01779":"2026-02-13","3:26-cv-01728":"2026-01-17","3:26-cv-01697":"2026-02-28","3:26-cv-01667":"2026-02-25","3:26-cv-01617":"2026-02-20","3:26-cv-01616":"2026-02-19","3:26-cv-01614":"2025-12-23","3:26-cv-01576":"2026-02-22","3:26-cv-01549":"2026-01-23","3:26-cv-01439":"2026-02-26","3:26-cv-01431":"2025-11-30","3:26-cv-01390":"2026-02","3:26-cv-01361":"2025-12-25","3:26-cv-01209":"2025-11-30","3:26-cv-01164":"2025-11-23","3:26-cv-01119":"2026-02-13","3:26-cv-01130":"2025-11-29","3:26-cv-00873":"2025-12","3:26-cv-00781":"2026-02-02","3:26-cv-00771":"2025-09-28","3:26-cv-00746":"2025-11-26","3:26-cv-00725":"2025-12-12","3:26-cv-00596":"2026-01-05","3:26-cv-00592":"2026-01-26","3:26-cv-00549":"2026-01-19","3:26-cv-00462":"2025-12-28","3:26-cv-00458":"2025-12-27","3:26-cv-00424":"2025-11-21","3:26-cv-00423":"2025-11-24","3:26-cv-00421":"2025-11-24","3:26-cv-00350":"2026-01-05","3:26-cv-00313":"2026-01-09","3:26-cv-00271":"2025-10-27","3:26-cv-00258":"2025-12-11","3:26-cv-00122":"2025-11-17","3:26-cv-00121":"2025-10-31","3:26-cv-00006":"2025-12-01","3:25-cv-03796":"2025-12-24","3:25-cv-03707":"2025-08-24","3:25-cv-03690":"2025-11-17","3:25-cv-03689":"2025-11-28","3:25-cv-03684":"2025-11-09","3:25-cv-03656":"2025-11-01","3:25-cv-03627":"2025-06-29","3:25-cv-03628":"2025-11-29","3:25-cv-03620":"2025-12-11","3:25-cv-03584":"2025-10-27","3:25-cv-03583":"2025-10-27","3:25-cv-03588":"2025-10-25","3:25-cv-03537":"2025-10-15","3:25-cv-03535":"2025-11-02","3:25-cv-03524":"2025-10-31","3:25-cv-03511":"2025-10-26","3:25-cv-03450":"2025-11-28","3:25-cv-03431":"2025-10-03","3:25-cv-03239":"2025-11-16","3:25-cv-03024":"2025-10-26","3:25-cv-03006":"2025-10-03","3:25-cv-02568":"2025-09","3:26-cv-06635":"2026-09-29","3:26-cv-06817":"2026-11","3:26-cv-05648":"2026-06","3:26-cv-06177":"2026-03","3:25-cv-02421":"2025-08-14","3:26-cv-01299":"2026-01-03","1:26-cv-05774":"2026-03-31"};
+const headlines = {"3:26-cv-04338":"Wrong turn and later confirmed release","3:26-cv-01549":"Navigation toward a gate while looking for gas","3:26-cv-00502":"Uber pickup challenge consolidated with earlier case","3:26-cv-01576":"Lyft drop-off with military passengers","3:26-cv-01806":"Ride from LAX to a base gate","3:26-cv-01779":"Lyft request at Los Cristianitos gate","3:26-cv-01617":"Package delivery to an Uber customer","3:26-cv-01119":"Pickup request and questioning at the gate","3:26-cv-00781":"Wrong turn on the way home","3:26-cv-00746":"Delivery driver asked to exit truck","3:26-cv-00592":"Passenger drop-off and document check","3:26-cv-05064":"Uber driver’s second custody challenge","3:26-cv-04239":"Traffic diversion on the way to work","3:26-cv-02730":"Family outing ends at Las Pulgas gate","3:26-cv-01361":"Uber pickup request at the gate","3:26-cv-00549":"Freeway exit while looking for a restroom","3:26-cv-00337":"Uber driver stopped; arrest date disputed","3:26-cv-00122":"Wrong turn while looking for food","3:25-cv-03524":"Lyft drop-off and transfer to ICE","3:26-cv-03870":"Airport ride to a military base","3:26-cv-04592":"DoorDash handoff attempted outside gate","3:26-cv-04083":"GPS diverted driver on the way home","3:26-cv-03782":"DoorDash order from a base restaurant","3:26-cv-03769":"Wrong I-5 exit led to the base gate","3:26-cv-03746":"Wrong turn after an appointment","3:26-cv-03742":"Uber Eats driver unable to turn around","3:26-cv-03532":"Work delivery stopped at entrance kiosk","3:26-cv-02933":"Lyft passenger drop-off","3:26-cv-02470":"Uber pickup inside the base","3:26-cv-06122":"Lyft driver detained after drop-off","3:26-cv-05400":"Furniture delivery stopped by ICE","3:26-cv-05048":"Work-related visit and second custody case","3:26-cv-04768":"Accidental turn into Naval Base San Diego","3:26-cv-04721":"DoorDash delivery; relief denied"};
+const fmt = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+const mo = new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+const date = (d) => d.length===7 ? mo.format(new Date(d+'-01T12:00:00Z')) : fmt.format(new Date(d+'T12:00:00Z'));
+const monthLabel = m => mo.format(new Date(m+'-01T12:00:00Z'));
+const policy = 'https://www.mciwest.marines.mil/In-The-News/Press-Releases/Announcement/Article/4189498/marine-corps-base-camp-pendleton-bolsters-installation-protection/';
+const photo = 'https://www.dvidshub.net/image/9042337/camp-pendleton-pmo-works-with-ice-base-access-points';
+const ruling = 'https://www.govinfo.gov/content/pkg/USCOURTS-casd-3_25-cv-02421/pdf/USCOURTS-casd-3_25-cv-02421-0.pdf#page=2';
+const data = 'https://deportationdata.org/data/processed/ice.html#latest-enforcement-data-release';
+const dataCodebook = 'https://deportationdata.org/docs/ice/codebook.html';
+const historicalOrder = 'https://law.justia.com/cases/federal/district-courts/california/cacdce/5%3A2026cv06523/1046216/16/';
+const sources = [
+ ['Marine Corps: Camp Pendleton security initiative',policy,'The May 16, 2025 announcement describes a pilot with ICE, CBP and NCIS. It places ICE personnel alongside gate staff for access and identity checks.'],
+ ['Defense Department photo record',photo,'Military photographs dated May 15, 2025 document credential screening at Camp Pendleton. They establish that screening was happening, not how many people were detained.'],
+ ['Federal court opinion: Esquivel Pacheco v. LaRose',ruling,'The opinion recounts an August 14, 2025 arrest at Camp Pendleton when a worker reported for work. It explains why the judge granted relief and ordered release.'],
+ ['Public ICE arrest data',data,'In the public file through August 6, 2026, 24 of 896,393 arrest rows had a Camp Pendleton city label or a wider landmark naming the base. The earliest was April 28, 2025, but the label does not identify a gate.'],
+ ['Habeas Dockets: coverage and access','https://habeasdockets.org/about/','This index gathers federal detention challenges and available filings. It does not cover people who never filed a court challenge.']
+];
+const milestones = [
+ {day:'1993-06-15', label:'Historical context', title:'Marines transferred migrants to Border Patrol after a crash', href:'https://www.latimes.com/archives/la-xpm-1993-06-15-mn-3248-story.html', text:'Contemporaneous reporting quotes military and Border Patrol officials. This was a separate border-enforcement incident, not the modern gate-screening program.'},
+ {day:'2010-07-16', label:'Historical context', title:'Court record documents a coastal detention at Camp Pendleton', href:historicalOrder, text:'A 2026 court opinion recounts a 2010 Border Patrol detention on the base’s coast. It was not a visitor, work or rideshare gate stop.'},
+ {day:'2025-04-28', label:'Data lead · not counted', title:'First Camp Pendleton location label in the public ICE file', href:data, text:'The arrest row lists Camp Pendleton South in its city field, with no landmark identifying a gate.'},
+ {day:'2025-05-15', label:'Official documentation', title:'Credential screening photographed at Camp Pendleton', href:photo, text:'Defense Department photos document ICE participation at a base access point.'},
+ {day:'2025-05-16', label:'Official announcement', title:'Marine Corps publicly announces the pilot', href:policy, text:'The announcement describes joint access screening with ICE, CBP and NCIS.'},
+ {day:'2026-01-29', label:'Opinion published', title:'Judge explains release ruling in the August worker case', href:ruling, text:'The opinion was filed in January after the court granted habeas relief and ordered release in October 2025.'},
+];
+const rows = cases.map(c => ({...c, when:encounterDates[c.id]||null}));
+const byId = new Map(rows.map(r=>[r.id,r]));
+const links = new Map(rows.map(r=>[r.id,new Set()]));
+for (const r of rows) for(const entry of r.related||[]) for(const id of entry.cases||[]) if (byId.has(id)) {
+  links.get(r.id).add(id); links.get(id).add(r.id);
+}
+const seen=new Set();
+const groups=[];
+for (const r of rows) {
+ if(seen.has(r.id)) continue;
+ const queue=[r.id], records=[];
+ while(queue.length){const id=queue.pop(); if(seen.has(id))continue; seen.add(id); records.push(byId.get(id)); queue.push(...links.get(id));}
+ records.sort((a,b)=>a.filed.localeCompare(b.filed)||a.id.localeCompare(b.id));
+ const dates=[...new Set(records.map(c=>c.when).filter(Boolean))].sort();
+ const months=[...new Set(dates.map(d=>d.slice(0,7)))];
+ const loc = records.find(c => ['Camp Pendleton','Naval Base San Diego','MCAS Miramar'].includes(c.locationGroup) ||
+  ['3:26-cv-03870','3:26-cv-04593','3:26-cv-03302','3:26-cv-06817','3:25-cv-03707'].includes(c.id));
+ const when=months.length===1?(dates.length===1?dates[0]:months[0]):null;
+ const first=records[0].filed;
+ groups.push({records, when, listed:when||first, first, location:loc?.base||null, counted:Boolean(when&&loc), conflict:months.length>1});
+}
+const ordering=(a,b)=>a.listed.localeCompare(b.listed)||a.records[0].id.localeCompare(b.records[0].id);
+groups.sort(ordering);
+const monthSlots = new Map();
+const at=m=>{ if(!monthSlots.has(m)) monthSlots.set(m,{events:[], policy:[]}); return monthSlots.get(m); };
+for(const g of groups) at(g.listed.slice(0,7)).events.push(g);
+for(const s of milestones) at(s.day.slice(0,7)).policy.push(s);
+const timeline = [...monthSlots].sort((a,b)=>a[0].localeCompare(b[0]));
+const summary = groups.filter(g=>g.counted);
+const chart=[];
+for(let y=2025;y<=2026;y++) for(let m=(y===2025?5:1);m<=12;m++){
+ const key=y+'-'+String(m).padStart(2,'0');
+ chart.push({key, count:summary.filter(g=>g.when.slice(0,7)===key).length});
+}
+const ceiling = Math.max(4,Math.ceil(Math.max(...chart.map(x=>x.count))/4)*4);
+const bx=i=>61+i*38, by=n=>184-n*147/ceiling;
+const info = r => r.title || headlines[r.id] || (r.platform ? r.platform+' · '+r.category : r.category==='Other' ? 'Custody challenge' : r.category+' encounter');
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Sources, timeline and recorded encounter counts for the San Diego military-base detention docket tracker.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://boomerrawlings.com/ICE/background/">
+<title>Background | ICE Detention Dockets</title>
+<style is:inline>
+:root{color-scheme:light;--ink:#292548;--quiet:#625b78;--line:#e1d8ed;--accent:#63489b;--paper:#f7f3fc;--card:#fffefa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,-apple-system,sans-serif;color:var(--ink);background:radial-gradient(ellipse at top left,#f3e7fc,transparent 37rem),radial-gradient(ellipse at top right,#fff0ec,transparent 30rem),var(--paper)}
+main{width:min(1160px,100%);margin:auto;padding:clamp(14px,4vw,42px)}a{color:#57368b;text-underline-offset:3px}a:hover{color:#412375}a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2.05rem,5vw,3.75rem);letter-spacing:-.046em;line-height:1.1}h2{font-size:clamp(1.4rem,3vw,2rem);letter-spacing:-.026em}h3{font-size:1rem;line-height:1.3}
+.top{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;margin:0 0 19px}.nav{display:flex;gap:6px;flex-wrap:wrap}.pill{border-radius:999px;border:1px solid var(--line);padding:8px 13px;background:var(--card);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:42px}
+.hero{padding:clamp(18px,4vw,35px);border:1px solid var(--line);border-radius:26px;background:#fffaf7;box-shadow:0 6px 17px #59447a12}.kicker{color:var(--accent);font-size:.82rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin:0 0 9px}.lede{margin:.65rem 0 0;color:var(--quiet);max-width:68ch}
+section{margin-top:29px;scroll-margin-top:15px}.section-copy{margin:.35rem 0 1rem;color:var(--quiet);max-width:80ch}
+.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:11px;margin-top:10px}.source,.record,.mark,.chart-shell{background:var(--card);border:1px solid var(--line);border-radius:16px}.source{padding:13px 15px}.source a,.mark a{font-weight:750}.source p,.mark p{margin-top:.35rem;color:var(--quiet);font-size:.91rem}
+.timeline{list-style:none;padding:0;margin:0}.period{display:grid;grid-template-columns:110px minmax(0,1fr);gap:0;min-width:0}.period>h3{padding:17px 13px 14px 0;color:#4e376f}.slots{position:relative;min-width:0;border-left:2px solid #d1bde8;padding:12px 0 15px 19px}.slots::before{content:'';position:absolute;width:10px;height:10px;inset:20px auto auto -6px;border-radius:50%;background:#825eae;box-shadow:0 0 0 4px var(--paper)}
+.marks{display:grid;gap:7px;margin-bottom:8px}.mark{border-color:#ddcce9;background:#fef8ff;padding:10px 13px}.mark[data-kind^=Historical]{background:#fffbf3;border-color:#ecdfcb}.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.78rem;color:var(--quiet)}.mark .meta{margin-bottom:3px;font-weight:700}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,213px),1fr));align-items:start;gap:9px}.record{min-width:0;overflow-wrap:anywhere}.record>summary{display:grid;list-style:none;cursor:pointer;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:11px 12px}.record>summary::-webkit-details-marker{display:none}.record>summary::after{content:'+';grid-column:2;grid-row:1;color:var(--accent);font-weight:850}.record[open]>summary::after{content:'−'}.record[open]>summary{background:#f9f2fe;border-radius:15px 15px 0 0}.record>summary>strong{grid-column:1;font-size:.94rem;line-height:1.28}.record>summary .meta{grid-column:1/-1}.record[data-counted="false"]{border-style:dashed}
+.case{padding:10px 12px;border-top:1px solid var(--line)}.case p{font-size:.87rem;margin:.3rem 0;color:#524968}.case a{font-weight:650}.status{font-size:.78rem;font-weight:700;color:#564278}
+.chart-shell{padding:clamp(12px,2vw,20px)}.chart-scroller{overflow:auto;max-width:100%;border-radius:7px}.chart{width:100%;min-width:750px;display:block}.values{margin-top:.75rem}.values summary{color:var(--accent);font-weight:700}.table-wrap{overflow:auto}table{border-collapse:collapse;margin-top:8px;font-size:.88rem;min-width:min(100%,300px)}th,td{padding:.28rem .7rem;text-align:left;border-bottom:1px solid var(--line)}td{font-variant-numeric:tabular-nums}
+@media(max-width:620px){.period{grid-template-columns:minmax(0,1fr);padding-left:9px}.period>h3{border-left:2px solid #d1bde8;padding:12px 0 2px 14px}.slots{padding:7px 0 14px 14px}.slots::before{top:-14px}.top{justify-content:flex-start}.pill{font-size:.83rem;padding:.4rem .7rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="top"><a class="pill" href="/ICE/">← Case tracker</a><nav class="nav" aria-label="On this page"><a class="pill" href="#sources">Sources</a><a class="pill" href="#timeline">Timeline</a><a class="pill" href="#frequency">Frequency</a></nav></div>
+ <div class="hero"><p class="kicker">San Diego County · ICE Detention Dockets</p><h1>Background</h1><p class="lede">How Camp Pendleton’s gate-screening program was documented, when the recorded encounters happened, and what the court cases establish.</p></div>
+</header>
+<section id="sources" aria-labelledby="source-title">
+ <h2 id="source-title">Start with these sources</h2>
+ <div class="sources">{sources.map(([title, href, body])=><article class="source"><a href={href}>{title} ↗</a><p>{body}</p></article>)}</div>
+</section>
+<section id="timeline" aria-labelledby="date-title">
+ <h2 id="date-title">Timeline</h2>
+ <p class="section-copy">Official milestones and {cases.length} tracker dockets. Case cards sit in the encounter month when known; cards marked “filing date only” use the month of the first filing in the group.</p>
+ <ol class="timeline">{timeline.map(([month,slot])=><li class="period">
+  <h3>{monthLabel(month)}</h3><div class="slots">
+   {slot.policy.length>0&&<div class="marks">{slot.policy.map(s=><article class="mark" data-kind={s.label}><div class="meta"><time datetime={s.day}>{date(s.day)}</time><span>{s.label}</span></div><a href={s.href}>{s.title} ↗</a><p>{s.text}</p></article>)}</div>}
+   {slot.events.length>0&&<div class="cases">{slot.events.map(g=><details class="record" data-counted={String(g.counted)}>
+    <summary><strong>{info(g.records[0])}</strong><span class="meta"><time datetime={g.listed}>{date(g.listed)}</time><span>{g.when ? (g.counted?'Encounter':'Location not confirmed') : 'Filing date only'}</span>{g.records.length>1&&<span>{g.records.length} linked dockets</span>}</span></summary>
+    {g.records.map(r=><div class="case" data-docket={r.id}>
+       <a href={r.source}>{r.id} ↗</a><p class="meta">Filed {date(r.filed)} · {r.base}</p>
+       <div class="status">{r.outcome}</div><p>{r.encounter}</p>
+    </div>)}
+   </details>)}</div>}
+  </div>
+ </li>)}</ol>
+</section>
+<section id="frequency" aria-labelledby="chart-title">
+ <h2 id="chart-title">Recorded encounters by month</h2>
+ <p class="section-copy">{summary.length} dated San Diego encounters in the tracker, with linked cases counted once. The chart excludes records without a supported month or San Diego location. A zero means none in this dataset, not zero incidents.</p>
+ <div class="chart-shell"><div class="chart-scroller" tabindex="0" role="region" aria-label="Scrollable monthly frequency chart">
+  <svg class="chart" viewBox="0 0 830 230" role="img" aria-labelledby="frequency-svg-title frequency-svg-desc">
+   <title id="frequency-svg-title">Monthly counts of dated San Diego encounters</title>
+   <desc id="frequency-svg-desc">May 2025 to December 2026. The table below gives each month's exact count.</desc>
+   {[0,1,2,3,4].map(n=><g><line x1="43" x2="820" y1={by(n*ceiling/4)} y2={by(n*ceiling/4)} stroke="#ded5ea"/><text x="33" y={by(n*ceiling/4)+4} text-anchor="end" fill="#635a75" font-size="11">{n*ceiling/4}</text></g>)}
+   {chart.map((m,i)=><g>
+      <rect x={bx(i)-11} y={by(m.count)} width="22" height={m.count?184-by(m.count):2} rx="3" fill={m.count?'#7755a7':'#cbb9df'}><title>{monthLabel(m.key)}: {m.count}</title></rect>
+      <text x={bx(i)} y="204" text-anchor="middle" fill="#4a3f63" font-size="10">{monthLabel(m.key).slice(0,3)}</text>
+   </g>)}
+   <text x="193" y="221" text-anchor="middle" fill="#635a75" font-size="11">2025</text>
+   <text x="555" y="221" text-anchor="middle" fill="#635a75" font-size="11">2026</text>
+  </svg>
+ </div>
+ <details class="values"><summary>Show monthly counts</summary><div class="table-wrap"><table><thead><tr><th scope="col">Month</th><th scope="col">Recorded encounters</th></tr></thead><tbody>{chart.map(m=><tr><th scope="row">{monthLabel(m.key)}</th><td>{m.count}</td></tr>)}</tbody></table></div></details>
+ <details class="values"><summary>How the count was made</summary><p class="section-copy">Dates come from petitions, orders and agency exhibits, not from the case filing date. Two or more dockets linked to one encounter contribute a single count. Dates that differ only by day can count at month level; if the encounter month is unresolved, the record stays out of the chart. Historical coastal or border-enforcement cases and the independently screened ICE data are context, not part of this count. See the <a href={dataCodebook}>ICE data codebook</a> for limits of the arrest location fields.</p></details>
+ </div>
+</section>
+</main>
+</body>
+</html>
