@@ -293,11 +293,12 @@ if (!cbs8TrackerHtml.includes('Case Review Workspace')
   || !/<style>\s*:root\{color-scheme:light/.test(cbs8TrackerHtml)
   || !cbs8TrackerHtml.includes('aria-label="Reporting groups"')
   || !cbs8TrackerHtml.includes('aria-label="Filter by reported encounter"')
+  || !cbs8TrackerHtml.includes('id="flagged-only"')
   || !cbs8TrackerHtml.includes('Potential interest')
   || !existsSync(join(output, 'cbs8', 'desk-crew.webp'))
   || !cbs8TrackerHtml.includes("connect-src 'none'")
   || !cbs8TrackerHtml.includes('/scripts/cbs8-public-review-data.js')
-  || !existsSync(join(output, 'scripts', 'cbs8-grid-v2.js'))
+  || !existsSync(join(output, 'scripts', 'cbs8-grid-v3.js'))
   || !existsSync(join(output, 'scripts', 'cbs8-public-review-data.js'))
   || existsSync(join(output, 'cbs8', 'CBS8-case-index.json'))) {
   failures.push('CBS8: public tracker, archive link or local-only page controls missing');
