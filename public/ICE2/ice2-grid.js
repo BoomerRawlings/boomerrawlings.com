@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id), flagKey='ice-case-flags-v1', legacyKey=
 const batch=48, nf=new Intl.NumberFormat('en-US');
 const df=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const caseId=/^\d:\d{2}-cv-\d{5}$/;
-const labels={individual:'Individual review',screened:'Filing screened',docket:'Docket entries',index:'Index only'};
+const labels={individual:'Reviewed case',screened:'Filing screened',docket:'Docket entries',index:'Index only'};
 const reviewRank={individual:3,screened:2,docket:1,index:0};
 const heading={note:'Case synopsis',topic:'Issues discussed in the filings',background:'What brought the case to court',argument:'Positions and claims',reasoning:'Why the court ruled',procedure:'How the case progressed',decision:'What the court did',outcome:'What happened afterward',coverage:'What the record does not establish'};
 const ordering=['note','background','argument','topic','procedure','reasoning','decision','outcome','coverage'];
@@ -160,11 +160,12 @@ function next(){
  const frag=document.createDocumentFragment();for(const r of found.slice(shown,shown+batch)){const a=card(r);drawn.set(r.id,a);frag.append(a);}
  $('grid').append(frag);shown=Math.min(shown+batch,found.length);foot();
 }
+function detailDepth(r){const areas=new Set(r.facets.filter(f=>['background','argument','reasoning','decision','outcome'].includes(f?.slot)&&plain(f.text)).map(f=>f.slot));return areas.size;}
 function draw(){
  const terms=query(), quick=quicks.find(x=>x[0]===activeQuick)[3], sort=$('sort').value;
  found=rows.filter(r=>(!flagOnly||saved.has(r.id))&&quick(r)&&enabled(r)&&terms.every(q=>r.search.includes(q)));
  const newest=(a,b)=>b.filedOn.localeCompare(a.filedOn)||b.id.localeCompare(a.id);
- found.sort(sort==='oldest'?(a,b)=>newest(b,a):sort==='depth'?(a,b)=>reviewRank[b.review]-reviewRank[a.review]||newest(a,b):sort==='flagged'?(a,b)=>Number(saved.has(b.id))-Number(saved.has(a.id))||newest(a,b):newest);
+ found.sort(sort==='oldest'?(a,b)=>newest(b,a):sort==='depth'?(a,b)=>detailDepth(b)-detailDepth(a)||reviewRank[b.review]-reviewRank[a.review]||newest(a,b):sort==='flagged'?(a,b)=>Number(saved.has(b.id))-Number(saved.has(a.id))||newest(a,b):newest);
  const old=snap(), oldNodes=drawn;drawn=new Map();const frag=document.createDocumentFragment();
  shown=0;
  if(!found.length)add(frag,'p',flagOnly&&!rows.some(r=>saved.has(r.id))?'No flagged dockets yet. Use the flag on any card to save it in this browser.':'No matches. Clear a filter or try a different keyword.','zero');
