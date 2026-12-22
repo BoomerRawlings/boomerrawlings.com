@@ -294,7 +294,7 @@ const iceBackgroundHtml = readFileSync(join(output, 'ICE', 'background', 'index.
 const icePeopleTotal = Number(iceBackgroundHtml.match(/data-people-total="([0-9]+)"/)?.[1] || 0);
 const icePeopleHeads = [...iceBackgroundHtml.matchAll(/<use\b[^>]*href="#custody-person"/g)].length;
 const icePeopleSubtotals = [...iceBackgroundHtml.matchAll(/data-custody="[^"]+"\s+data-count="([0-9]+)"/g)].map(m=>Number(m[1]));
-if (!iceBackgroundHtml.includes('id="people"') || !icePeopleTotal || icePeopleTotal !== icePeopleHeads || icePeopleSubtotals.length !== 5 || icePeopleSubtotals.reduce((a,b)=>a+b,0) !== icePeopleTotal) {
+if (!iceBackgroundHtml.includes('id="people"') || !icePeopleTotal || icePeopleTotal !== icePeopleHeads || icePeopleSubtotals.length !== 9 || icePeopleSubtotals.reduce((a,b)=>a+b,0) !== icePeopleTotal) {
   failures.push('ICE Background: person silhouettes do not match the labeled subtotals');
 }
 const iceBackgroundDockets = [...iceBackgroundHtml.matchAll(/data-docket="([^"]+)"/g)].map(match=>match[1]);
