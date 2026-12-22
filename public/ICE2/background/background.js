@@ -36,7 +36,7 @@ function bucket(v){
  if(release)return 'release';if(removal)return 'removal';return 'unknown';
 }
 function setup(rows){
- state.cases=rows.map(r=>({id:r.id,title:safeText(r.title)||'Federal detention challenge',filed:filingDay(r.filedOn),summary:safeText(r.summary),status:bucket(r.outcome)}));
+ state.cases=rows.map(r=>({id:r.id,title:safeText(r.title)||'Federal detention challenge',filed:filingDay(r.filedOn),description:safeText(r.description)||safeText(r.summary),status:bucket(r.outcome)}));
  for(const row of state.cases){const m=row.filed.slice(0,7)||'undated';if(!state.monthMap.has(m))state.monthMap.set(m,[]);state.monthMap.get(m).push(row);}
  state.monthOrder=[...state.monthMap.keys()].filter(v=>v!=='undated').sort().reverse();
  for(const values of state.monthMap.values())values.sort((a,b)=>b.filed.localeCompare(a.filed)||b.id.localeCompare(a.id));
@@ -59,7 +59,7 @@ function appendCase(parent,r){
  a.dataset.docket=r.id;
  const title=link(a,r.title+' ↗','/ICE2/?case='+encodeURIComponent(r.id),false,'case-label');title.setAttribute('aria-label',r.title+' (docket '+r.id+')');
  el(a,'div',[r.id,dayName(r.filed)].filter(Boolean).join(' · '),'meta');
- if(r.summary)el(a,'p',r.summary);
+ if(r.description)el(a,'p',r.description);
 }
 function appendMilestone(p,m){
  const a=el(p,'article','','mark');a.dataset.kind=m.kind||'Source milestone';
@@ -156,7 +156,7 @@ function refresh(){
 }
 async function loadSources(){
  try{
-  const response=await fetch('/ICE2/background/background-sources.json',{credentials:'same-origin'});if(!response.ok)return;
+  const response=await fetch('/ICE2/background/background-sources.json',{credentials:'same-origin',cache:'no-cache'});if(!response.ok)return;
   const d=await response.json();
   for(const raw of Array.isArray(d.sources)?d.sources.slice(0,30):[]){
    const title=safeText(raw.title)||safeText(raw.label), href=urlFor(raw.url||raw.href), body=safeText(raw.description)||safeText(raw.text);
@@ -173,7 +173,7 @@ async function start(){
  else globalThis.addEventListener?.('resize',()=>{for(const tuple of state.draws)silhouette(...tuple);});
  void loadSources();
  try{
-  const r=await fetch('/ICE2/cases.json.gz',{credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status);
+  const r=await fetch('/ICE2/cases.json.gz',{credentials:'same-origin',cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);
   const bytes=new Uint8Array(await r.arrayBuffer());
   const d=bytes[0]===31&&bytes[1]===139?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json():JSON.parse(new TextDecoder().decode(bytes));
   if(!Array.isArray(d.cases)||!d.cases.length||d.cases.some(r=>!r||!ids.test(r.id))||new Set(d.cases.map(r=>r.id)).size!==d.cases.length)throw Error('Invalid district docket dataset');
