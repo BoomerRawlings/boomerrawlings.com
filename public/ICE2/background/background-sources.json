@@ -51,6 +51,21 @@
   ],
   "sources": [
     {
+      "title": "ProPublica analysis of court data · Docket discovery",
+      "text": "The December 15, 2026 nationwide habeas export supplied the starting docket list. This project checked public court sources for the Southern District entries.",
+      "url": "https://projects.propublica.org/habeas-tracker/"
+    },
+    {
+      "title": "Habeas Dockets · Public docket and filing archive",
+      "text": "The public archive was used to check individual docket entries, filings, and later case activity.",
+      "url": "https://habeasdockets.org/"
+    },
+    {
+      "title": "CourtListener RECAP · Free Law Project",
+      "text": "The RECAP archive supplied court docket references and some public filing copies.",
+      "url": "https://www.courtlistener.com/recap/"
+    },
+    {
       "title": "28 U.S.C. § 2241 · Federal habeas statute",
       "text": "The federal statute authorizes courts to hear qualifying challenges to custody, including allegations that custody violates federal law or the Constitution.",
       "url": "https://uscode.house.gov/us/usc/t28/s2241/"
