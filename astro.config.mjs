@@ -67,6 +67,7 @@ export default defineConfig({
         !page.startsWith('https://boomerrawlings.com/BoomerKarma/') &&
         page !== 'https://boomerrawlings.com/writing/data-analysis/sex-and-the-moon/' &&
         !page.toLowerCase().startsWith('https://boomerrawlings.com/ice/') &&
+        !page.toLowerCase().startsWith('https://boomerrawlings.com/ice2/') &&
         !page.startsWith('https://boomerrawlings.com/cbs8/'),
     }),
   ],

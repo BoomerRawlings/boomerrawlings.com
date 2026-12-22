@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { buildSync } from 'esbuild';
+import { gunzipSync } from 'node:zlib';
 
 const output = 'dist';
 if (!existsSync(output)) throw new Error('dist/ does not exist; run the build first');
@@ -62,6 +63,7 @@ const unlistedContentPaths = new Set([
   join('BoomerKarma', 'index.html'),
   join('BoomerKarma', 'Kemberton', 'index.html'),
   join('ICE', 'index.html'),
+  join('ICE2', 'index.html'),
   join('ICE', 'background', 'index.html'),
   join('cbs8', 'osint', 'index.html'),
   join('cbs8', 'archive', 'index.html'),
@@ -287,6 +289,20 @@ if (!existsSync(karmaPath)) {
   if (/<(?:img|picture|video|iframe)\b|(?:codex-remote-attachments|iMessage|Photo[- ]\d)|(?:href=["'](?:mailto|tel|sms):)|(?:type=["'](?:email|tel)["'])/i.test(karmaHtml)) {
     failures.push('BoomerKarma: source conversation media or personal contact details must not be published');
   }
+}
+
+const ice2Html = readFileSync(join(output, 'ICE2', 'index.html'), 'utf8');
+const ice2Data = JSON.parse(gunzipSync(readFileSync(join(output, 'ICE2', 'cases.json.gz'))));
+const allowedDocket = (value) => !value || /^https:\/\/(?:habeasdockets\.org\/dockets\/docket\/\d+\/|(?:www\.)?courtlistener\.com\/docket\/\d+\/)(?:#entry[-_]\d+)?$/.test(value);
+if (!ice2Html.includes('href="https://boomerrawlings.com/ICE2/"')
+  || !ice2Html.includes('noindex')
+  || !ice2Html.includes('src="/ICE2/ice2-grid.js"')
+  || !existsSync(join(output, 'ICE2', 'ice2-grid.js'))
+  || ice2Data.schema !== 1
+  || ice2Data.cases.length !== 4429
+  || new Set(ice2Data.cases.map((row) => row.id)).size !== 4429
+  || ice2Data.cases.some((row) => !row.summary || !allowedDocket(row.docketUrl) || row.facets.some((facet) => !allowedDocket(facet.url)))) {
+  failures.push('ICE2: expected standalone unlisted page, 4,429 unique case notes, and docket-only URLs');
 }
 
 const iceTrackerHtml = readFileSync(join(output, 'ICE', 'index.html'), 'utf8');
@@ -722,7 +738,7 @@ if (!existsSync(decklePath)) {
   if (deckleHtml.includes('Open Deckle directly')) failures.push('deckle/index.html: confusing direct-link overlay must remain absent');
 }
 // Deckle owns its button inside the proxied app; Blackbook is a standalone notebook companion.
-for (const file of [...contentHtmlFiles, ...unlistedHtmlFiles].filter(file => !brainTeachingPaths.has(relative(output, file)) && file !== hubHtmlPath && file !== blackbookPath && file !== roomiePath && file !== decklePath && file !== karmaPath && file !== join(output, 'BoomerKarma', 'Kemberton', 'index.html') && file !== join(output, 'ICE', 'index.html') && file !== join(output, 'ICE', 'background', 'index.html') && file !== join(output, 'cbs8', 'archive', 'index.html') && file !== join(output, 'cbs8', 'osint', 'index.html') && file !== join(output, 'ead', 'index.html') && file !== join(output, 'subs', 'index.html') && file !== join(output, 'psyc', 'index.html') && file !== join(output, 'brain', 'index.html') && file !== join(output, 'chem', 'index.html'))) {
+for (const file of [...contentHtmlFiles, ...unlistedHtmlFiles].filter(file => !brainTeachingPaths.has(relative(output, file)) && file !== hubHtmlPath && file !== blackbookPath && file !== roomiePath && file !== decklePath && file !== karmaPath && file !== join(output, 'BoomerKarma', 'Kemberton', 'index.html') && file !== join(output, 'ICE', 'index.html') && file !== join(output, 'ICE2', 'index.html') && file !== join(output, 'ICE', 'background', 'index.html') && file !== join(output, 'cbs8', 'archive', 'index.html') && file !== join(output, 'cbs8', 'osint', 'index.html') && file !== join(output, 'ead', 'index.html') && file !== join(output, 'subs', 'index.html') && file !== join(output, 'psyc', 'index.html') && file !== join(output, 'brain', 'index.html') && file !== join(output, 'chem', 'index.html'))) {
   const html = readFileSync(file, 'utf8');
   const count = (html.match(/class="support-coffee"/g) ?? []).length;
   if (html.includes('class="analysis-research"')) {
@@ -754,7 +770,7 @@ for (const file of [...contentHtmlFiles, ...standaloneHtmlFiles]) {
   if (/href=["'][^"']*\/deckle\/?(?:[?#][^"']*)?["']/i.test(html)) {
     failures.push(`${relative(output, file)}: public page links to the unlisted Deckle route`);
   }
-  if (/href=["'](?:https:\/\/boomerrawlings\.com)?\/(?:ice|cbs8)\/?(?:[?#][^"']*)?["']/i.test(html)) {
+  if (/href=["'](?:https:\/\/boomerrawlings\.com)?\/(?:ice|ice2|cbs8)\/?(?:[?#][^"']*)?["']/i.test(html)) {
     failures.push(`${label}: portfolio links to the unlisted docket tracker`);
   }
   if (/href=["'][^"']*\/BoomerKarma(?:\/[^"']*)?["']/i.test(html)) {
