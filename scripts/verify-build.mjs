@@ -291,6 +291,12 @@ if (!existsSync(karmaPath)) {
 
 const iceTrackerHtml = readFileSync(join(output, 'ICE', 'index.html'), 'utf8');
 const iceBackgroundHtml = readFileSync(join(output, 'ICE', 'background', 'index.html'), 'utf8');
+const icePeopleTotal = Number(iceBackgroundHtml.match(/data-people-total="([0-9]+)"/)?.[1] || 0);
+const icePeopleHeads = [...iceBackgroundHtml.matchAll(/<use\b[^>]*href="#custody-person"/g)].length;
+const icePeopleSubtotals = [...iceBackgroundHtml.matchAll(/data-custody="[^"]+"\s+data-count="([0-9]+)"/g)].map(m=>Number(m[1]));
+if (!iceBackgroundHtml.includes('id="people"') || !icePeopleTotal || icePeopleTotal !== icePeopleHeads || icePeopleSubtotals.length !== 9 || icePeopleSubtotals.reduce((a,b)=>a+b,0) !== icePeopleTotal) {
+  failures.push('ICE Background: person silhouettes do not match the labeled subtotals');
+}
 const iceBackgroundDockets = [...iceBackgroundHtml.matchAll(/data-docket="([^"]+)"/g)].map(match=>match[1]);
 const iceBackgroundData = JSON.parse(readFileSync(join(output,'scripts','ice-docket-data-v2.js'),'utf8')
   .trim().replace(/^globalThis\.ICE_DOCKET_REVIEW\s*=\s*/,'').replace(/;$/,'')).cases;
