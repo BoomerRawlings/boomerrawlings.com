@@ -73,14 +73,51 @@ function safeDocket(v,withAnchor=false){
  }catch{return '';}
 }
 function link(p,label,url){if(!url)return;const a=add(p,'a',label,'source');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',label.replace(' ↗','')+' (opens in a new tab)');}
+function normalizeBrief(raw){
+ if(!Array.isArray(raw))return [];
+ const out=[],seen=new Set();
+ for(const item of raw){
+  const label=plain(item?.label),text=plain(item?.text),key=text.replace(/\s+/g,' ').toLocaleLowerCase();
+  if(!label||!text||seen.has(key))continue;
+  seen.add(key);out.push({label,text,source:item.source||{}});
+ }
+ return out;
+}
 function normalize(r){
  const evidence=['filing','docket','index'].includes(r.evidence)?r.evidence:'index';
  const review=Object.hasOwn(labels,r.review)?r.review:evidence==='filing'?'screened':evidence;
- const row={id:r.id,title:plain(r.title)||'Immigration detention challenge',year:String(r.year||''),filedOn:plain(r.filedOn),description:plain(r.description),summary:plain(r.summary)||'Case-specific details have not been established from the available record.',evidence,review,court:values(r.court),issues:values(r.issues),places:values(r.places),outcome:plain(r.outcome)||'Not established',facets:Array.isArray(r.facets)?r.facets:[],docketUrl:safeDocket(r.docketUrl),platform:Object.hasOwn(platforms,plain(r.platform))?plain(r.platform):''};
- row.search=[row.id,row.filedOn,row.title,row.description,row.summary,row.outcome,row.platform,labels[review],...row.court,...row.issues,...row.places,...row.facets.map(x=>plain(x?.text))].join(' ').toLocaleLowerCase();
+ const row={id:r.id,title:plain(r.title)||'Immigration detention challenge',year:String(r.year||''),filedOn:plain(r.filedOn),description:plain(r.description),summary:plain(r.summary)||'Case-specific details have not been established from the available record.',evidence,review,court:values(r.court),issues:values(r.issues),places:values(r.places),outcome:plain(r.outcome)||'Not established',brief:normalizeBrief(r.brief),facets:Array.isArray(r.facets)?r.facets:[],docketUrl:safeDocket(r.docketUrl),platform:Object.hasOwn(platforms,plain(r.platform))?plain(r.platform):''};
+ row.search=[row.id,row.filedOn,row.title,row.description,row.summary,row.outcome,row.platform,labels[review],...row.court,...row.issues,...row.places,...row.facets.map(x=>plain(x?.text)),...row.brief.map(x=>x.label+' '+x.text)].join(' ').toLocaleLowerCase();
  return row;
 }
+function opinionLink(value,id){
+ try{
+  const u=new URL(value), key='USCOURTS-casd-'+id.replace(':','_');
+  if(u.origin!=='https://www.govinfo.gov'||u.username||u.password||u.search)return '';
+  const prefix='/content/pkg/'+key+'/pdf/'+key+'-';
+  return u.pathname.startsWith(prefix)&&/^\d{1,3}\.pdf$/.test(u.pathname.slice(prefix.length))&&/^#page=[1-9]\d{0,2}$/.test(u.hash)?u.href:'';
+ }catch{return '';}
+}
+function citeBrief(p,source,mainDocket,id){
+ const opinion=opinionLink(source.url,id),safe=opinion||safeDocket(source.url,true);
+ const ecf=source.ecf&&/^\d+(?:-\d+)?$/.test(String(source.ecf))?'ECF '+source.ecf:'';
+ const page=Number.isInteger(source.page)&&source.page>0?'p. '+source.page:'';
+ const sourceType=({reviewed:'Filing reviewed',screened:'Filing screened',docket:'Docket entry',index:'Docket index'})[source.grade]||'';
+ const meta=[plain(source.attribution)||sourceType,date(source.date),ecf,page].filter(Boolean).join(' · ');
+ if(meta)add(p,'p',meta,'facet-meta');
+ if(safe&&safe!==mainDocket)link(p,opinion?'Read the court opinion ↗':safe.includes('#')?'Cited docket entry ↗':'Source docket ↗',safe);
+}
+function caseBrief(p,brief,mainDocket,id){
+ const grouped=new Map();
+ for(const entry of brief){if(!grouped.has(entry.label))grouped.set(entry.label,[]);grouped.get(entry.label).push(entry);}
+ for(const [label,entries] of grouped){
+  add(p,'h3',label);
+  for(const entry of entries){const d=add(p,'div','','case-facet');add(d,'p',entry.text);citeBrief(d,entry.source,mainDocket,id);}
+ }
+}
 function fill(p,r){
+ if(r.brief.length)caseBrief(p,r.brief,r.docketUrl,r.id);
+ else {
  add(p,'p',r.summary,'case-summary');
  for(const k of ordering){
   const facts=r.facets.filter(f=>f&&f.slot===k&&plain(f.text));
@@ -90,6 +127,7 @@ function fill(p,r){
    if(meta)add(d,'p',meta,'facet-meta');
    const safe=safeDocket(f.url,true); if(safe)link(d,safe.includes('#')?'Cited docket entry ↗':'Source docket ↗',safe);
   }
+ }
  }
  if(r.docketUrl){const name=({'habeasdockets.org':'Habeas Dockets','www.courtlistener.com':'CourtListener','courtlistener.com':'CourtListener','dockets.justia.com':'Justia','www.govinfo.gov':'GovInfo'})[new URL(r.docketUrl).hostname];link(p,(name?name+' docket':'Public docket')+' ↗',r.docketUrl);}
 }
@@ -114,7 +152,7 @@ function card(r){
  const cue=add(b,'span','Read case details ↓','case-expand-cue');cue.setAttribute('aria-hidden','true');
  const flag=add(a,'button','','flag-toggle');flag.type='button';icon(flag,'flag-mark','flag');flagPaint(flag,r);flag.addEventListener('click',()=>{writeFlag(r.id);if(flagOnly||$('sort').value==='flagged')draw();else{flagPaint(flag,r);paintCounts();}});
  const peek=add(a,'div','','peek');peek.id='peek-'+r.id;peek.hidden=true;let loaded=false;
- const paint=()=>{const on=openIds.has(r.id);if(on&&!loaded){fill(peek,r);loaded=true;}b.setAttribute('aria-expanded',String(on));a.classList.toggle('is-open',on);peek.hidden=!on;if(!r.description||r.description===r.summary){glance.hidden=on;glance.setAttribute('style',on?'display:none':'');}cue.textContent=on?'Collapse case details ↑':'Read case details ↓';};
+ const paint=()=>{const on=openIds.has(r.id);if(on&&!loaded){fill(peek,r);loaded=true;}b.setAttribute('aria-expanded',String(on));a.classList.toggle('is-open',on);peek.hidden=!on;if(!r.description||r.description===r.summary||r.brief.some(x=>x.text===r.description)){glance.hidden=on;glance.setAttribute('style',on?'display:none':'');}cue.textContent=on?'Collapse case details ↑':'Read case details ↓';};
  b.addEventListener('click',()=>{const before=snap();if(openIds.has(r.id))openIds.delete(r.id);else openIds.add(r.id);paint();transit(before);});
  paint();return a;
 }
@@ -160,7 +198,12 @@ function next(){
  const frag=document.createDocumentFragment();for(const r of found.slice(shown,shown+batch)){const a=card(r);drawn.set(r.id,a);frag.append(a);}
  $('grid').append(frag);shown=Math.min(shown+batch,found.length);foot();
 }
-function detailDepth(r){const areas=new Set(r.facets.filter(f=>['background','argument','reasoning','decision','outcome'].includes(f?.slot)&&plain(f.text)).map(f=>f.slot));return areas.size;}
+function detailDepth(r){
+ const briefLabels=new Set(r.brief.filter(x=>x.source.grade==='reviewed').map(x=>x.label));
+ const verified=['Background','Arguments','Court’s reasoning','Court ruling','Custody outcome'].filter(x=>briefLabels.has(x)).length;
+ const facets=new Set(r.facets.filter(f=>['background','argument','reasoning','decision','outcome'].includes(f?.slot)&&plain(f.text)).map(f=>f.slot)).size;
+ return Math.max(verified,facets)+Number(briefLabels.has('Court’s reasoning'))+Number(verified>=3);
+}
 function draw(){
  const terms=query(), quick=quicks.find(x=>x[0]===activeQuick)[3], sort=$('sort').value;
  found=rows.filter(r=>(!flagOnly||saved.has(r.id))&&quick(r)&&enabled(r)&&terms.every(q=>r.search.includes(q)));
@@ -176,7 +219,7 @@ function reset(){filters.clear();flagOnly=false;activeQuick='';$('search').value
 function toggleMobile(){const open=$('facets').dataset.mobileExpanded!=='true';$('facets').dataset.mobileExpanded=String(open);$('filter').setAttribute('aria-expanded',String(open));if(open){const h=$('facet-title');h.setAttribute('tabindex','-1');h.focus?.();}}
 async function start(){
  try{
-  const resp=await fetch('/ICE2/cases.json.gz',{credentials:'same-origin',cache:'no-cache'});if(!resp.ok)throw Error('HTTP '+resp.status);
+  const resp=await fetch('/ICE2/cases.json.gz?v=case-brief1',{credentials:'same-origin',cache:'no-cache'});if(!resp.ok)throw Error('HTTP '+resp.status);
   const b=new Uint8Array(await resp.arrayBuffer());
   let d;
   if(b[0]===0x1f&&b[1]===0x8b){

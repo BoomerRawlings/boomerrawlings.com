@@ -7,12 +7,12 @@ const shortFmt=new Intl.DateTimeFormat('en-US',{month:'short',year:'2-digit',tim
 const groups=[
  {id:'release',name:'Release documented',color:'#397555'},
  {id:'removal',name:'Removal documented',color:'#7a4b92'},
- {id:'multiple',name:'Multiple or other outcomes',color:'#9e672e'},
- {id:'unknown',name:'No documented release or removal',color:'#8e84a0'}
+ {id:'multiple',name:'Other documented outcome',color:'#9e672e'},
+ {id:'unknown',name:'Outcome not documented',color:'#b5acc3'}
 ];
 const ids=/^\d:\d{2}-cv-\d{5}$/, months=/^\d{4}-(?:0[1-9]|1[0-2])$/;
 const safeText=x=>typeof x==='string'?x.trim():'';
-const state={cases:[],monthMap:new Map(),monthOrder:[],allMonths:[],milestones:[],ready:false,draws:[]};
+const state={cases:[],monthMap:new Map(),monthOrder:[],allMonths:[],milestones:[],ready:false,draw:null};
 let resizeObserver=null;
 function el(p,t,txt,cls){const n=document.createElement(t);if(txt)n.textContent=txt;if(cls)n.className=cls;p.append(n);return n;}
 function filingDay(v){
@@ -98,32 +98,48 @@ function timeline(selected,group){
  $('match-count').textContent=nf.format(n)+(n===1?' docket':' dockets')+' in this view'+(selected?' · '+monthName(selected):'');
  if(!n&&!marked.size)el(el(host,'li'),'p','No dockets match this combination. Clear a filter to see more.','section-copy');
 }
-function silhouette(c,n,color){
- const w=Math.max(1,c.getBoundingClientRect().width||c.parentNode.getBoundingClientRect().width-24||280);
- const step=n>1200?8:n>350?9:13;
- const cols=Math.max(1,Math.floor((w-4)/step));
- const h=Math.ceil(n/cols)*step+5;
- const ratio=Math.min(2,devicePixelRatio||1), key=[w,h,ratio].join(':');if(c.dataset.drawKey===key)return;c.dataset.drawKey=key;
- c.style.height=h+'px';c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);
- const ctx=c.getContext?.('2d');if(!ctx)return;ctx.scale(ratio,ratio);ctx.fillStyle=color;
- const scale=step/14;
- for(let j=0;j<n;j++){
-  const x=(j%cols)*step+2, y=Math.floor(j/cols)*step+2;
-  ctx.beginPath();ctx.arc(x+6*scale,y+3*scale,2.35*scale,0,2*Math.PI);ctx.fill();
-  ctx.beginPath();ctx.moveTo(x+1.4*scale,y+11.5*scale);ctx.quadraticCurveTo(x+1.7*scale,y+6*scale,x+6*scale,y+6*scale);ctx.quadraticCurveTo(x+10.3*scale,y+6*scale,x+10.6*scale,y+11.5*scale);ctx.closePath();ctx.fill();
+function silhouette(canvas,segments,selected){
+ const width=Math.floor(canvas.getBoundingClientRect().width);
+ if(width<1)return;
+ const total=segments.reduce((sum,g)=>sum+g.count,0);
+ const maxHeight=width<620?148:152, ratio=Math.min(3,globalThis.devicePixelRatio||1);
+ let pitch=10;
+ // Fit all marks inside the height cap without dropping or combining any.
+ while(pitch>1&&Math.floor(width/pitch)*Math.floor(maxHeight/pitch)<total)pitch-=.1;
+ const cols=Math.max(1,Math.floor(width/pitch)), height=Math.min(maxHeight,Math.max(12,Math.ceil(total/cols)*pitch));
+ canvas.style.height=height+'px';canvas.width=Math.round(width*ratio);canvas.height=Math.ceil(height*ratio);
+ const ctx=canvas.getContext?.('2d');if(!ctx)return;
+ ctx.scale(ratio,ratio);
+ let i=0;
+ for(const g of segments){
+  ctx.globalAlpha=selected&&selected!==g.id?0.26:1;
+  ctx.fillStyle=g.color;
+  for(let j=0;j<g.count;j++,i++){
+   const x=(i%cols)*pitch+pitch*.5, y=Math.floor(i/cols)*pitch;
+   ctx.beginPath();ctx.arc(x,y+pitch*.26,pitch*.16,0,2*Math.PI);
+   ctx.moveTo(x-pitch*.29,y+pitch*.84);ctx.quadraticCurveTo(x-pitch*.26,y+pitch*.51,x,y+pitch*.51);
+   ctx.quadraticCurveTo(x+pitch*.26,y+pitch*.51,x+pitch*.29,y+pitch*.84);ctx.closePath();ctx.fill();
+  }
  }
 }
-function outcomes(rows){
- const host=$('outcome-grid');host.replaceChildren();state.draws=[];resizeObserver?.disconnect();
+function outcomes(rows,group){
+ const host=$('outcome-grid'),canvas=$('outcome-canvas');
+ const restore=document.activeElement?.matches?.('.outcome-card')?document.activeElement.dataset.outcome:'';
+ host.replaceChildren();
  const counts=new Map(groups.map(g=>[g.id,0]));for(const r of rows)counts.set(r.status,counts.get(r.status)+1);
- for(const g of groups){
-  const n=counts.get(g.id),card=el(host,'div','','outcome-card');card.dataset.outcome=g.id;
-  const h=el(card,'div','','outcome-heading');el(h,'h3',g.name);el(h,'span',nf.format(n),'outcome-count');
-  if(!n){el(card,'p','No dockets in this view.','outcome-empty');continue;}
-  const c=el(card,'canvas','','outcome-canvas');c.setAttribute('role','img');c.setAttribute('aria-label',nf.format(n)+(n===1?' docket: ':' dockets: ')+g.name+'. One silhouette per docket.');c.dataset.dockets=String(n);
-  state.draws.push([c,n,g.color]);silhouette(c,n,g.color);
-  resizeObserver?.observe(card);
+ const segments=groups.map(g=>({...g,count:counts.get(g.id)}));
+ for(const g of segments){
+  const card=el(host,'button','','outcome-card');card.type='button';card.dataset.outcome=g.id;
+  card.setAttribute('aria-pressed',String(group===g.id));
+  card.setAttribute('aria-controls','month-list');
+  card.style.setProperty('--outcome-color',g.color);
+  const h=el(card,'span','','outcome-heading');el(h,'span',nf.format(g.count),'outcome-count');el(h,'span',g.name,'outcome-label');
+  card.addEventListener('click',()=>{$('outcome-filter').value=group===g.id?'':g.id;refresh();});
+  if(restore===g.id)card.focus({preventScroll:true});
  }
+ canvas.setAttribute('aria-label',nf.format(rows.length)+' docket silhouettes. '+segments.map(g=>g.name+': '+nf.format(g.count)).join('; ')+'.');
+ canvas.dataset.dockets=String(rows.length);
+ state.draw=()=>silhouette(canvas,segments,group);state.draw();
 }
 const ns='http://www.w3.org/2000/svg';
 function svg(p,node,attrs,txt){const e=document.createElementNS(ns,node);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(txt)e.textContent=txt;p.append(e);return e;}
@@ -151,8 +167,8 @@ function chart(selected,group){
 function refresh(){
  const selected=$('month-filter').value, group=$('outcome-filter').value;
  $('clear').hidden=!selected&&!group;
- const ref=(selected?state.monthMap.get(selected)||[]:state.cases).filter(r=>!group||r.status===group);
- timeline(selected,group);outcomes(ref);chart(selected,group);
+ const ref=(selected?state.monthMap.get(selected)||[]:state.cases);
+ timeline(selected,group);outcomes(ref,group);chart(selected,group);
 }
 async function loadSources(){
  try{
@@ -169,11 +185,14 @@ async function loadSources(){
  }catch{} // Optional milestones never block the primary docket data.
 }
 async function start(){
- if(typeof ResizeObserver==='function')resizeObserver=new ResizeObserver(()=>{for(const tuple of state.draws)silhouette(...tuple);});
- else globalThis.addEventListener?.('resize',()=>{for(const tuple of state.draws)silhouette(...tuple);});
+ if(typeof ResizeObserver==='function'){
+  let lastWidth=0;
+  resizeObserver=new ResizeObserver(([entry])=>{const width=Math.floor(entry.contentRect.width);if(width!==lastWidth){lastWidth=width;state.draw?.();}});
+  resizeObserver.observe($('outcome-plot'));
+ } else globalThis.addEventListener?.('resize',()=>state.draw?.());
  void loadSources();
  try{
-  const r=await fetch('/ICE2/cases.json.gz',{credentials:'same-origin',cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);
+  const r=await fetch('/ICE2/cases.json.gz?v=case-brief1',{credentials:'same-origin',cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);
   const bytes=new Uint8Array(await r.arrayBuffer());
   const d=bytes[0]===31&&bytes[1]===139?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json():JSON.parse(new TextDecoder().decode(bytes));
   if(!Array.isArray(d.cases)||!d.cases.length||d.cases.some(r=>!r||!ids.test(r.id))||new Set(d.cases.map(r=>r.id)).size!==d.cases.length)throw Error('Invalid district docket dataset');
