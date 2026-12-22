@@ -310,6 +310,7 @@ const lowercaseTrackerRedirect = readFileSync(join(output, 'ice', 'index.html'),
 const cbs8Html = readFileSync(join(output, 'cbs8', 'archive', 'index.html'), 'utf8');
 if (!iceTrackerHtml.includes('<title>San Diego ICE Detention Cases</title>')
   || !existsSync(join(output, 'assets', 'docket-desk-header.webp'))
+  || !existsSync(join(output, 'assets', 'ice-title-wordmark.webp'))
   || !iceTrackerHtml.includes('href="https://boomerrawlings.com/ICE/"')
   || /cbs\s*8|kfmb/i.test(iceTrackerHtml)
   || !previousTrackerRedirect.includes('content="0;url=/ICE/"')
