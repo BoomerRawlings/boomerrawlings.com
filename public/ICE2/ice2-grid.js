@@ -35,7 +35,7 @@ const groups=[
  {key:'review',label:'Evidence reviewed',icon:'filing',vals:r=>[r.review],show:v=>labels[v],order:['individual','screened','docket','index'],open:true},
  {key:'court',label:'Court action',icon:'court',vals:r=>r.court.length?r.court:['Action not identified'],open:true},
  {key:'issues',label:'Issues mentioned',icon:'issue',vals:r=>r.issues.length?r.issues:['Issue not identified']},
- {key:'outcome',label:'Physical outcome',icon:'physical',vals:r=>r.outcome.split('/').map(x=>x.trim()).filter(Boolean),show:v=>v==='Not established'?'No outcome documented':v,order:['Release documented','Removal documented','Not established']},
+ {key:'outcome',label:'Physical outcome',icon:'physical',vals:r=>r.outcome.split('/').map(x=>x.trim()).filter(Boolean),show:v=>v==='Not established'?'No documented release or removal':v,order:['Release documented','Removal documented','Not established']},
  {key:'places',label:'Location mentioned',icon:'location',vals:r=>r.places.length?r.places:['Location not established']},
  {key:'year',label:'Filing year',icon:'year',vals:r=>[r.year||'Date not established'],reverse:true},
  {key:'platform',label:'Reported platform',icon:'filing',vals:r=>r.platform?[r.platform]:[],when:r=>Boolean(r.platform),useBrand:true}

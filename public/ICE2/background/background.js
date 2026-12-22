@@ -8,7 +8,7 @@ const groups=[
  {id:'release',name:'Release documented',color:'#397555'},
  {id:'removal',name:'Removal documented',color:'#7a4b92'},
  {id:'multiple',name:'Multiple or other outcomes',color:'#9e672e'},
- {id:'unknown',name:'No outcome recorded',color:'#8e84a0'}
+ {id:'unknown',name:'No documented release or removal',color:'#8e84a0'}
 ];
 const ids=/^\d:\d{2}-cv-\d{5}$/, months=/^\d{4}-(?:0[1-9]|1[0-2])$/;
 const safeText=x=>typeof x==='string'?x.trim():'';
