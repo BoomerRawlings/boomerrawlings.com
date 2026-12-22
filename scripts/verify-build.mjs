@@ -295,6 +295,12 @@ if (!existsSync(karmaPath)) {
 const ice2Html = readFileSync(join(output, 'ICE2', 'index.html'), 'utf8');
 const ice2Data = JSON.parse(gunzipSync(readFileSync(join(output, 'ICE2', 'cases.json.gz'))));
 const allowedDocket = (value) => !value || /^https:\/\/(?:habeasdockets\.org\/dockets\/docket\/\d+\/|(?:www\.)?courtlistener\.com\/docket\/\d+\/)(?:#entry[-_]\d+)?$/.test(value);
+const allowedBriefSource = (url,id) => {
+  if (allowedDocket(url)) return true;
+  const key = 'USCOURTS-casd-' + id.replace(':','_');
+  const prefix = 'https://www.govinfo.gov/content/pkg/' + key + '/pdf/' + key + '-';
+  return url.startsWith(prefix) && /^\d{1,3}\.pdf#page=[1-9]\d{0,2}$/.test(url.slice(prefix.length));
+};
 if (!ice2Html.includes('href="https://boomerrawlings.com/ICE2/"')
   || !ice2Html.includes('noindex')
   || !ice2Html.includes('src="/ICE2/ice2-grid.js')
@@ -304,7 +310,8 @@ if (!ice2Html.includes('href="https://boomerrawlings.com/ICE2/"')
   || new Set(ice2Data.cases.map((row) => row.id)).size !== 4429
   || new Set(ice2Data.cases.map((row) => row.title)).size !== 4429
   || ice2Data.cases.some((row) => !row.description || row.description.length > 145)
-  || ice2Data.cases.some((row) => !row.summary || !allowedDocket(row.docketUrl) || row.facets.some((facet) => !allowedDocket(facet.url)))) {
+  || ice2Data.cases.some((row) => !row.summary || !allowedDocket(row.docketUrl) || row.facets.some((facet) => !allowedDocket(facet.url))
+    || !Array.isArray(row.brief) || !row.brief.length || row.brief.some((part) => !part.label || !part.text || /(?:…|\.\.\.)$/.test(part.text) || !allowedBriefSource(part.source?.url,row.id)))) {
   failures.push('ICE2: expected standalone unlisted page, 4,429 unique case notes, and docket-only URLs');
 }
 
