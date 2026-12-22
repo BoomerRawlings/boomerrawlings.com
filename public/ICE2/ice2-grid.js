@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id), flagKey='ice-case-flags-v1', legacyKey=
 const batch=48, nf=new Intl.NumberFormat('en-US');
 const df=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const caseId=/^\d:\d{2}-cv-\d{5}$/;
-const labels={individual:'Individual review',screened:'Filing screened',docket:'Docket entries',index:'Index only'};
+const labels={individual:'Reviewed case',screened:'Filing screened',docket:'Docket entries',index:'Index only'};
 const reviewRank={individual:3,screened:2,docket:1,index:0};
 const heading={note:'Case synopsis',topic:'Issues discussed in the filings',background:'What brought the case to court',argument:'Positions and claims',reasoning:'Why the court ruled',procedure:'How the case progressed',decision:'What the court did',outcome:'What happened afterward',coverage:'What the record does not establish'};
 const ordering=['note','background','argument','topic','procedure','reasoning','decision','outcome','coverage'];
@@ -35,7 +35,7 @@ const groups=[
  {key:'review',label:'Evidence reviewed',icon:'filing',vals:r=>[r.review],show:v=>labels[v],order:['individual','screened','docket','index'],open:true},
  {key:'court',label:'Court action',icon:'court',vals:r=>r.court.length?r.court:['Action not identified'],open:true},
  {key:'issues',label:'Issues mentioned',icon:'issue',vals:r=>r.issues.length?r.issues:['Issue not identified']},
- {key:'outcome',label:'Physical outcome',icon:'physical',vals:r=>r.outcome.split('/').map(x=>x.trim()).filter(Boolean),show:v=>v==='Not established'?'No outcome documented':v,order:['Release documented','Removal documented','Not established']},
+ {key:'outcome',label:'Physical outcome',icon:'physical',vals:r=>r.outcome.split('/').map(x=>x.trim()).filter(Boolean),show:v=>v==='Not established'?'No documented release or removal':v,order:['Release documented','Removal documented','Not established']},
  {key:'places',label:'Location mentioned',icon:'location',vals:r=>r.places.length?r.places:['Location not established']},
  {key:'year',label:'Filing year',icon:'year',vals:r=>[r.year||'Date not established'],reverse:true},
  {key:'platform',label:'Reported platform',icon:'filing',vals:r=>r.platform?[r.platform]:[],when:r=>Boolean(r.platform),useBrand:true}
@@ -77,7 +77,7 @@ function normalize(r){
  const evidence=['filing','docket','index'].includes(r.evidence)?r.evidence:'index';
  const review=Object.hasOwn(labels,r.review)?r.review:evidence==='filing'?'screened':evidence;
  const row={id:r.id,title:plain(r.title)||'Immigration detention challenge',year:String(r.year||''),filedOn:plain(r.filedOn),summary:plain(r.summary)||'Case-specific details have not been established from the available record.',evidence,review,court:values(r.court),issues:values(r.issues),places:values(r.places),outcome:plain(r.outcome)||'Not established',facets:Array.isArray(r.facets)?r.facets:[],docketUrl:safeDocket(r.docketUrl),platform:Object.hasOwn(platforms,plain(r.platform))?plain(r.platform):''};
- row.search=[row.id,row.title,row.summary,row.outcome,row.platform,labels[review],...row.court,...row.issues,...row.places,...row.facets.map(x=>plain(x?.text))].join(' ').toLocaleLowerCase();
+ row.search=[row.id,row.filedOn,row.title,row.summary,row.outcome,row.platform,labels[review],...row.court,...row.issues,...row.places,...row.facets.map(x=>plain(x?.text))].join(' ').toLocaleLowerCase();
  return row;
 }
 function fill(p,r){
@@ -160,11 +160,12 @@ function next(){
  const frag=document.createDocumentFragment();for(const r of found.slice(shown,shown+batch)){const a=card(r);drawn.set(r.id,a);frag.append(a);}
  $('grid').append(frag);shown=Math.min(shown+batch,found.length);foot();
 }
+function detailDepth(r){const areas=new Set(r.facets.filter(f=>['background','argument','reasoning','decision','outcome'].includes(f?.slot)&&plain(f.text)).map(f=>f.slot));return areas.size;}
 function draw(){
  const terms=query(), quick=quicks.find(x=>x[0]===activeQuick)[3], sort=$('sort').value;
  found=rows.filter(r=>(!flagOnly||saved.has(r.id))&&quick(r)&&enabled(r)&&terms.every(q=>r.search.includes(q)));
  const newest=(a,b)=>b.filedOn.localeCompare(a.filedOn)||b.id.localeCompare(a.id);
- found.sort(sort==='oldest'?(a,b)=>newest(b,a):sort==='depth'?(a,b)=>reviewRank[b.review]-reviewRank[a.review]||newest(a,b):sort==='flagged'?(a,b)=>Number(saved.has(b.id))-Number(saved.has(a.id))||newest(a,b):newest);
+ found.sort(sort==='oldest'?(a,b)=>newest(b,a):sort==='depth'?(a,b)=>detailDepth(b)-detailDepth(a)||reviewRank[b.review]-reviewRank[a.review]||newest(a,b):sort==='flagged'?(a,b)=>Number(saved.has(b.id))-Number(saved.has(a.id))||newest(a,b):newest);
  const old=snap(), oldNodes=drawn;drawn=new Map();const frag=document.createDocumentFragment();
  shown=0;
  if(!found.length)add(frag,'p',flagOnly&&!rows.some(r=>saved.has(r.id))?'No flagged dockets yet. Use the flag on any card to save it in this browser.':'No matches. Clear a filter or try a different keyword.','zero');
@@ -185,6 +186,14 @@ async function start(){
   rows=d.cases.map(normalize);
   $('total').textContent=nf.format(rows.length)+' federal dockets · Southern District of California';
   makeFilters();
+  if(typeof URLSearchParams==='function'&&globalThis.location?.search){
+   const request=new URLSearchParams(globalThis.location.search), exact=request.get('case'), month=request.get('month');
+   if(caseId.test(exact||'')&&rows.some(r=>r.id===exact)){
+    $('search').value=exact;openIds.add(exact);
+   }else if(/^20\d{2}-(?:0[1-9]|1[0-2])$/.test(month||'')){
+    $('search').value=month;
+   }
+  }
   $('flagged-only').addEventListener('click',()=>{flagOnly=!flagOnly;draw();});
   $('sort').addEventListener('change',draw);$('search').addEventListener('input',()=>{clearTimeout(afterDraw);afterDraw=setTimeout(draw,65);});
   $('reset').addEventListener('click',()=>{reset();$('search').focus?.();});$('filter').addEventListener('click',toggleMobile);

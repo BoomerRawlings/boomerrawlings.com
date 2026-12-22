@@ -1,0 +1,94 @@
+{
+  "milestones": [
+    {
+      "date": "2020-01-21",
+      "title": "First filing in this dataset",
+      "text": "The index covers 4,429 distinct federal dockets filed from January 21, 2020 through December 14, 2026. It groups cases by the date they were filed in court, not the date detention began.",
+      "url": "/ICE2/"
+    },
+    {
+      "date": "2026-03-02",
+      "title": "Case example: Bond hearing ordered",
+      "text": "In 3:26-cv-00574, the court ordered an individualized bond hearing within seven days for one petitioner. The judgment does not record what the hearing decided.",
+      "url": "https://habeasdockets.org/dockets/docket/16555/#entry-9"
+    },
+    {
+      "date": "2026-03-09",
+      "title": "District issues standard habeas procedures",
+      "text": "Chief Judge Order No. 144 sets an administrative notice procedure for immigration-detention challenges. When adopted in a case, it also sets briefing deadlines and generally bars transfer outside the district pending a ruling unless the court orders otherwise.",
+      "url": "https://www.casd.uscourts.gov/_assets/pdf/news/CJO%20144_Standard%20Procedures%20for%20Immigration%20Habeas.pdf"
+    },
+    {
+      "date": "2026-04-10",
+      "title": "Case example: Immediate release ordered",
+      "text": "In 3:26-cv-01308, the court ordered immediate release under existing bond conditions and required notice and a hearing before re-detention. The order itself does not document that release occurred.",
+      "url": "https://habeasdockets.org/dockets/docket/25918/#entry-11"
+    },
+    {
+      "date": "2026-05-26",
+      "title": "Case example: Release documented",
+      "text": "In 3:26-cv-02959, the government filed a notice documenting that the petitioner had been physically released on May 22, the date of the release order.",
+      "url": "https://habeasdockets.org/dockets/docket/47539/#entry-12"
+    },
+    {
+      "date": "2026-06-30",
+      "title": "Case example: Removal documented",
+      "text": "In 3:26-cv-02146, the court dismissed the challenge after the record confirmed removal on June 26. Its earlier release directive applied only if the scheduled removal did not happen.",
+      "url": "https://habeasdockets.org/dockets/docket/38737/#entry-21"
+    },
+    {
+      "date": "2026-08-31",
+      "title": "District issues interim assignment rule",
+      "text": "General Order No. 771 addresses how the district assigns related immigration habeas petitions. It is a case-assignment rule, not a ruling on any person’s detention.",
+      "url": "https://www.casd.uscourts.gov/_assets/pdf/rules/General%20Order%20771%20Interim%20Rule%20for%20Assignment%20of%20Related%20Immigration%20Habeas%20Petitions.pdf"
+    },
+    {
+      "date": "2026-12-14",
+      "title": "Latest filing in this dataset",
+      "text": "December 14 is the last filing date represented here. The dataset records 525 filings in 2025 and 3,889 in 2026, through that cutoff. These are counts of records in the index, not counts of ICE arrests or detention admissions.",
+      "url": "/ICE2/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "ProPublica analysis of court data · Docket discovery",
+      "text": "The December 15, 2026 nationwide habeas export supplied the starting docket list. This project checked public court sources for the Southern District entries.",
+      "url": "https://projects.propublica.org/habeas-tracker/"
+    },
+    {
+      "title": "Habeas Dockets · Public docket and filing archive",
+      "text": "The public archive was used to check individual docket entries, filings, and later case activity.",
+      "url": "https://habeasdockets.org/"
+    },
+    {
+      "title": "CourtListener RECAP · Free Law Project",
+      "text": "The RECAP archive supplied court docket references and some public filing copies.",
+      "url": "https://www.courtlistener.com/recap/"
+    },
+    {
+      "title": "28 U.S.C. § 2241 · Federal habeas statute",
+      "text": "The federal statute authorizes courts to hear qualifying challenges to custody, including allegations that custody violates federal law or the Constitution.",
+      "url": "https://uscode.house.gov/us/usc/t28/s2241/"
+    },
+    {
+      "title": "Chief Judge Order No. 144 · District procedures",
+      "text": "The Southern District’s order distinguishes administrative notice from case-specific procedures that a judge may adopt, including briefing deadlines and limits on transfer.",
+      "url": "https://www.casd.uscourts.gov/_assets/pdf/news/CJO%20144_Standard%20Procedures%20for%20Immigration%20Habeas.pdf"
+    },
+    {
+      "title": "General Order No. 771 · Assignment of related petitions",
+      "text": "The Southern District’s interim rule concerns assignment of related immigration habeas cases.",
+      "url": "https://www.casd.uscourts.gov/_assets/pdf/rules/General%20Order%20771%20Interim%20Rule%20for%20Assignment%20of%20Related%20Immigration%20Habeas%20Petitions.pdf"
+    },
+    {
+      "title": "Federal Rule of Civil Procedure 5.2(c) · Remote access",
+      "text": "In covered immigration proceedings, including detention challenges, the rule generally permits remote public access to the docket and court dispositions but limits remote access to other case documents.",
+      "url": "https://www.uscourts.gov/forms-rules/current-rules-practice-procedure/federal-rules-civil-procedure"
+    },
+    {
+      "title": "GovInfo · United States Courts Opinions",
+      "text": "The official collection includes opinions from selected federal courts. It does not substitute for the complete docket or show every later custody event.",
+      "url": "https://www.govinfo.gov/help/uscourts"
+    }
+  ]
+}
