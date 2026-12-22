@@ -297,11 +297,13 @@ const ice2Data = JSON.parse(gunzipSync(readFileSync(join(output, 'ICE2', 'cases.
 const allowedDocket = (value) => !value || /^https:\/\/(?:habeasdockets\.org\/dockets\/docket\/\d+\/|(?:www\.)?courtlistener\.com\/docket\/\d+\/)(?:#entry[-_]\d+)?$/.test(value);
 if (!ice2Html.includes('href="https://boomerrawlings.com/ICE2/"')
   || !ice2Html.includes('noindex')
-  || !ice2Html.includes('src="/ICE2/ice2-grid.js"')
+  || !ice2Html.includes('src="/ICE2/ice2-grid.js')
   || !existsSync(join(output, 'ICE2', 'ice2-grid.js'))
   || ice2Data.schema !== 1
   || ice2Data.cases.length !== 4429
   || new Set(ice2Data.cases.map((row) => row.id)).size !== 4429
+  || new Set(ice2Data.cases.map((row) => row.title)).size !== 4429
+  || ice2Data.cases.some((row) => !row.description || row.description.length > 145)
   || ice2Data.cases.some((row) => !row.summary || !allowedDocket(row.docketUrl) || row.facets.some((facet) => !allowedDocket(facet.url)))) {
   failures.push('ICE2: expected standalone unlisted page, 4,429 unique case notes, and docket-only URLs');
 }
@@ -312,7 +314,7 @@ if (!ice2Html.includes('href="/ICE2/background/"')
   || !ice2BackgroundHtml.includes('href="https://boomerrawlings.com/ICE2/background/"')
   || !ice2BackgroundHtml.includes('href="/ICE2/"')
   || !ice2BackgroundHtml.includes('noindex')
-  || !ice2BackgroundHtml.includes('src="/ICE2/background/background.js"')
+  || !ice2BackgroundHtml.includes('src="/ICE2/background/background.js')
   || !ice2BackgroundHtml.includes('id="timeline"')
   || !ice2BackgroundHtml.includes('id="outcomes"')
   || ice2BackgroundSources.milestones.length < 5
