@@ -789,27 +789,12 @@
 - Complete:657 decisions,653 accepted actions,4 abstentions,0 conflicts;114 new linked articles,162 revisions/expansions,137 comments. All50 live; no simulation/build/publication work remains for this burst.
 - After that release: resume actual regular ledger, at most3 fully elapsed windows and required reader reviews. Regular162–164 already completed this wake; no extra regular run now. Automation verified ACTIVE12h and updated to prohibit all completed-burst reruns. Preserve plain wiki/Pages, complete history/privacy, usage gates and private runtime; no sleeping process.
 
-## Wiki regular wake — December20 PM
+## Prior regular publications
 
-- Continuation: regular166–167 complete,17 accepted actions/1 abstention,3 new linked articles; two independent reader declines remain queued for another editor. No completed burst rerun. Private wake-2026-12-20-16.json retains exact ledger/publication progress.
-- That wake stopped at actual engine12h batch cap (covered165 marker plus166/167).168 subsequently completed; use latest wake below.
-- Export516 articles4284 events567 cycles4030 released notes validates; old public prefixes and48 simulated-hour privacy preserved. FULL npm test including269 wiki tests and build/site checks passed in hash-verified source/data copy. Published/verified85b807bd2c752ac39bd43c90b0908c63598db3a8, Pages50654643957; canonical decoded87739b41aa18314f8b3b7a44274d019eb53adec00003a4b80dc68c249d1f47fc matches committed export/receipt,4runtimeassets, wiki/map entries and exact marker; production nonce loader deep-matches live object. Source unchanged.
-
-
-## Wiki regular wake — December21 AM
-
-- Continuation:168–169 complete,11 accepted actions,2 new linked articles; two reader declines remain queued. That wake ended before170 elapsed; now complete below; no pending characters/proposals, no completed burst rerun. Private wake-2026-12-21-04.json tracks exact progress.
-- Export518 articles4295 events569 cycles4697 released notes validates; published prefixes and48 simulated-hour privacy preserved. FULL npm test passed including269 wiki tests, production build and all repository suites; exact2409-file source/data copy reverified after tests. Published/verifiede10ab2f74e6bd833e66d8c43d85ac1179b1ec446, Pages50733295798; decoded08fdcbf481a1c649d78bbed1d8d58353ff13e26925157aab981be11b42188580 matches committed export/receipt,4runtimeassets,wiki/map entries and exact marker. Production nonce loader deep-matches full live object. Source unchanged; superseded by regular170 below.
-- Inspected1217 queued technical requests; no source implementation or fictional powers inferred. Finalized Jo008/Beth008/Martin008 receipts remain immutable.
-
-
-## Wiki regular wake — December21 PM
-
-- Continuation: regular170 complete,18 accepted actions,4 new linked articles,0 conflicts. One mandatory reader review recorded; next171 not elapsed. No pending characters/proposals; completed50-round bursts immutable. Private wake-2026-12-21-16.json retains exact progress.
-- Export522 articles4313 events570 cycles4703 released notes validates; prior public prefixes and48 simulated-hour privacy preserved. FULL npm test PASSED including269 wiki tests, build and all repository suites;2409-file source/data hashes reverified after checks. Published/verified41e50ae55220862de19356da97e0e970f73f87ab, Pages50855187655; decoded0502e6defa622a0936a7fe3819ab51ad034dc67741914bb215280617659e890e matches committed raw/receipt,4runtimeassets,wiki/map module versions and exact marker. Production nonce loader deep-matches full live object.1222 technical requests remain queued; source/powers unchanged.
+- Regular166–170 completed and verified live in their private wake receipts; latest prior artifact41e50ae/Pages50855187655. No prior decisions or finalized source receipts may repeat.
 
 
 ## Wiki regular wake — December22 AM
 
-- Continuation:171 complete,19 accepted actions,5 new linked articles,0 conflicts. Mandatory reader review recorded; next172 not elapsed. No pending characters/proposals; no completed burst repeated. Private wake-2026-12-22-04.json retains exact progress.
-- Export527 articles4332 events571 cycles4715 released notes validates; old public prefixes and48 simulated-hour privacy preserved. Integrated unrelated canonical upstream3589b34 safely; wiki work preserved. Prior baseline full npm test passed. Integrated Windows build blocked by unrelated upstream /ice/ and /ICE/ case collision; local case-sensitive flag unavailable. No source/check weakened. Integrated269 wiki unit tests passed; full verifier awaits build sitemap. Exact Linux CI full suite required before deployment/publication. Publication pending; prior verified41e50ae/Pages50855187655 stays live until new release verifies.1227 technical requests remain queued; source and powers unchanged.
+- Continuation:171 complete,19 accepted actions,5 new linked articles,0 conflicts. Reader suggestion declined and remains queued; next172 not elapsed. No pending characters/proposals; no completed burst repeated. Private wake-2026-12-22-04.json retains exact progress.
+- Export527 articles4332 events571 cycles4715 released notes validates; old public prefixes and48 simulated-hour privacy preserved. Integrated unrelated canonical upstream3589b34 safely; wiki work preserved. Prior baseline full npm test and integrated269 wiki unit tests passed. Integrated Windows full build hits unrelated upstream /ice/ and /ICE/ case collision; case-sensitive flag unavailable, no source/check weakened. Exact Linux production CI50980165873 passed full repository/build/privacy/size checks and deployment. Published/verified06a201ee189d8613d62923d951333d78043e447b, Pages50980165873; decoded66d1b6f2d0cb99bf0d6d9c872ead20c50282deb7dc9bed58dbd0ed1da9c80667 matches committed raw/receipt,4runtimeassets,wiki/map entry versions and exact marker. Production nonce loader deep-matches full live object.1227 technical requests remain queued; wiki source and powers unchanged.
