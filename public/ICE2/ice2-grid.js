@@ -77,7 +77,7 @@ function normalize(r){
  const evidence=['filing','docket','index'].includes(r.evidence)?r.evidence:'index';
  const review=Object.hasOwn(labels,r.review)?r.review:evidence==='filing'?'screened':evidence;
  const row={id:r.id,title:plain(r.title)||'Immigration detention challenge',year:String(r.year||''),filedOn:plain(r.filedOn),summary:plain(r.summary)||'Case-specific details have not been established from the available record.',evidence,review,court:values(r.court),issues:values(r.issues),places:values(r.places),outcome:plain(r.outcome)||'Not established',facets:Array.isArray(r.facets)?r.facets:[],docketUrl:safeDocket(r.docketUrl),platform:Object.hasOwn(platforms,plain(r.platform))?plain(r.platform):''};
- row.search=[row.id,row.title,row.summary,row.outcome,row.platform,labels[review],...row.court,...row.issues,...row.places,...row.facets.map(x=>plain(x?.text))].join(' ').toLocaleLowerCase();
+ row.search=[row.id,row.filedOn,row.title,row.summary,row.outcome,row.platform,labels[review],...row.court,...row.issues,...row.places,...row.facets.map(x=>plain(x?.text))].join(' ').toLocaleLowerCase();
  return row;
 }
 function fill(p,r){
@@ -185,6 +185,14 @@ async function start(){
   rows=d.cases.map(normalize);
   $('total').textContent=nf.format(rows.length)+' federal dockets · Southern District of California';
   makeFilters();
+  if(typeof URLSearchParams==='function'&&globalThis.location?.search){
+   const request=new URLSearchParams(globalThis.location.search), exact=request.get('case'), month=request.get('month');
+   if(caseId.test(exact||'')&&rows.some(r=>r.id===exact)){
+    $('search').value=exact;openIds.add(exact);
+   }else if(/^20\d{2}-(?:0[1-9]|1[0-2])$/.test(month||'')){
+    $('search').value=month;
+   }
+  }
   $('flagged-only').addEventListener('click',()=>{flagOnly=!flagOnly;draw();});
   $('sort').addEventListener('change',draw);$('search').addEventListener('input',()=>{clearTimeout(afterDraw);afterDraw=setTimeout(draw,65);});
   $('reset').addEventListener('click',()=>{reset();$('search').focus?.();});$('filter').addEventListener('click',toggleMobile);
