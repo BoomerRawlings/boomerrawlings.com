@@ -219,7 +219,7 @@ function reset(){filters.clear();flagOnly=false;activeQuick='';$('search').value
 function toggleMobile(){const open=$('facets').dataset.mobileExpanded!=='true';$('facets').dataset.mobileExpanded=String(open);$('filter').setAttribute('aria-expanded',String(open));if(open){const h=$('facet-title');h.setAttribute('tabindex','-1');h.focus?.();}}
 async function start(){
  try{
-  const resp=await fetch('/ICE2/cases.json.gz?v=case-brief1',{credentials:'same-origin',cache:'no-cache'});if(!resp.ok)throw Error('HTTP '+resp.status);
+  const resp=await fetch('/ICE2/cases.json.gz?v=case-outcomes1',{credentials:'same-origin',cache:'no-cache'});if(!resp.ok)throw Error('HTTP '+resp.status);
   const b=new Uint8Array(await resp.arrayBuffer());
   let d;
   if(b[0]===0x1f&&b[1]===0x8b){

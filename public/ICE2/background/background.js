@@ -192,7 +192,7 @@ async function start(){
  } else globalThis.addEventListener?.('resize',()=>state.draw?.());
  void loadSources();
  try{
-  const r=await fetch('/ICE2/cases.json.gz?v=case-brief1',{credentials:'same-origin',cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);
+  const r=await fetch('/ICE2/cases.json.gz?v=case-outcomes1',{credentials:'same-origin',cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);
   const bytes=new Uint8Array(await r.arrayBuffer());
   const d=bytes[0]===31&&bytes[1]===139?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json():JSON.parse(new TextDecoder().decode(bytes));
   if(!Array.isArray(d.cases)||!d.cases.length||d.cases.some(r=>!r||!ids.test(r.id))||new Set(d.cases.map(r=>r.id)).size!==d.cases.length)throw Error('Invalid district docket dataset');
