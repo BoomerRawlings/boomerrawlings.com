@@ -74,7 +74,7 @@ const custody = [
  ['hearing','Bond hearing ordered; custody unverified','#5b648c'],
  ['denied','Relief denied; custody unverified','#865f65'],
  ['unknown','Other or unreadable ruling; custody unverified','#81758b'],
- ['held','Still detained at review date','#654c6b']
+ ['held','Detained at last dated record','#654c6b']
 ].map(([key,label,color])=>({key,label,color,count:0}));
 for(const g of summary){
  const people=g.records.some(r=>distinctPeople.has(r.id))?g.records.map(r=>[r]):[g.records];
@@ -84,6 +84,7 @@ for(const g of summary){
    const latest=person.filter(r=>r.orderDate&&r.outcome!=='Outcome unverified').sort((a,b)=>b.orderDate.localeCompare(a.orderDate))[0]?.outcome;
    const key=has(r=>r.id===familyCase)?'removed':
     has(r=>r.releaseConfirmed)?'released':
+    has(r=>r.id==='3:26-cv-05648')?'held':
     has(r=>r.id==='3:26-cv-01164')?'reported':
     has(r=>r.outcome==='Release ordered')?'ordered':
     has(r=>['3:25-cv-03450','3:26-cv-04721'].includes(r.id))?'bond':
@@ -102,7 +103,7 @@ const peopleGraphic=custody.map(c=>{
  chartY+=rows?53+rows*26:59;
  return {...c,top,rows};
 });
-const peopleAlt=peopleGraphic.map(c=>c.key==='held'?'No cases verified as still detained at the review date':c.label+': '+c.count).join('. ');
+const peopleAlt=peopleGraphic.map(c=>c.label+': '+c.count).join('. ');
 
 const chart=[];
 for(let y=2025;y<=2026;y++) for(let m=(y===2025?5:1);m<=12;m++){
@@ -203,15 +204,15 @@ h1,h2,h3{font-weight:760}
    {peopleGraphic.map(c=><g data-custody={c.key} data-count={c.count}>
     <rect x="7" y={c.top-12} width="636" height={c.rows?48+(c.rows-1)*26+21:53} rx="12" fill="#fffafd" stroke="#e5dbea"/>
     <text x="22" y={c.top+14} fill="#35264c" font-size="18" font-weight="750">{c.label}</text>
-    <text x="626" y={c.top+14} fill={c.color} font-size="18" text-anchor="end" font-weight="800">{c.key==='held'?'Not verified':c.count}</text>
+    <text x="626" y={c.top+14} fill={c.color} font-size="18" text-anchor="end" font-weight="800">{c.count}</text>
     {Array.from({length:c.count},(_,i)=><use href="#custody-person" x={22+22*(i%28)} y={c.top+23+26*Math.floor(i/28)} width="16" height="20" fill={c.color} aria-hidden="true"/>)}
    </g>)}
   </svg>
-  <figcaption>Public records checked through December 21, 2026. Court actions show what was ordered or denied, not whether someone is still in custody.</figcaption>
+  <figcaption>Public records checked through December 21, 2026. “Detained at last dated record” reflects a November 20 finding, not a live status. A court order does not establish whether someone was released.</figcaption>
  </figure>
  <details class="custody-notes values"><summary>Who was counted?</summary>
   <p class="section-copy">This graphic covers the same dated, location-supported encounters as the frequency chart. Known repeat filings for the same person are combined; separately documented people at the same stop are counted individually. Records missing an encounter date or a supported San Diego location are left out.</p>
-  <p class="section-copy">For example, two petitioners share <a href="https://dockets.justia.com/docket/circuit-courts/ca9/26-5115">one appellate docket</a>, <a href="https://habeasdockets.org/dockets/docket/40907/">one district docket includes three people</a>, and a <a href={familyOpinion}>separate court opinion</a> documents different outcomes for two people detained together. Status confirmations for six people came from later government filings or joint status reports. For one person, the <a href="https://habeasdockets.org/dockets/docket/24237/">docket describes a declaration confirming release</a>, but the declaration was not available to check. Bond grants do not show that bond was posted. The graphic shows documented outcomes, not everyone ever detained or anyone’s live custody status.</p>
+  <p class="section-copy">For example, two petitioners share <a href="https://dockets.justia.com/docket/circuit-courts/ca9/26-5115">one appellate docket</a>, <a href="https://habeasdockets.org/dockets/docket/40907/">one district docket includes three people</a>, and a <a href={familyOpinion}>separate court opinion</a> documents different outcomes for two people detained together. Status confirmations for six people came from later government filings or joint status reports. For one person, the <a href="https://habeasdockets.org/dockets/docket/24237/">docket describes a declaration confirming release</a>, but the declaration was not available to check. Bond grants do not show that bond was posted. The <a href="https://law.justia.com/cases/federal/district-courts/california/casdce/3%3A2026cv05648/873295/8/">November 20 order</a> documents one person still detained at that date; their status at the review date was not verified. The graphic shows documented outcomes, not everyone ever detained or anyone’s live custody status.</p>
  <p class="section-copy">Release confirmations: {releaseEvidence.map(([id,url],i)=><>{i>0?' · ':''}<a href={url}>{id}</a></>)}</p>
  </details>
 </section>
