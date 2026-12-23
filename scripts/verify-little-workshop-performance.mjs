@@ -1,3 +1,4 @@
+import { isCassiVoice } from './cassiopeia-voice.mjs';
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -361,7 +362,8 @@ const scan = (directory) => {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) scan(path);
-    else if (audioExtensions.has(extname(entry.name).toLowerCase())) audioFiles.push(path);
+    else if (audioExtensions.has(extname(entry.name).toLowerCase())
+      && !isCassiVoice(join(projectRoot, 'public'), path)) audioFiles.push(path);
   }
 };
 scan(join(projectRoot, 'src'));

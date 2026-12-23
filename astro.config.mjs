@@ -49,7 +49,7 @@ export default defineConfig({
   },
   redirects,
   integrations: [
-    casePageRoutes(redirects, { '/ice/': '/ICE/' }),
+    casePageRoutes(redirects, { '/ice/': '/ICE/', '/cassiopeia/': '/Cassiopeia/' }),
     wikiBuildAssets(),
     sitemap({
       filter: (page) =>

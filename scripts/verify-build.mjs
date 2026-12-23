@@ -1,3 +1,4 @@
+import { cassiCues, isCassiVoice } from './cassiopeia-voice.mjs';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -26,6 +27,7 @@ const htmlFiles = files.filter((file) => extname(file) === '.html'
 if (htmlFiles.length === 0) throw new Error('build produced no HTML');
 
 const redirectTargets = new Map([
+  [join('cassiopeia', 'index.html'), '/Cassiopeia/'],
   [join('cbs8', 'index.html'), '/ICE/'],
   [join('ice', 'index.html'), '/ICE/'],
   [join('cannonball', 'index.html'), 'https://ucsdcannonball.com/'],
@@ -104,9 +106,19 @@ if (contentHtmlFiles.length !== 35 || missingRegisteredPages.length) {
 const failures = [];
 const cassiPath = join(output, 'Cassiopeia', 'index.html');
 const cassiHtml = readFileSync(cassiPath, 'utf8');
-const cassiAssets = ['room.css', 'room.js', 'sprite.webp', 'model/cassiopeia.glb'];
-if (!cassiHtml.includes('noindex,nofollow,noarchive,nosnippet') || cassiAssets.some(file => !existsSync(join(output, 'Cassiopeia', file)))) {
+const cassiAlias = readFileSync(join(output, 'cassiopeia', 'index.html'), 'utf8');
+if (!cassiAlias.includes('noindex,nofollow,noarchive,nosnippet')) {
+  failures.push('Cassiopeia: the lowercase redirect must remain unlisted');
+}
+const cassiAssets = [
+  'room.css', 'room.js', 'sprite.webp', 'cassi.svg', 'cassiopeia.svg',
+  'model/cassiopeia.glb', ...cassiCues.map(name => `voice/${name}.mp3`),
+];
+if (!cassiHtml.includes('model/cassiopeia.glb?v=2') || !cassiHtml.includes('id="sound"')
+  || !cassiHtml.includes('noindex,nofollow,noarchive,nosnippet') || cassiAssets.some(file => !existsSync(join(output, 'Cassiopeia', file)))) {
   failures.push('Cassiopeia: unlisted metadata or room asset missing');
+} else if (!cassiCues.every(name => isCassiVoice(output, join(output, 'Cassiopeia', 'voice', name + '.mp3')))) {
+  failures.push('Cassiopeia: the built voice bank does not match its reviewed files');
 }
 const understandingDir = join(output, 'do-i-understand');
 const understandingPage = readFileSync(join(understandingDir, 'index.html'), 'utf8');
