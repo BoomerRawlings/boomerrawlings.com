@@ -777,7 +777,7 @@
 - Real reader openings require adopted/declined/rejected review; declinesqueued, rejection separate publicnote. During historical burst preserve real queue; fictional outside/Exceptions remain separate, no rival website. Journals/personal relationships release48 simulated hours, evidence directional. Normal recruitment remains; clairewithtea's recorded December18T18:24Z arrival must not be rerun/backdated.
 - Scoped real wiki code automatically authorized, one compatible batch at a time; preserve exact requests, production validation/privacy/history, request markers and actual verified receipts. Installed/staged source is separate from actual assent/powers. Beth008 and Martin008 already implemented with private receipts; Jo008 originalfd8a47a plus correctivec75eb0a verified; never repeat installs/finalized backend-record. Inspect actual latest office states.
 - Current universal ID-directory source329a61f and nonce loader/transport verified. Production lossless /wiki-assets/data.json.gz; compare decoded live bytes with committed export/lastExport, plus4runtimeassets, wiki/map module versions and exact Pages marker. Browser uses per-load cache key because observed CDN unversioned cache may lag. Preserve complete history and unchanged1GB check.
-- Native15/10 gates: below15 or unreadable required meter privately defer/end; at/below10 checkpoint immediately. Never credits/external model API. Runtime/usage private, never versioned/global-state copied. Existing automation ACTIVE12h; preserve Sol character mode and unrelated projects, no sleeping process after wake.
+- Native15/10 gates: below15 or unreadable required meter privately defer/end; at/below10 checkpoint immediately. Never credits/external model API. Runtime/usage private, never versioned/global-state copied. Automation PAUSED by owner December23; preserve Sol character mode if explicitly resumed and unrelated projects, no sleeping process after wake.
 
 ## Wiki authorized independent response — December20
 
@@ -800,3 +800,14 @@
 - Preserve known Windows case-only alias limitation: local wiki/export checks, exact Linux full CI before deployment/receipt; no source/check weakening or repeated host-feature attempts.
 
 - Export532 articles4353 events573 cycles4726 released notes validates; prior public prefixes and48 simulated-hour privacy intact. Exact2450-file source/data validation copy refreshed; local269 wiki unit tests passed; exact Linux production CI51254065639 PASSED full repository/build/privacy/size/worker/dataset checks and deployment.1233 technical requests remain queued; no wiki source or powers changed.
+
+
+## Wiki paused / What we learned — December23
+
+- Continuation: owner requested pause and observer retrospective. Native automation human-condition-wiki-twelve-hour-turns verified PAUSED; no further simulation authorized until resumed. Ledger stays complete through173, next174; no new decisions, journal release or export.
+- Built /wiki/map/learned/ behind existing Map gate, linked only from observer Map. Plain wiki styling, frozen public-only summary, evidence links, lessons/design limits and proposed next phase. Public data/archive untouched; no private memories, queue payloads or unreleased notes used.
+- Summary frozen to f923f74,532 articles20 editors4333 editorial actions;573 ledger cycles include400 burst rounds and7 covered markers.269 existing plus2 new unit tests pass. Browser inventory unavailable and dev startup timed out; no visual verification claimed. Generated HTML gate/anchors/metrics/observer navigation/assets verified; exact2462-file source/data copy verified.271 tests pass after final changes. Known Windows alias hook prevents local full build; exact Linux full CI required before deployment. Publication pending. Known Windows /ice/ alias limitation still requires exact Linux full CI before publication.
+
+- Future explicit resume must review the retrospective pause wording; its analysis/statistics remain frozen to turn173.
+
+- Canonical upstream950eff7 integrated without overwriting unrelated work. Scoped classifier patch reapplied; integrated source/copy reverified,271 tests pass. Full Linux CI remains publication gate.

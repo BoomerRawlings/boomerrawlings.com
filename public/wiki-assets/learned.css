@@ -1,0 +1,10 @@
+.learned-content .article-body{max-width:970px;line-height:1.65;overflow-wrap:anywhere}
+.learned-content .notice{margin:1.2rem 0;max-width:970px}
+.learned-content .statistics-line{padding:.75rem 0;border-top:1px solid #a2a9b1;border-bottom:1px solid #a2a9b1}
+.learned-content .toc{float:none;max-width:100%;margin:1.25rem 0}
+.learned-content .wikitable{width:100%}
+.learned-content .table-scroll{max-width:100%;overflow-x:auto}
+.learned-content details{border-top:1px solid #a2a9b1;margin-top:2rem;padding-top:1rem;font-size:.9rem}
+.learned-content summary{cursor:pointer;color:#0645ad}
+.learned-content h2{scroll-margin-top:1rem}
+@media(max-width:700px){.learned-page .wiki-sidebar nav:last-child{display:inline-flex}.learned-content .wikitable{min-width:0}.learned-content .wikitable td,.learned-content .wikitable th{overflow-wrap:anywhere}}

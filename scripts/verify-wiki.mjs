@@ -6,7 +6,7 @@ import {gunzipSync} from 'node:zlib';
 import { snapshot, linksIn, stamp } from '../public/wiki-assets/shared.js';
 
 const source = JSON.parse(readFileSync('public/wiki-assets/data.json', 'utf8'));
-for(const [dependency,consumers] of [['offices.js',['shared.js','wiki.js','map.js']],['shared.js',['wiki.js','map.js']]]){
+for(const [dependency,consumers] of [['offices.js',['shared.js','wiki.js','map.js']],['shared.js',['wiki.js','map.js','learned.js']]]){
   const hash=createHash('sha256').update(readFileSync('public/wiki-assets/'+dependency,'utf8').replaceAll('\r\n','\n')).digest('hex').slice(0,12);
   for(const consumer of consumers)assert.ok(readFileSync('public/wiki-assets/'+consumer,'utf8').includes(dependency+'?v='+hash),'Refresh stale wiki module cache keys with node scripts/wiki/version-assets.mjs');
 }
@@ -163,8 +163,15 @@ for(const [route,answer,riddle] of [
   assert.ok(!/data-pip-guide|class="support-coffee"/.test(html),'Wiki must have its own plain shell');
 }
 assert.ok(!existsSync('dist/.wiki-private'));
+const learned = readFileSync('dist/wiki/map/learned/index.html','utf8');
+assert.ok(learned.includes('What we learned') && learned.includes('Paused for review'));
+assert.ok(learned.includes('id="entry-form"') && /id="wiki-workspace"[^>]*hidden|hidden[^>]*id="wiki-workspace"/.test(learned));
+assert.ok(learned.includes('noindex,nofollow,noarchive,noimageindex'));
+assert.ok(!readFileSync('dist/wiki/index.html','utf8').includes('/wiki/map/learned/'),'Observer retrospective must not enter public wiki navigation');
+assert.ok(readFileSync('dist/wiki/map/index.html','utf8').includes('/wiki/map/learned/'));
+assert.ok(readFileSync('dist/wiki-assets/learned.js','utf8').includes("installGate('map'"));
 assert.ok(!readFileSync('dist/sitemap-0.xml','utf8').includes('https://boomerrawlings.com/wiki/'));
-for(const file of ['wiki.js','map.js','shared.js']){
+for(const file of ['wiki.js','map.js','shared.js','learned.js']){
   const script=readFileSync(`dist/wiki-assets/${file}`,'utf8');
   assert.ok(!/api\.openai\.com|OPENAI_API_KEY|sk-proj-/.test(script));
 }

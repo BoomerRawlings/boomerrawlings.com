@@ -1,0 +1,43 @@
+{
+  "sourceCommit": "f923f742358b98ca940e6d21166f6fcf194d49e4",
+  "sourceSha256": "22888ddc62007bb366382114800bce517e191cadb868a4b3bb2a353af2040203",
+  "pausedOn": "2026-12-23",
+  "through": "2026-12-22T20:00:00.000Z",
+  "scheduledCycles": 173,
+  "ledgerCycles": 573,
+  "burstRounds": 400,
+  "coveredCycles": 7,
+  "editors": 20,
+  "articles": 532,
+  "publicEvents": 4353,
+  "editorialActions": 4333,
+  "actions": {
+    "join": 20,
+    "create": 532,
+    "expand": 513,
+    "organize": 212,
+    "revise": 736,
+    "policy": 1278,
+    "comment": 1062
+  },
+  "requestTitledPolicies": 1254,
+  "formalAdoptions": 1,
+  "offices": 5,
+  "focalArticles": [
+    {
+      "id": "withdrawing-an-offer-of-help",
+      "title": "Withdrawing an Offer of Help",
+      "actions": 145
+    },
+    {
+      "id": "passing-on-a-care-instruction",
+      "title": "Passing On a Care Instruction",
+      "actions": 129
+    },
+    {
+      "id": "when-help-overlaps",
+      "title": "When Help Overlaps",
+      "actions": 70
+    }
+  ]
+}
