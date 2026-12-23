@@ -68,7 +68,8 @@ export default defineConfig({
         page !== 'https://boomerrawlings.com/writing/data-analysis/sex-and-the-moon/' &&
         !page.toLowerCase().startsWith('https://boomerrawlings.com/ice/') &&
         !page.toLowerCase().startsWith('https://boomerrawlings.com/ice2/') &&
-        !page.startsWith('https://boomerrawlings.com/cbs8/'),
+        !page.startsWith('https://boomerrawlings.com/cbs8/') &&
+        !page.toLowerCase().startsWith('https://boomerrawlings.com/cassiopeia/'),
     }),
   ],
 });

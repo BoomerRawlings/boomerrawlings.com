@@ -49,6 +49,7 @@ const brainTeachingPaths = new Set([
 const hubEntry = join('hub', 'index.html');
 const unlistedContentPaths = new Set([
   hubEntry,
+  join('Cassiopeia', 'index.html'),
   join('blackbook', 'index.html'),
   ...brainTeachingPaths,
   join('0311', 'index.html'),
@@ -101,6 +102,12 @@ if (contentHtmlFiles.length !== 35 || missingRegisteredPages.length) {
 }
 
 const failures = [];
+const cassiPath = join(output, 'Cassiopeia', 'index.html');
+const cassiHtml = readFileSync(cassiPath, 'utf8');
+const cassiAssets = ['room.css', 'room.js', 'sprite.webp', 'model/cassiopeia.glb'];
+if (!cassiHtml.includes('noindex,nofollow,noarchive,nosnippet') || cassiAssets.some(file => !existsSync(join(output, 'Cassiopeia', file)))) {
+  failures.push('Cassiopeia: unlisted metadata or room asset missing');
+}
 const understandingDir = join(output, 'do-i-understand');
 const understandingPage = readFileSync(join(understandingDir, 'index.html'), 'utf8');
 if (!understandingPage.includes('href="./SKILL.md" download')
@@ -762,7 +769,7 @@ if (!existsSync(decklePath)) {
   if (deckleHtml.includes('Open Deckle directly')) failures.push('deckle/index.html: confusing direct-link overlay must remain absent');
 }
 // Deckle owns its button inside the proxied app; Blackbook is a standalone notebook companion.
-for (const file of [...contentHtmlFiles, ...unlistedHtmlFiles].filter(file => !brainTeachingPaths.has(relative(output, file)) && file !== hubHtmlPath && file !== blackbookPath && file !== roomiePath && file !== decklePath && file !== karmaPath && file !== join(output, 'BoomerKarma', 'Kemberton', 'index.html') && file !== join(output, 'ICE', 'index.html') && file !== join(output, 'ICE2', 'index.html') && file !== join(output, 'ICE2', 'background', 'index.html') && file !== join(output, 'ICE', 'background', 'index.html') && file !== join(output, 'cbs8', 'archive', 'index.html') && file !== join(output, 'cbs8', 'osint', 'index.html') && file !== join(output, 'ead', 'index.html') && file !== join(output, 'subs', 'index.html') && file !== join(output, 'psyc', 'index.html') && file !== join(output, 'brain', 'index.html') && file !== join(output, 'chem', 'index.html'))) {
+for (const file of [...contentHtmlFiles, ...unlistedHtmlFiles].filter(file => !brainTeachingPaths.has(relative(output, file)) && file !== hubHtmlPath && file !== blackbookPath && file !== cassiPath && file !== roomiePath && file !== decklePath && file !== karmaPath && file !== join(output, 'BoomerKarma', 'Kemberton', 'index.html') && file !== join(output, 'ICE', 'index.html') && file !== join(output, 'ICE2', 'index.html') && file !== join(output, 'ICE2', 'background', 'index.html') && file !== join(output, 'ICE', 'background', 'index.html') && file !== join(output, 'cbs8', 'archive', 'index.html') && file !== join(output, 'cbs8', 'osint', 'index.html') && file !== join(output, 'ead', 'index.html') && file !== join(output, 'subs', 'index.html') && file !== join(output, 'psyc', 'index.html') && file !== join(output, 'brain', 'index.html') && file !== join(output, 'chem', 'index.html'))) {
   const html = readFileSync(file, 'utf8');
   const count = (html.match(/class="support-coffee"/g) ?? []).length;
   if (html.includes('class="analysis-research"')) {
@@ -779,6 +786,9 @@ for (const file of [...contentHtmlFiles, ...unlistedHtmlFiles].filter(file => !b
 for (const file of [...contentHtmlFiles, ...standaloneHtmlFiles]) {
   const html = readFileSync(file, 'utf8');
   const label = relative(output, file);
+  if (/href=["'](?:https:\/\/boomerrawlings\.com)?\/cassiopeia(?:[\/"'?#])/i.test(html)) {
+    failures.push(`${label}: public page links to the unlisted Cassiopeia room`);
+  }
   if (/href=["'](?:https:\/\/boomerrawlings\.com)?\/hub(?:\/|[?#]|["'])/i.test(html)) {
     failures.push(`${label}: public page links to the unlisted research hub`);
   }
