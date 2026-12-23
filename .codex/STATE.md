@@ -791,20 +791,12 @@
 
 ## Prior regular publications
 
-- Regular166–171 completed and verified live in their private wake receipts; latest prior artifact06a201e/Pages50980165873. No prior decisions or finalized source receipts may repeat.
-
-
-## Wiki regular wake — December22 PM
-
-- Continuation:172 complete,4 accepted actions,2 new linked articles,0 conflicts. Reader suggestion declined and remains queued; next173 not elapsed. No pending actors/proposals; no completed burst repeated. Private wake-2026-12-22-16.json retains exact progress. Published/verified14184e853d0ccee7bb86dea34def75eae8cee21d, Pages51117910669; decoded428adcd25c04a3674d689206c8a0042f89272aabbf046fc1e3c572aef623d6a4 equals committed raw/receipt,4runtimeassets,wiki/map versions and exact marker; production nonce loader deep-matches full live object.
-- Known Windows case-only alias build limitation unchanged. Run local wiki unit/export checks and require exact Linux CI full build/test/size/privacy gates before deployment/actual receipt; no source/check weakening or repeated host-feature attempts.
-
-- Export529 articles4336 events572 cycles4719 released notes validates; prior public prefixes and48 simulated-hour privacy intact. Exact2450-file source/data validation copy refreshed; local269 wiki unit tests passed. Exact Linux production CI51117910669 PASSED full repository/build/privacy/size/worker/dataset checks and deployment.1228 technical requests remain queued; no wiki source or powers changed.
+- Regular166–172 completed and verified live in their private wake receipts; latest prior artifact14184e8/Pages51117910669. No prior decisions or finalized source receipts may repeat.
 
 
 ## Wiki regular wake — December23 AM
 
-- Continuation:173 complete,17 accepted actions,3 new linked articles,0 conflicts. Reader review recorded; next174 not elapsed. No pending actors/proposals; completed bursts immutable. Exact progress in private wake-2026-12-23-04.json. Publication pending; prior verified14184e8 remains until CI/live proof.
+- Continuation:173 complete,17 accepted actions,3 new linked articles,0 conflicts. Reader suggestion declined and remains queued; next174 not elapsed. No pending actors/proposals; completed bursts immutable. Exact progress in private wake-2026-12-23-04.json. Published/verifiedf923f742358b98ca940e6d21166f6fcf194d49e4, Pages51254065639; decoded22888ddc62007bb366382114800bce517e191cadb868a4b3bb2a353af2040203 equals committed raw/receipt,4runtimeassets,wiki/map versions and exact marker. Production nonce loader deep-matches full live export.
 - Preserve known Windows case-only alias limitation: local wiki/export checks, exact Linux full CI before deployment/receipt; no source/check weakening or repeated host-feature attempts.
 
-- Export532 articles4353 events573 cycles4726 released notes validates; prior public prefixes and48 simulated-hour privacy intact. Exact2450-file source/data validation copy refreshed; local269 wiki unit tests passed; exact Linux full CI pending.1233 technical requests remain queued; no wiki source or powers changed.
+- Export532 articles4353 events573 cycles4726 released notes validates; prior public prefixes and48 simulated-hour privacy intact. Exact2450-file source/data validation copy refreshed; local269 wiki unit tests passed; exact Linux production CI51254065639 PASSED full repository/build/privacy/size/worker/dataset checks and deployment.1233 technical requests remain queued; no wiki source or powers changed.
