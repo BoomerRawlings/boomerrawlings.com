@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-labelledby="name">
+  <title id="name">Cassi on a crescent moon</title>
+  <defs>
+    <linearGradient id="moon" x2=".72" y2="1">
+      <stop stop-color="#fff7d9"/>
+      <stop offset=".66" stop-color="#ffdf9e"/>
+      <stop offset="1" stop-color="#e3a766"/>
+    </linearGradient>
+    <radialGradient id="glass" cx=".65" cy=".12" r=".93">
+      <stop stop-color="#797ec3"/>
+      <stop offset=".56" stop-color="#a4a6e8"/>
+      <stop offset=".89" stop-color="#cbbded"/>
+      <stop offset="1" stop-color="#9786c3"/>
+    </radialGradient>
+    <linearGradient id="rim" x2=".5" y2=".9">
+      <stop stop-color="#fffaff"/>
+      <stop offset=".52" stop-color="#b5b3f4"/>
+      <stop offset="1" stop-color="#eddaff"/>
+    </linearGradient>
+    <path id="spark" d="M0-7C1.6-2 2-1.6 7 0 2 1.6 1.6 2 0 7-1.6 2-2 1.6-7 0-2-1.6-1.6-2 0-7Z"/>
+  </defs>
+  <path fill="url(#moon)" d="M50 10C20 35 16 78 38 111S119 152 150 111C133 148 87 171 41 144-12 113-6 35 50 10Z"/>
+  <path fill="#fff4cc" d="M14 107C-2 69 14 30 50 10 15 25-7 70 14 107Z"/>
+  <g fill="#ffdf9e">
+    <use href="#spark" transform="translate(139 26) scale(1.68)"/>
+    <use href="#spark" x="52" y="24"/>
+    <circle cx="124" cy="11" r="2.6"/>
+    <circle cx="154" cy="41" r="1.75"/>
+  </g>
+  <g transform="translate(0 -4)">
+  <g fill="url(#glass)" stroke="url(#rim)" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M49 84C31 98 28 113 51 106M135 84C154 98 156 113 133 106"/>
+    <path d="M92 10C76 10 71 34 61 39 51 44 31 45 31 64 31 77 45 79 47 95 50 117 60 131 78 125Q92 120 106 125C124 131 134 117 137 95 139 79 153 77 153 64 153 45 133 44 123 39 113 34 108 10 92 10Z"/>
+  </g>
+  <path fill="#fff" opacity=".54" d="M72 33Q82 8 96 14C84 14 79 28 72 33ZM36 63Q37 50 56 47C40 55 43 59 36 63Z"/>
+  <g fill="#252142">
+    <ellipse cx="76" cy="56" rx="6.6" ry="7.6"/>
+    <ellipse cx="108" cy="56" rx="6.6" ry="7.6"/>
+  </g>
+  <path d="M66 51Q72 47 78 49M118 51Q112 47 106 49M87.5 60Q92 64.5 96.5 60" fill="none" stroke="#252142" stroke-width="3.2" stroke-linecap="round"/>
+  <g fill="#fff">
+    <circle cx="77.25" cy="53" r="2.15"/>
+    <circle cx="106.75" cy="53" r="2.15"/>
+  </g>
+  <path fill="none" stroke="#fff1ca" stroke-opacity=".7" stroke-width="2.5" d="M56 71 73 89 92 76 111 89 128 71"/>
+  <g fill="#fff5d3" stroke="#ffe3a3" stroke-width="1.45" stroke-linejoin="round">
+    <use href="#spark" x="56" y="71"/>
+    <use href="#spark" x="73" y="89"/>
+    <use href="#spark" x="92" y="76"/>
+    <use href="#spark" x="111" y="89"/>
+    <use href="#spark" x="128" y="71"/>
+  </g>
+  </g>
+</svg>
