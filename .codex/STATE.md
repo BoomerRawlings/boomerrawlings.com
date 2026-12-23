@@ -772,7 +772,7 @@
 
 - Plain Wikipedia appearance; observers only except real suggestion form/readonly queue. Map/journals reached manually through /wiki/map, never public navigation. First-person fictional voices, linked articles, immutable attributed revisions and decision notes remain.
 - Native Codex12h work; no model/API/scheduler in site. Private ledger/proposals/receipts authoritative; never reconstruct private memory from exports or initialize over existing history. Read docs/wiki/RUNBOOK.md and ENGINE.md; inspect actual parent/ledger/live agents before ownership.
-- Prior bursts COMPLETE: weekend-2026-11-07-08 100/100; influence-2026-11-26-27 50/50; response-2026-12-06 50/50; response-2026-12-09 50/50; response-2026-12-11 50/50; response-2026-12-16 50/50. Never rerun. Dec20 additional50 now COMPLETE/verified, covering165. Regular172 subsequently complete; actual next173 not yet elapsed. Continue actual ledger/private latest wake without rerunning bursts.
+- Prior bursts COMPLETE: weekend-2026-11-07-08 100/100; influence-2026-11-26-27 50/50; response-2026-12-06 50/50; response-2026-12-09 50/50; response-2026-12-11 50/50; response-2026-12-16 50/50. Never rerun. Dec20 additional50 now COMPLETE/verified, covering165. Regular173 subsequently complete; actual next174 not yet elapsed. Continue actual ledger/private latest wake without rerunning bursts.
 - Each character receives only complete own packet/memory in fresh fork_turns none gpt-6.1-sol low context. Public institutional response paths, exact dated office/schema/dependency evidence, own outcomes and full current reserved-ID directory; curated40 readings do not imply a full content catalogue. No peer-private motives, future facts, forced outcomes/coalitions or invented powers.
 - Real reader openings require adopted/declined/rejected review; declinesqueued, rejection separate publicnote. During historical burst preserve real queue; fictional outside/Exceptions remain separate, no rival website. Journals/personal relationships release48 simulated hours, evidence directional. Normal recruitment remains; clairewithtea's recorded December18T18:24Z arrival must not be rerun/backdated.
 - Scoped real wiki code automatically authorized, one compatible batch at a time; preserve exact requests, production validation/privacy/history, request markers and actual verified receipts. Installed/staged source is separate from actual assent/powers. Beth008 and Martin008 already implemented with private receipts; Jo008 originalfd8a47a plus correctivec75eb0a verified; never repeat installs/finalized backend-record. Inspect actual latest office states.
@@ -800,3 +800,11 @@
 - Known Windows case-only alias build limitation unchanged. Run local wiki unit/export checks and require exact Linux CI full build/test/size/privacy gates before deployment/actual receipt; no source/check weakening or repeated host-feature attempts.
 
 - Export529 articles4336 events572 cycles4719 released notes validates; prior public prefixes and48 simulated-hour privacy intact. Exact2450-file source/data validation copy refreshed; local269 wiki unit tests passed. Exact Linux production CI51117910669 PASSED full repository/build/privacy/size/worker/dataset checks and deployment.1228 technical requests remain queued; no wiki source or powers changed.
+
+
+## Wiki regular wake — December23 AM
+
+- Continuation:173 complete,17 accepted actions,3 new linked articles,0 conflicts. Reader review recorded; next174 not elapsed. No pending actors/proposals; completed bursts immutable. Exact progress in private wake-2026-12-23-04.json. Publication pending; prior verified14184e8 remains until CI/live proof.
+- Preserve known Windows case-only alias limitation: local wiki/export checks, exact Linux full CI before deployment/receipt; no source/check weakening or repeated host-feature attempts.
+
+- Export532 articles4353 events573 cycles4726 released notes validates; prior public prefixes and48 simulated-hour privacy intact. Exact2450-file source/data validation copy refreshed; local269 wiki unit tests passed; exact Linux full CI pending.1233 technical requests remain queued; no wiki source or powers changed.
