@@ -9,14 +9,17 @@ const courseworkId = (title: string) =>
 
 <BaseLayout
   title="Academics"
-  description="Boomer Rawlings earned an honors Psychology for Transfer (AA-T) degree at Southwestern College and studies Experimental Psychology at UC San Diego."
+  description="Boomer Rawlings studies Experimental Psychology at UC San Diego. He is a Ronald E. McNair Scholar and was admitted to the Psychology Honors Program for Winter 2027."
 >
   <section class="page-intro page-intro--guided">
     <p class="eyebrow">Academics</p>
     <h1>Psychology, research, and data</h1>
-    <p class="page-deck">
-      A selected public academic record focused on psychology, research methods, statistics, data analysis, and work that turns evidence into useful systems.
-    </p>
+    <div class="page-deck">
+      <p>
+        Boomer Rawlings studies how people make decisions under uncertainty. He’s a Ronald E. McNair Scholar at UC San Diego, where he was admitted to the Psychology Honors Program for Winter 2027.
+      </p>
+      <a href="/documents/boomer-rawlings-cv.pdf" download="Boomer_Rawlings_CV.pdf" type="application/pdf">Download CV (PDF, 2 pages)</a>
+    </div>
     <CuratorGuide
       headingId="curator-cv"
       messages={[
@@ -50,7 +53,7 @@ const courseworkId = (title: string) =>
           <section class="ucsd-study" aria-labelledby="ucsd-heading">
             <p class="cv-program">Fall 2026-2028 · Experimental Psychology B.S.</p>
             <h3 id="ucsd-heading">University of California, San Diego</h3>
-            <p>Current psychology transfer student focused on cognition and behavioral research.</p>
+            <p>Current psychology transfer student focused on cognition and behavioral research. His goal is to carry one research project through both McNair and Psychology Honors.</p>
             <p class="academic-contact">
               Academic contact: <a href="mailto:llrawlings@ucsd.edu">llrawlings@ucsd.edu</a>
             </p>
@@ -72,7 +75,7 @@ const courseworkId = (title: string) =>
     <section class="recognition" aria-labelledby="recognition-heading">
       <header class="coursework-header">
         <h3 id="recognition-heading">Recognition</h3>
-        <p>Linked to Southwestern College’s official award and academic-recognition criteria.</p>
+        <p>Research programs at UC San Diego and academic awards at Southwestern College.</p>
       </header>
       <div class="academic-honors">
         {academicHonors.map((honor) => (

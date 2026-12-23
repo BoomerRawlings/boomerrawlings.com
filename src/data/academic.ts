@@ -1,6 +1,19 @@
 export const academicHonors = [
   {
     value: '2026',
+    title: 'Psychology Honors Program',
+    href: 'https://psychology.ucsd.edu/undergraduate-program/honors-program/index.html',
+    summary: 'UC San Diego admitted Boomer on December 23, 2026, for Winter 2027 entry.',
+  },
+  {
+    value: '2026',
+    title: 'Ronald E. McNair Scholar',
+    href: 'https://ugresearch.ucsd.edu/programs/all-urh-programs/mcnair/index.html',
+    summary:
+      'UC San Diego selected Boomer in Fall 2026 for the 2026–27 cohort. He accepted the invitation in November.',
+  },
+  {
+    value: '2026',
     title: 'Student of Distinction Award (SODA)',
     href: 'https://www.swccd.edu/swc-community/swc-foundation/soda-student-awards-ceremony.aspx',
     summary:

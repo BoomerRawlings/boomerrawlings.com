@@ -1932,6 +1932,13 @@ if (!aboutHtml.includes('completed Southwestern College’s Psychology for Trans
 if (!cvHtml.includes('Four-time honoree for 4.0 semester academic performance')) {
   failures.push('cv/index.html: missing four-time President’s List recognition');
 }
+const cvDownload = join(output, 'documents', 'boomer-rawlings-cv.pdf');
+if (!cvHtml.includes('Ronald E. McNair Scholar')
+  || !cvHtml.includes('Psychology Honors Program')
+  || !cvHtml.includes('href="/documents/boomer-rawlings-cv.pdf"')
+  || !existsSync(cvDownload) || readFileSync(cvDownload).toString('ascii', 0, 5) !== '%PDF-') {
+  failures.push('cv/index.html: UC San Diego recognition or the downloadable CV is missing');
+}
 if (!cvHtml.includes('Psychology for Transfer (AA-T)')
   || !cvHtml.includes('Degree completed with honors in one year')
   || !cvHtml.includes('Spring 2026')
