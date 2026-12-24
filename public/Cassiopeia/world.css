@@ -1,0 +1,303 @@
+/* Inside the room, the same little chart is visible by day or by night. */
+.scene[data-place] {
+  --brass: #e9b576;
+  --glint: #fff2c6;
+  --frame: #89839f;
+  --valley: #222548;
+  --ridge: #484572;
+  --haze: #93799d;
+  --dusk: #d19291;
+}
+.day .scene[data-place] {
+  --glint: #565780;
+  --frame: #e4ccbd;
+  --valley: #638696;
+  --ridge: #7995ac;
+  --haze: #9ca5bd;
+  --dusk: #c6b4bc;
+}
+.scene[data-place] .wall {
+  background:
+    radial-gradient(ellipse at 87% 63%,#fdc48b36,transparent 28%),
+    radial-gradient(ellipse at 41% 36%,#746796 0%,#393956 54%,#272840 97%);
+}
+.day .scene[data-place] .wall {
+  background:
+    radial-gradient(ellipse at 40% 31%,#e7d2c8,#a6a2bc 54%,#757896);
+}
+.scene[data-place] .window {
+  border:clamp(6px,1vw,10px) solid var(--frame);
+  border-radius:50% 50% 10px 10px / 65% 65% 10px 10px;
+  box-shadow:0 0 0 3px #2f2d4999,0 -6px 0 4px #9a8da347,
+    0 0 72px #c9bcff3d,0 7px 12px #271f4161;
+}
+.scene[data-place] .sky {
+  background:
+    radial-gradient(ellipse at 24% 123%,#ebaa99,transparent 54%),
+    radial-gradient(ellipse at 76% 108%,#d58ca3,transparent 60%),
+    linear-gradient(#1c234e,#40447d 50%,#8677ad);
+  box-shadow:inset 0 4px 12px #140f3975;
+}
+.day .scene[data-place] .sky {
+  background:linear-gradient(#89b6d5,#c5d8e7 48%,#ffdfb5 94%);
+  box-shadow:inset 0 3px 12px #3c39643d;
+}
+.scene[data-place] .sky::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 34% 22%,#fff7d7 1px,transparent 1.7px) 0 0 / 49% 35%,
+    radial-gradient(circle at 63% 42%,#d8d8ff .7px,transparent 1.4px) 8% 9% / 21% 34%,
+    radial-gradient(circle at 75% 65%,#d8d8ff .7px,transparent 1.2px) 4% 6% / 43% 33%;
+  opacity:.65;
+}
+.day .scene[data-place] .sky::before {
+  background:
+    radial-gradient(ellipse 23% 10% at 5% 68%,#fff8eec4 94%,transparent),
+    radial-gradient(ellipse 13% 7% at 19% 70%,#fff8eb9c 95%,transparent),
+    radial-gradient(ellipse 23% 12% at 108% 64%,#fff8eec4 94%,transparent);
+}
+.scene[data-place] .moon {
+  top:21%;
+  right:16%;
+  width:10%;
+  height:auto;
+  aspect-ratio:1;
+  background:linear-gradient(140deg,#fffbde,#ffdfac);
+  box-shadow:0 0 12px #fff7bf60,0 0 45px 9px #ffdcaf66;
+  opacity:1;
+}
+.scene[data-place] .moon::before {
+  content:"";
+  position:absolute;
+  inset:-21%;
+  border-radius:50%;
+  border:1px solid #ffedbd44;
+}
+.day .scene[data-place] .moon {
+  background:#fffbde;
+  box-shadow:0 0 25px 9px #ffebbc8f;
+}
+.sky svg.hills {
+  position:absolute;
+  width:100%;
+  height:35%;
+  bottom:-1%;
+  opacity:1;
+  filter:none;
+}
+.hills path:nth-child(1){fill:var(--dusk)}
+.hills path:nth-child(2){fill:var(--haze)}
+.hills path:nth-child(3){fill:var(--ridge)}
+.hills path:nth-child(4){fill:var(--valley)}
+.hills circle{fill:#ffde9a}
+.day .hills circle{opacity:.1}
+.sky-chart {
+  position:absolute;
+  top:9%;
+  left:14%;
+  width:60%;
+  height:64%;
+  color:var(--glint);
+}
+.sky .sky-chart svg {
+  width:100%;
+  height:100%;
+  display:block;
+  opacity:1;
+  filter:drop-shadow(0 0 5px #ffd57675);
+}
+.day .sky .sky-chart svg {filter:drop-shadow(0 0 4px #faf4fd)}
+.sky-chart path:first-child {
+  stroke-width:1.1;
+  stroke-dasharray:1;
+  stroke-dashoffset:var(--trace);
+  transition:stroke-dashoffset .3s linear;
+}
+.sky-chart path:not(:first-child) {
+  stroke-width:1.3;
+}
+.scene[data-place=arrange] .sky-chart path:not(:first-child) {
+  filter:drop-shadow(0 0 3px currentColor);
+}
+.scene[data-place] .ledge {
+  background:linear-gradient(#c1b5c7,#998da7 57%,#847997 60%);
+  height:clamp(10px,1.3vw,16px);
+  bottom:-10px;
+  box-shadow:0 5px 0 #211d3e70,0 10px 13px #251f4144;
+}
+.day .scene[data-place] .ledge{background:linear-gradient(#f5decb,#c6aeb0 60%,#a08b9e 63%)}
+
+/* Small pools of light, paper, wood and cloth. */
+.scene[data-place] .shelf {
+  background:linear-gradient(#c4a6a7,#96798b 66%,#685369 67%);
+  box-shadow:0 4px 0 #1f244159,0 9px 10px #1d1b3866;
+}
+.scene[data-place] .shelf i {
+  box-shadow:inset 0 4px #271a4530,inset 0 6px #ffd9a6aa,inset -4px 0 #291f432e,inset 0 -6px #30134330,inset 0 -8px #ffe6bc99;
+}
+.scene[data-place] .shelf b {
+  transform:translate(12px,-36px);
+}
+.scene[data-place] .lamp {
+  bottom:25%;
+  transform-origin:bottom right;
+  filter:drop-shadow(0 0 25px #ffc2847d);
+}
+.scene[data-place] .lamp i {
+  background:linear-gradient(90deg,#846887,var(--brass),#886383);
+}
+.scene[data-place] .lamp i::after {
+  background:linear-gradient(#efc28e,#8e6273);
+  box-shadow:0 3px 6px #1a193586;
+}
+.scene[data-place] .lamp span {
+  background:repeating-linear-gradient(90deg,#fff1af33 0 1px,transparent 2px 9px),
+    linear-gradient(#ffe8ad,#e6a26c 85%,#f9ca83 86%,#ffce88);
+  box-shadow:0 4px 9px #ffc96678,0 0 64px 21px #ffb86b75;
+  transition:box-shadow 1s;
+  z-index:1;
+}
+.scene[data-place] .lamp span::after {
+  content:"";
+  position:absolute;
+  inset:100% 8px auto auto;
+  height:26px;
+  width:1px;
+  background:#efc391;
+}
+.scene[data-place] .lamp span::before {
+  content:"";
+  position:absolute;
+  top:calc(100% + 23px);
+  right:5px;
+  width:7px;
+  height:7px;
+  background:#ffe3ac;
+  border-radius:50%;
+}
+.day .scene[data-place] .lamp{filter:none}
+.day .scene[data-place] .lamp span{box-shadow:0 3px 15px #ac67713b;background:linear-gradient(#ffd8ab,#dba38d)}
+.scene[data-place] .floor {
+  background:radial-gradient(ellipse at 85% 15%,#edaa6950,transparent 33%),linear-gradient(#40364f,#715767);
+}
+.day .scene[data-place] .floor {
+  background:linear-gradient(#997f87,#d9b7a5);
+}
+.scene[data-place] .rug {
+  background:radial-gradient(ellipse at 50% 20%,#aba3c7,#7c719d 68%,#635a84 98%);
+  box-shadow:inset 0 0 0 3px #bdb1c7b3,inset 0 0 0 7px #71658b,0 5px 0 #261d3c61,0 14px 18px #2018346b;
+}
+.scene[data-place] .rug::after {
+  content:"";
+  position:absolute;
+  inset:10% 5%;
+  border:1.5px dashed #edcdae94;
+  border-radius:50%;
+}
+.scene[data-place] .plant i {
+  background:linear-gradient(90deg,#aa6681,#c68585 47%,#e1a383);
+  box-shadow:inset 0 6px #f5c39a75,inset 0 9px #813b6059,0 6px 8px #2b203b66;
+}
+.scene[data-place] .plant b {
+  background:linear-gradient(46deg,#61948c 47%,#89b5a1 49%);
+}
+.scene[data-place] .plant b:nth-child(2){background:linear-gradient(46deg,#9ebd99 47%,#b5cd9e 49%)}
+.scene[data-place] .plant b:nth-child(3){background:linear-gradient(46deg,#517586 47%,#679492 49%)}
+
+/* Move the actual hit target along with both the model and sprite. */
+.scene[data-place] .stage {
+  transition:translate 1.55s cubic-bezier(.3,0,.2,1);
+}
+.scene[data-place=explore] .stage {translate:19% -7%}
+.scene[data-place=arrange] .stage {translate:12% 2%}
+.scene[data-place=read] .stage {translate:-17% -3%}
+.scene[data-place=reflect] .stage {translate:22% 0}
+.scene[data-place=rest] .stage {translate:28% 4%}
+.scene[data-place] .stage::after {
+  transition:translate 1.55s,opacity 1.55s;
+}
+.scene[data-place=explore] .stage::after {translate:0 70%;opacity:.64}
+.scene[data-place=rest] .stage::after {translate:0 -40%}
+
+.field-guide {
+  position:absolute;
+  width:min(15%,104px);
+  left:11%;
+  top:51%;
+  opacity:0;
+  pointer-events:none;
+  transform:translate(-35%,-54%) rotate(-18deg) scale(.4);
+  transition:transform .95s cubic-bezier(.33,0,.2,1),opacity .45s;
+  filter:drop-shadow(0 6px 8px #231e4185);
+  z-index:4;
+}
+.scene[data-place=read] .field-guide {
+  opacity:1;
+  transform:translate(10%,32%) rotate(-10deg);
+}
+.scene[data-place=reflect] .field-guide {
+  opacity:1;
+  transform:translate(105%,50%) rotate(5deg);
+}
+.scene[data-place=reflect] .text-line {opacity:0}
+.faint-points {
+  position:absolute;
+  top:45%;
+  right:6%;
+  width:21%;
+  height:23%;
+  color:var(--glint);
+  opacity:0;
+}
+.day .sky .faint-points svg {opacity:1;filter:none}
+.scene[data-place=explore] .faint-points {
+  animation:find-star 3.4s ease-in-out infinite alternate;
+}
+@keyframes find-star {
+  0% {opacity:.45;transform:scale(.93)}
+  100% {opacity:1;transform:scale(1)}
+}
+.scene[data-place=reflect] .lamp span {
+  box-shadow:0 0 15px #ffefba,0 0 72px 36px #ffcc7f8f;
+}
+.scene[data-place]::after {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+  z-index:2;
+  opacity:0;
+  background:radial-gradient(ellipse at 50% 70%,#47315f17,#13163699);
+  transition:opacity 1.8s;
+}
+.scene[data-place=rest]::after {opacity:1}
+.scene[data-place=rest] .lamp span {box-shadow:0 2px 12px 3px #ffc9668f}
+
+@media(max-width:600px) {
+  .scene[data-place] .lamp {right:5%;transform:scale(.66)}
+  .scene[data-place] .plant {left:5%;transform:scale(.69);transform-origin:bottom left}
+  .scene[data-place] .shelf {left:4%;transform-origin:left;transform:scale(.86);width:26%}
+  .scene[data-place] .shelf b {font-size:23px;transform:translate(9px,-38px)}
+  .scene[data-place] .window {left:16%;right:16%}
+  .scene[data-place] .sky-chart {top:8%;height:55%;width:58%;left:15%}
+  .scene[data-place=explore] .stage {translate:14% -3%}
+  .scene[data-place=reflect] .stage {translate:16% 0}
+  .scene[data-place=read] .stage {translate:-11% 0}
+  .field-guide {left:8.5%;width:17%}
+  .scene[data-place=rest] .stage {translate:23% 2%}
+}
+@media(max-width:860px) and (min-height:460px) {
+  .layout:has(.more-activities[open]) .scene[data-place] .sky-chart {height:51%;top:8%}
+  .layout:has(.more-activities[open]) .scene[data-place] .lamp {transform:scale(.5)}
+  .layout:has(.more-activities[open]) .scene[data-place] .plant {transform:scale(.55);transform-origin:bottom left}
+  .layout:has(.more-activities[open]) .field-guide {width:min(15%,calc(var(--compact-height) * .23));top:49%}
+  .layout:has(.more-activities[open]) .scene[data-place] .shelf {transform:scale(.65);transform-origin:left}
+  .layout:has(.more-activities[open]) .scene[data-place=read] .field-guide {left:11%}
+  .layout:has(.more-activities[open]) .scene[data-place=reflect] .field-guide {left:9%}
+}
+.scene[data-still] .faint-points {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  .scene[data-place=explore] .faint-points {animation:none;opacity:.85}
+}

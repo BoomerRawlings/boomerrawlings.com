@@ -133,6 +133,11 @@
       fx.classList.add("pop");
     }
   }
+  // Only the controls above dispatch user gestures. A simulation expression
+  // never logs a human interaction, starts audio or queues another motion.
+  document.addEventListener("cassi:express", ({detail}) => {
+    if (Object.hasOwn(states, detail)) animate(detail);
+  });
   $("pet").onclick = $("model").onclick = () => action("pet");
   $("model").onkeydown = e => {
     if (e.key === "Enter" || e.key === " ") {
@@ -143,7 +148,8 @@
   for (const button of actions) button.onclick = () => action(button.dataset.action);
   let lastLook = 0;
   $("stage").addEventListener("pointerenter", e => {
-    if (e.pointerType === "mouse" && !reduce.matches && (last === "idle" || last === "float")
+    if (e.pointerType === "mouse" && !reduce.matches && document.body.dataset.life !== "paused"
+        && (last === "idle" || last === "float")
         && Date.now() - lastLook > 4000) {
       lastLook = Date.now();
       animate("look");

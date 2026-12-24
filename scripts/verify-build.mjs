@@ -111,10 +111,11 @@ if (!cassiAlias.includes('noindex,nofollow,noarchive,nosnippet')) {
   failures.push('Cassiopeia: the lowercase redirect must remain unlisted');
 }
 const cassiAssets = [
-  'room.css', 'room.js', 'sprite.webp', 'cassi.svg', 'cassiopeia.svg',
+  'room.css', 'room.js', 'world.css', 'atlas.css', 'sprite.webp', 'cassi.svg', 'cassiopeia.svg',
   'model/cassiopeia.glb', ...cassiCues.map(name => `voice/${name}.mp3`),
 ];
-if (!cassiHtml.includes('model/cassiopeia.glb?v=2') || !cassiHtml.includes('id="sound"')
+if (!['pause-life', 'atlas', 'life-note', 'reset-life'].every(id => cassiHtml.includes(`id="${id}"`))
+  || !cassiHtml.includes('model/cassiopeia.glb?v=2') || !cassiHtml.includes('id="sound"')
   || !cassiHtml.includes('noindex,nofollow,noarchive,nosnippet') || cassiAssets.some(file => !existsSync(join(output, 'Cassiopeia', file)))) {
   failures.push('Cassiopeia: unlisted metadata or room asset missing');
 } else if (!cassiCues.every(name => isCassiVoice(output, join(output, 'Cassiopeia', 'voice', name + '.mp3')))) {
